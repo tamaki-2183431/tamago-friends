@@ -45,6 +45,12 @@ export function renderGameResult(view, {
   result = null,
   onAgain = null,
   onQuit = null,
+  /** v66: 自己ベスト（数値）。自己ベストが既知のときだけ表示する */
+  best = null,
+  /** v66: 今回が自己ベスト更新のとき true（金色バンド＋紙吹雪でお祝い） */
+  isNewBest = false,
+  /** v66: スコアを大きく出す（つみつみのゲームオーバー用） */
+  bigScore = false,
   finale = null,
 } = {}) {
   clear(view);
@@ -116,7 +122,7 @@ export function renderGameResult(view, {
     : null;
 
   // 紙吹雪は結果画面ぜんたいに降らせる（装飾・操作を邪魔しない）
-  const confettiNode = perfect
+  const confettiNode = perfect || isNewBest
     ? el('div', { class: 'game-result__confetti', 'aria-hidden': 'true' },
       Array.from({ length: PERFECT_CONFETTI }, (_, index) => el('span', {
         class: 'game-result__confetti-bit',
@@ -141,6 +147,19 @@ export function renderGameResult(view, {
   // 読み上げは最終値で1回（カウントアップの途中を読ませない）
   coinNode.setAttribute('aria-label', `コイン ${formatNumber(granted)}まい`);
 
+  /** v66: 自己ベスト表示（更新時は金色のバンドでお祝い・紙吹雪は confettiNode で降る） */
+  const bestValue = Number.isFinite(Number(best)) ? Math.max(0, Math.round(Number(best))) : null;
+  const bestNode = bestValue == null
+    ? null
+    : (isNewBest
+      ? el('div', { class: 'game-result__record', id: `${prefix}Record`, role: 'status', 'aria-label': `さいこう記録 ${formatNumber(score)}てん でた` }, [
+        el('div', { class: 'game-result__record-band' }, [
+          el('p', { class: 'game-result__record-title', text: 'さいこう記録 でた！' }),
+          el('p', { class: 'game-result__record-sub', text: `${formatNumber(score)}てん` }),
+        ]),
+      ])
+      : el('p', { class: 'game-result__best', id: `${prefix}Best`, text: `さいこう ${formatNumber(bestValue)}てん` }));
+
   mount(
     view,
     fx,
@@ -148,7 +167,8 @@ export function renderGameResult(view, {
     prizeNode,
     perfectNode,
     el('p', { class: 'game-result__label', text: 'けっか' }),
-    el('p', { class: 'game-result__score', id: `${prefix}Score`, text: scoreText ?? String(score) }),
+    el('p', { class: `game-result__score${bigScore ? ' game-result__score--big' : ''}`, id: `${prefix}Score`, text: scoreText ?? String(score) }),
+    bestNode,
     coinNode,
     el('p', {
       class: 'game-result__note',

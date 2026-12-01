@@ -1753,7 +1753,15 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     /** ドラッグ中の照準（x）。タップならその位置・ドラッグなら指に追随する */
     let aim = null;
 
-    const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'mergeNow', text: '0てん' });
+    /** v66: 自己ベスト（保存データから取得・プレイ中もスコアと併記する） */
+    let bestScore = 0;
+    let bestBeaten = false;
+    void childStore.getCoins().then((snap) => {
+      bestScore = Math.max(0, Math.round(Number(snap?.games?.bestByGame?.merge) || 0));
+      if (!run) scoreLabel.textContent = `0てん ／ さいこう ${bestScore}てん`;
+    }).catch(() => {});
+
+    const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'mergeNow', text: '0てん ／ さいこう 0てん' });
     const howtoPanel = el('div', { class: 'arcade__merge-howto', hidden: true }, [
       el('p', { class: 'arcade__merge-howto-title', text: 'あそびかた' }),
       el('ul', { class: 'arcade__merge-howto-list' }, [
@@ -2470,6 +2478,11 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       ended = true;
       stop();
       const score = run.score;
+      /** v66: このプレイ開始時の自己ベストを結果確定の前に取る（更新判定に使う） */
+      const bestBefore = await childStore.getCoins()
+        .then((snap) => Math.max(0, Math.round(Number(snap?.games?.bestByGame?.merge) || 0)))
+        .catch(() => 0);
+      const isNewBest = score > bestBefore;
       const result = await childStore.finishGame({ gameId: 'merge', score, playId, rng, lotteryChance });
       onChanged?.(result?.room ?? null);
       if (!view.isConnected) return;
@@ -2478,7 +2491,12 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         score,
         scoreText: `${score}てん`,
         result,
-        finale: finaleFor({ fanfareAt: 60, stageAt: 150 }),
+        best: Math.max(bestBefore, score),
+        isNewBest,
+        bigScore: true,
+        finale: isNewBest
+          ? ({ prizeFanfare }) => { if (!prizeFanfare) playSe('fanfare'); }
+          : finaleFor({ fanfareAt: 60, stageAt: 150 }),
         onAgain: guarded(() => {
           if (isNightRest(Date.now())) {
             toast(NIGHT_GAME_TEXT, { tone: 'info', duration: 2800 });
@@ -2573,7 +2591,13 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       }
       while (fxs.length && Date.now() - fxs[0].t0 > 1100) fxs.shift();
       while (heartsFx.length && Date.now() - heartsFx[0].t0 > 900) heartsFx.shift();
-      scoreLabel.textContent = `${run.score}てん`;
+      if (!bestBeaten && bestScore > 0 && run.score > bestScore) { /** v66: プレイ中に自己ベストを超えたら画面内でお知らせ */
+        bestBeaten = true;
+        fxs.push({ x: width / 2, y: height * 0.35, t0: Date.now(), text: 'さいこう記録！' });
+        flash = { t0: Date.now() };
+        playSe('stage');
+      }
+      scoreLabel.textContent = `${run.score}てん ／ さいこう ${Math.max(bestScore, run.score)}てん`;
       field.dataset.score = String(run.score);
       field.dataset.items = String(run.items.length);
       field.dataset.over = run.over ? 'true' : 'false';
