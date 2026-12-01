@@ -57,6 +57,8 @@ export function dropMergeItem(run, x, now) {
     y: radius + 2,
     vx: 0,
     vy: 0,
+    angle: (run.rng() - 0.5) * Math.PI * 2,
+    spin: (run.rng() < 0.5 ? -1 : 1) * (0.15 + run.rng() * 0.3),
     settled: false,
     vanished: false,
   };
@@ -76,7 +78,9 @@ function mergePair(run, a, b, now) {
   run.merges += 1;
   if (a.level >= run.chain.length - 1) {
     run.score += run.chain[a.level].score;
-    run.events.push({ type: 'bigmerge', x: cx, y: cy, level: a.level });
+    const pets = run.config.pets || [];
+    const pet = pets.length ? pets[Math.min(pets.length - 1, Math.floor(run.rng() * pets.length))] : null;
+    run.events.push({ type: 'bigmerge', x: cx, y: cy, level: a.level, pet });
     return;
   }
   const level = a.level + 1;
@@ -88,6 +92,8 @@ function mergePair(run, a, b, now) {
     y: cy,
     vx: (a.vx + b.vx) * 0.5,
     vy: Math.min((a.vy + b.vy) * 0.5, -40),
+    angle: (a.angle + b.angle) / 2,
+    spin: (run.rng() < 0.5 ? -1 : 1) * (0.15 + run.rng() * 0.3),
     settled: false,
     vanished: false,
   });
@@ -112,6 +118,8 @@ export function stepMergeRun(run, dtMs, now) {
       item.vy += gravity * h;
       item.x += item.vx * h;
       item.y += item.vy * h;
+      // 転がり: ゆっくり自転＋横移動に合わせた回転（じわじわ回る）
+      item.angle += ((item.spin || 0) + (item.vx / item.r) * 0.9) * h;
       const r = item.r;
       if (item.x < r) { item.x = r; item.vx = Math.abs(item.vx) * bounce; }
       if (item.x > run.width - r) { item.x = run.width - r; item.vx = -Math.abs(item.vx) * bounce; }
@@ -173,4 +181,44 @@ export function stepMergeRun(run, dtMs, now) {
   } else {
     run.warnSince = null;
   }
+}
+
+/**
+ * ペットお助け（最大同士の合体でうまれたペットを1回使う）。使えたら種類を返す。
+ * - grow: いちばん下の小さい卵を1段成長させる
+ * - pop:  小さい卵を2こ消す
+ * - lift: 卵をふわっと浮かせて積み直させる
+ * @returns {string[]} 使えたお助けの種類（使えなければ空配列）
+ */
+export function useMergePet(run, petId, now = 0) {
+  if (run.over) return [];
+  const alive = run.items.filter((item) => !item.vanished);
+  if (!alive.length) return [];
+  if (petId === 'grow') {
+    let target = null;
+    for (const item of alive) {
+      if (item.level >= run.chain.length - 1) continue;
+      if (!target || item.level < target.level || (item.level === target.level && item.y > target.y)) target = item;
+    }
+    if (!target) return [];
+    target.level += 1;
+    target.r = run.chain[target.level].radius;
+    target.settled = false;
+    target.vy = Math.min(target.vy, -60);
+    run.events.push({ type: 'grow', x: target.x, y: target.y, level: target.level });
+    return ['grow'];
+  }
+  if (petId === 'pop') {
+    const sorted = [...alive].sort((a, b) => (a.level - b.level) || (b.y - a.y));
+    for (const item of sorted.slice(0, 2)) item.vanished = true;
+    run.events.push({ type: 'erase', count: Math.min(2, sorted.length) });
+    return ['erase'];
+  }
+  if (petId === 'lift') {
+    for (const item of alive) item.y = Math.max(item.r + 2, item.y - 56);
+    run.warnSince = null;
+    run.events.push({ type: 'lift' });
+    return ['lift'];
+  }
+  return [];
 }

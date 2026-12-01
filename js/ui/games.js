@@ -71,7 +71,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { drawPet } from './pet-sprite.js';
-import { createMergeRun, dropMergeItem, stepMergeRun } from '../game/merge.js';
+import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet } from '../game/merge.js';
 import { arcadeFinale, renderGameResult } from './game-result.js';
 import { runCountdown } from './countdown.js';
 import { clear, el, formatNumber, guarded, mount, openSheet, toast } from './dom.js';
@@ -1690,7 +1690,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
   const sheet = openGameSheet({
     title: 'たまごつみつみ',
-    description: 'おなじ たまごを あわせて おおきく しよう（あふれるまで ちょうせん！）。',
+    description: 'おなじ たまごを あわせて おおきく しよう。いちばん おおきい たまごを あわせると ペットが うまれるよ（あふれるまで ちょうせん！）。',
     content: view,
     onClose: () => {
       stop();
@@ -1731,10 +1731,11 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       el('span', { class: 'arcade__merge-next-label', text: 'つぎ' }),
       nextCanvas,
     ]);
+    const petTray = el('div', { class: 'arcade__merge-pets', 'aria-label': 'うまれたペット' });
     const help = el('p', {
       class: 'arcade__help muted small',
       id: 'mergeHelp',
-      text: 'タップした ばしょに おちるよ。おなじ たまごを あわせて おおきくしよう！',
+      text: 'タップした ばしょに おちるよ。ペットが うまれたら タップして おてつだい！',
     });
     const canvas = el('canvas', { class: 'arcade__merge-canvas', id: 'mergeCanvas', role: 'img', 'aria-label': 'たまごつみつみ' });
     const field = el('div', {
@@ -1743,7 +1744,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       role: 'group',
       'aria-label': 'たまごつみつみ',
     }, [canvas]);
-    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, nextWrap]), field, help);
+    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, nextWrap]), petTray, field, help);
 
     function setupCanvas() {
       const rect = field.getBoundingClientRect();
@@ -1756,6 +1757,312 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       canvas.style.height = `${height}px`;
       ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    /** もよう（レベルごと・決め打ちの位置で常に同じ見た目） */
+    const QUILT_SPOTS = [[0.45, -0.55, 0.13], [-0.4, -0.15, 0.16], [0.3, 0.15, 0.1], [-0.5, 0.45, 0.12], [0.05, 0.6, 0.09], [-0.15, -0.7, 0.08], [0.6, 0.4, 0.09]];
+    const STAR_SPOTS = [[-0.4, -0.35], [0.35, -0.5], [-0.1, 0.2], [0.45, 0.35], [-0.5, 0.4]];
+    const HEART_SPOTS = [[-0.35, -0.4], [0.35, -0.1], [-0.2, 0.45], [0.4, 0.55]];
+    const SPARK_SPOTS = [[-0.45, -0.4, 0.2], [0.4, -0.35, 0.15], [-0.2, 0.25, 0.18], [0.35, 0.45, 0.22], [0, -0.05, 0.12]];
+
+    function drawSpark(g, x, y, size) {
+      g.beginPath();
+      g.moveTo(x, y - size);
+      g.quadraticCurveTo(x, y, x + size, y);
+      g.quadraticCurveTo(x, y, x, y + size);
+      g.quadraticCurveTo(x, y, x - size, y);
+      g.quadraticCurveTo(x, y, x, y - size);
+      g.fill();
+    }
+
+    function drawHeart(g, x, y, size) {
+      g.beginPath();
+      g.arc(x - size * 0.35, y - size * 0.2, size * 0.4, Math.PI, 0);
+      g.arc(x + size * 0.35, y - size * 0.2, size * 0.4, Math.PI, 0);
+      g.lineTo(x, y + size * 0.55);
+      g.closePath();
+      g.fill();
+    }
+
+    function drawPattern(g, level, r) {
+      if (level === 0) return; /** 無地 */
+      g.fillStyle = 'rgba(255,255,255,0.75)';
+      g.strokeStyle = 'rgba(255,255,255,0.65)';
+      if (level === 1) { /** 水玉 */
+        for (let row = 0; row < 4; row += 1) {
+          const y = -r * 0.75 + row * r * 0.5;
+          for (let col = 0; col < 4; col += 1) {
+            const x = -r + col * r * 0.66 + (row % 2 ? r * 0.33 : 0);
+            g.beginPath();
+            g.arc(x, y, r * 0.1, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+        return;
+      }
+      if (level === 2) { /** しましま */
+        g.fillStyle = 'rgba(255,255,255,0.5)';
+        for (let row = 0; row < 5; row += 1) {
+          g.fillRect(-r * 1.2, -r + row * r * 0.42, r * 2.4, r * 0.16);
+        }
+        return;
+      }
+      if (level === 3) { /** うずらもよう */
+        g.fillStyle = 'rgba(96, 64, 44, 0.5)';
+        for (const [sx, sy, sr] of QUILT_SPOTS) {
+          g.beginPath();
+          g.ellipse(sx * r, sy * r, sr * r, sr * r * 0.8, 0.4, 0, Math.PI * 2);
+          g.fill();
+        }
+        return;
+      }
+      if (level === 4) { /** ギザギザ波 */
+        g.lineWidth = Math.max(2, r * 0.09);
+        for (const y of [-r * 0.35, r * 0.15, r * 0.6]) {
+          g.beginPath();
+          g.moveTo(-r * 1.2, y);
+          for (let x = -r * 1.2; x <= r * 1.2; x += r * 0.25) {
+            g.lineTo(x, y + ((Math.round(x / (r * 0.25)) % 2) ? r * 0.12 : -r * 0.12));
+          }
+          g.stroke();
+        }
+        return;
+      }
+      if (level === 5) { /** ほし */
+        for (const [sx, sy] of STAR_SPOTS) drawSpark(g, sx * r, sy * r, r * 0.18);
+        return;
+      }
+      if (level === 6) { /** ハート */
+        for (const [sx, sy] of HEART_SPOTS) drawHeart(g, sx * r, sy * r, r * 0.22);
+        return;
+      }
+      for (const [sx, sy, ss] of SPARK_SPOTS) drawSpark(g, sx * r, sy * r, ss * r); /** きらきら */
+    }
+
+    /** 顔（レベルごとにちがう表情） */
+    function drawFace(g, level, r) {
+      const eye = Math.max(2, r * 0.13);
+      const dx = r * 0.3;
+      const dy = -r * 0.08;
+      const dark = '#4a352b';
+      const kind = ((level % 8) + 8) % 8;
+      if (kind === 1) { /** にこにこ（閉じた目） */
+        g.strokeStyle = dark;
+        g.lineWidth = Math.max(1.5, r * 0.06);
+        g.beginPath();
+        g.arc(-dx, dy + eye * 0.4, eye, Math.PI * 1.1, Math.PI * 1.9);
+        g.stroke();
+        g.beginPath();
+        g.arc(dx, dy + eye * 0.4, eye, Math.PI * 1.1, Math.PI * 1.9);
+        g.stroke();
+      } else if (kind === 2) { /** おどろき（大きい目・丸い口） */
+        g.fillStyle = dark;
+        g.beginPath();
+        g.arc(-dx, dy, eye * 1.35, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(dx, dy, eye * 1.35, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.85)';
+        g.beginPath();
+        g.arc(-dx + eye * 0.4, dy - eye * 0.4, eye * 0.4, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(dx + eye * 0.4, dy - eye * 0.4, eye * 0.4, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = dark;
+        g.beginPath();
+        g.arc(0, r * 0.22, r * 0.1, 0, Math.PI * 2);
+        g.fill();
+        return;
+      } else if (kind === 3) { /** ねむい（とろ〜ん） */
+        g.strokeStyle = dark;
+        g.lineWidth = Math.max(1.5, r * 0.06);
+        g.beginPath();
+        g.moveTo(-dx - eye, dy);
+        g.lineTo(-dx + eye * 0.6, dy + eye * 0.4);
+        g.moveTo(dx + eye, dy);
+        g.lineTo(dx - eye * 0.6, dy + eye * 0.4);
+        g.stroke();
+        g.fillStyle = dark;
+        g.beginPath();
+        g.arc(0, r * 0.26, r * 0.07, 0, Math.PI * 2);
+        g.fill();
+        return;
+      } else if (kind === 4) { /** ウィンク */
+        g.fillStyle = dark;
+        g.beginPath();
+        g.arc(-dx, dy, eye, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = dark;
+        g.lineWidth = Math.max(1.5, r * 0.06);
+        g.beginPath();
+        g.arc(dx, dy + eye * 0.4, eye, Math.PI * 1.1, Math.PI * 1.9);
+        g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.85)';
+        g.beginPath();
+        g.arc(-dx + eye * 0.3, dy - eye * 0.3, eye * 0.35, 0, Math.PI * 2);
+        g.fill();
+      } else if (kind === 5) { /** にゃこ口（ω） */
+        g.fillStyle = dark;
+        g.beginPath();
+        g.arc(-dx, dy, eye, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(dx, dy, eye, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = dark;
+        g.lineWidth = Math.max(1.5, r * 0.06);
+        g.beginPath();
+        g.arc(-r * 0.1, r * 0.16, r * 0.09, Math.PI * 0.1, Math.PI * 0.9);
+        g.stroke();
+        g.beginPath();
+        g.arc(r * 0.1, r * 0.16, r * 0.09, Math.PI * 0.1, Math.PI * 0.9);
+        g.stroke();
+        return;
+      } else if (kind === 6) { /** わらい（＞＜目） */
+        g.strokeStyle = dark;
+        g.lineWidth = Math.max(1.5, r * 0.07);
+        g.beginPath();
+        g.moveTo(-dx - eye, dy - eye);
+        g.lineTo(-dx + eye * 0.7, dy);
+        g.lineTo(-dx - eye, dy + eye);
+        g.moveTo(dx + eye, dy - eye);
+        g.lineTo(dx - eye * 0.7, dy);
+        g.lineTo(dx + eye, dy + eye);
+        g.stroke();
+        g.beginPath();
+        g.arc(0, r * 0.12, r * 0.22, 0.1 * Math.PI, 0.9 * Math.PI);
+        g.stroke();
+        return;
+      } else if (kind === 7) { /** きらきら目 */
+        g.fillStyle = dark;
+        g.beginPath();
+        g.arc(-dx, dy, eye * 1.15, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(dx, dy, eye * 1.15, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.95)';
+        drawSpark(g, -dx, dy, eye * 0.9);
+        drawSpark(g, dx, dy, eye * 0.9);
+        g.strokeStyle = dark;
+        g.lineWidth = Math.max(1.5, r * 0.06);
+        g.beginPath();
+        g.arc(0, r * 0.14, r * 0.2, 0.15 * Math.PI, 0.85 * Math.PI);
+        g.stroke();
+        return;
+      }
+      /** kind 0: ふつう＋共通口（kind 1・4 もここを使う） */
+      g.fillStyle = dark;
+      g.beginPath();
+      g.arc(-dx, dy, eye, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.arc(dx, dy, eye, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      g.beginPath();
+      g.arc(-dx + eye * 0.3, dy - eye * 0.3, eye * 0.35, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.arc(dx + eye * 0.3, dy - eye * 0.3, eye * 0.35, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = dark;
+      g.lineWidth = Math.max(1.2, r * 0.05);
+      g.beginPath();
+      g.arc(0, r * 0.14, r * 0.18, 0.2 * Math.PI, 0.8 * Math.PI);
+      g.stroke();
+    }
+
+    /** ペットのミニ絵（ひよこ・ペンギン・うさぎ） */
+    function drawPetSprite(g, petId, s) {
+      g.save();
+      g.lineWidth = Math.max(1.2, s * 0.06);
+      g.strokeStyle = 'rgba(90, 60, 40, 0.4)';
+      if (petId === 'pop') { /** ペンギン */
+        g.fillStyle = '#455a64';
+        g.beginPath();
+        g.ellipse(0, s * 0.05, s * 0.72, s * 0.85, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.ellipse(0, s * 0.18, s * 0.45, s * 0.58, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#455a64';
+        g.beginPath();
+        g.arc(-s * 0.26, -s * 0.28, s * 0.09, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(s * 0.26, -s * 0.28, s * 0.09, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#fb8c00';
+        g.beginPath();
+        g.moveTo(-s * 0.12, -s * 0.1);
+        g.lineTo(s * 0.12, -s * 0.1);
+        g.lineTo(0, s * 0.12);
+        g.closePath();
+        g.fill();
+      } else if (petId === 'lift') { /** うさぎ */
+        g.fillStyle = '#fce4ec';
+        g.beginPath();
+        g.ellipse(-s * 0.28, -s * 0.55, s * 0.18, s * 0.42, -0.15, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.beginPath();
+        g.ellipse(s * 0.28, -s * 0.55, s * 0.18, s * 0.42, 0.15, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.beginPath();
+        g.arc(0, s * 0.15, s * 0.62, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#fce4ec';
+        g.beginPath();
+        g.ellipse(-s * 0.28, -s * 0.55, s * 0.09, s * 0.28, -0.15, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.ellipse(s * 0.28, -s * 0.55, s * 0.09, s * 0.28, 0.15, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#4a352b';
+        g.beginPath();
+        g.arc(-s * 0.22, s * 0.02, s * 0.08, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(s * 0.22, s * 0.02, s * 0.08, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#f48fb1';
+        g.beginPath();
+        g.arc(0, s * 0.22, s * 0.07, 0, Math.PI * 2);
+        g.fill();
+      } else { /** grow: ひよこ */
+        g.fillStyle = '#ffd54f';
+        g.beginPath();
+        g.arc(0, s * 0.05, s * 0.75, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#4a352b';
+        g.beginPath();
+        g.arc(-s * 0.25, -s * 0.12, s * 0.08, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(s * 0.25, -s * 0.12, s * 0.08, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#fb8c00';
+        g.beginPath();
+        g.moveTo(-s * 0.12, s * 0.05);
+        g.lineTo(s * 0.12, s * 0.05);
+        g.lineTo(0, s * 0.24);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = '#fb8c00';
+        g.beginPath();
+        g.arc(-s * 0.55, s * 0.25, s * 0.18, Math.PI * 0.2, Math.PI * 1.1);
+        g.stroke();
+      }
+      g.restore();
     }
 
     /** 卵型（上がすこし細い）の輪郭 */
@@ -1774,42 +2081,24 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       const r = item.r;
       g.save();
       g.translate(item.x, item.y);
-      // からだ（卵型・パステル色）
+      g.rotate(item.angle || 0);
       g.fillStyle = chain.color;
       eggPath(g, r);
       g.fill();
+      g.save();
+      eggPath(g, r);
+      g.clip();
+      drawPattern(g, item.level, r);
+      g.restore();
       g.strokeStyle = 'rgba(122, 84, 60, 0.35)';
       g.lineWidth = Math.max(1.5, r * 0.05);
+      eggPath(g, r);
       g.stroke();
-      // つや（左上の光）
       g.fillStyle = 'rgba(255,255,255,0.6)';
       g.beginPath();
       g.ellipse(-r * 0.34, -r * 0.48, r * 0.14, r * 0.26, -0.6, 0, Math.PI * 2);
       g.fill();
-      // 顔（やさしい色・黒すぎない）
-      const eye = Math.max(2, r * 0.13);
-      const dx = r * 0.3;
-      const dy = -r * 0.08;
-      g.fillStyle = '#4a352b';
-      g.beginPath();
-      g.arc(-dx, dy, eye, 0, Math.PI * 2);
-      g.arc(dx, dy, eye, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.85)';
-      g.beginPath();
-      g.arc(-dx + eye * 0.3, dy - eye * 0.3, eye * 0.35, 0, Math.PI * 2);
-      g.arc(dx + eye * 0.3, dy - eye * 0.3, eye * 0.35, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = 'rgba(255,140,150,0.4)';
-      g.beginPath();
-      g.arc(-dx * 1.5, dy + eye * 1.8, eye * 0.8, 0, Math.PI * 2);
-      g.arc(dx * 1.5, dy + eye * 1.8, eye * 0.8, 0, Math.PI * 2);
-      g.fill();
-      g.strokeStyle = '#4a352b';
-      g.lineWidth = Math.max(1.2, r * 0.05);
-      g.beginPath();
-      g.arc(0, r * 0.14, r * 0.18, 0.2 * Math.PI, 0.8 * Math.PI);
-      g.stroke();
+      drawFace(g, item.level, r);
       g.restore();
     }
 
@@ -1842,6 +2131,24 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         ctx.globalAlpha = 0.8;
         drawItem(ctx, { level, r, x: aim.x, y: r + 2 });
         ctx.restore();
+      }
+      if (hatchFx) {
+        const age = Date.now() - hatchFx.t0;
+        if (age > 1100) {
+          hatchFx = null;
+        } else {
+          const t = Math.min(1, age / 450);
+          ctx.save();
+          ctx.globalAlpha = age > 800 ? Math.max(0, (1100 - age) / 300) : 1;
+          ctx.translate(Math.min(width - 30, Math.max(30, hatchFx.x)), Math.max(config.overflowY - 26, hatchFx.y - 30 * t));
+          const s2 = 26 * (0.4 + 0.6 * t);
+          drawPetSprite(ctx, hatchFx.pet.id, s2);
+          ctx.fillStyle = 'rgba(90,60,40,0.9)';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('うまれた！', 0, -s2 - 8);
+          ctx.restore();
+        }
       }
       for (const item of run.items) drawItem(ctx, item);
     }
@@ -1903,6 +2210,31 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       aim = null;
     });
 
+    let hatchFx = null;
+
+    function addPetButton(pet) {
+      const icon = el('canvas', { width: '96', height: '96' });
+      drawPetSprite(icon.getContext('2d'), pet.id, 40);
+      const button = el('button', {
+        class: 'arcade__merge-pet',
+        'aria-label': `ペットの${pet.name}：${pet.help}`,
+        title: `${pet.name}：${pet.help}`,
+      }, [icon]);
+      button.addEventListener('click', guarded(() => {
+        if (!run || run.over) return;
+        const kinds = useMergePet(run, pet.id, Date.now());
+        if (!kinds.length) return;
+        button.remove();
+        for (const kind of kinds) {
+          if (kind === 'grow') playSe('mergeGrow');
+          else if (kind === 'erase') playSe('mergeErase');
+          else if (kind === 'lift') playSe('mergeLift');
+        }
+      }));
+      petTray.appendChild(button);
+      return button;
+    }
+
     async function finish() {
       if (ended) return;
       ended = true;
@@ -1944,7 +2276,14 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       stepMergeRun(run, dt, now);
       for (const event of run.events.splice(0)) {
         if (event.type === 'merge') playSe('mergePop', event.level);
-        else if (event.type === 'bigmerge') playSe('mergeBig');
+        else if (event.type === 'bigmerge') {
+          playSe('mergeBig');
+          if (event.pet) {
+            hatchFx = { x: event.x, y: event.y, pet: event.pet, t0: Date.now() };
+            addPetButton(event.pet);
+            playSe('hatch');
+          }
+        }
         else if (event.type === 'over') playSe('mergeOver');
       }
       drawNext();

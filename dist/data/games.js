@@ -63,6 +63,12 @@ export const GAME_CONFIG = Object.freeze({
     /** あふれライン（フィールド上端からの px）と、越え続けたらおわりになる時間 */
     overflowY: 56,
     warnMs: 900,
+    /** 最大同士が合体したときに生まれるペットお助け（タップで使うアイテム） */
+    pets: Object.freeze([
+      { id: 'grow', name: 'ひよこ', help: 'いちばん下の小さい卵を1段成長させる' },
+      { id: 'pop', name: 'ペンギン', help: '小さい卵を2こ消す' },
+      { id: 'lift', name: 'うさぎ', help: '卵をふわっと浮かせて並べ替える' },
+    ]),
     /** 重力（px/秒^2）と反発（壁・床・衝突共通） */
     gravity: 1300,
     bounce: 0.12,

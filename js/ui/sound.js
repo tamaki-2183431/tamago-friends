@@ -198,6 +198,19 @@ const SE = {
     });
     tone({ frequency: 180, duration: 0.3, gain: 0.14, slideTo: 60, delay: 0.28 });
   },
+  /** たまごつみつみ（v58）: ペットお助け 成長（ぷるんと上がる） */
+  mergeGrow: () => {
+    tone({ frequency: 392, duration: 0.12, type: 'triangle', gain: 0.14, slideTo: 659 });
+  },
+  /** たまごつみつみ（v58）: ペットお助け 消す（ぷちぷち） */
+  mergeErase: () => {
+    tone({ frequency: 520, duration: 0.07, type: 'square', gain: 0.1 });
+    tone({ frequency: 660, duration: 0.07, type: 'square', gain: 0.09, delay: 0.08 });
+  },
+  /** たまごつみつみ（v58）: ペットお助け 浮かせる（ふわっ） */
+  mergeLift: () => {
+    tone({ frequency: 260, duration: 0.35, type: 'sine', gain: 0.1, slideTo: 640 });
+  },
   /** たまごつみつみ（v56）: あふれておわり（ぼよーん） */
   mergeOver: () => {
     tone({ frequency: 420, duration: 0.5, type: 'sawtooth', gain: 0.14, slideTo: 90 });
