@@ -1760,6 +1760,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         el('li', { text: 'タップした ばしょに たまごが おちるよ' }),
         el('li', { text: 'おなじ たまごを あわせて おおきくしよう' }),
         el('li', { text: 'おおきい たまごを あわせると ペットが うまれる！' }),
+        el('li', { text: 'ピカピカの キンキラたまごを つくってみよう！' }),
         el('li', { text: 'たまごが あふれラインを こえたら おわりだよ' }),
         el('li', { text: 'ペットを タップすると たまごのところに おりてきて おてつだい！' }),
         el('li', { text: 'うまれる ペットは そのたび ちがうよ（おおきくする子と かき混ぜる子が いるよ）' }),
@@ -1807,6 +1808,9 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     const STAR_SPOTS = [[-0.4, -0.35], [0.35, -0.5], [-0.1, 0.2], [0.45, 0.35], [-0.5, 0.4]];
     const HEART_SPOTS = [[-0.35, -0.4], [0.35, -0.1], [-0.2, 0.45], [0.4, 0.55]];
     const SPARK_SPOTS = [[-0.45, -0.4, 0.2], [0.4, -0.35, 0.15], [-0.2, 0.25, 0.18], [0.35, 0.45, 0.22], [0, -0.05, 0.12]];
+    /** v65: キンキラたまご（最大段）の模様用。星をぎっしり＋くるくる回る光 */
+    const KIRA_SPOTS = [[-0.45, -0.4, 0.22], [0.4, -0.35, 0.16], [-0.2, 0.25, 0.2], [0.35, 0.45, 0.24], [0, -0.05, 0.14], [-0.55, 0.15, 0.13], [0.55, -0.12, 0.13], [0.15, -0.62, 0.15], [-0.32, 0.6, 0.15], [0.5, 0.62, 0.12]];
+    const KIRA_LEVEL = config.chain.length - 1;
 
     function drawSpark(g, x, y, size) {
       g.beginPath();
@@ -1828,7 +1832,23 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     }
 
     function drawPattern(g, level, r) {
-      const kind = ((level % 8) + 8) % 8; /** v61: 10段まわし（8種の模様を周期利用） */
+      if (level >= KIRA_LEVEL) { /** v65: キンキラ模様（星ぎっしり＋くるくる光） */
+        g.fillStyle = 'rgba(255,255,255,0.92)';
+        for (const [sx, sy, ss] of KIRA_SPOTS) drawSpark(g, sx * r, sy * r, ss * r);
+        g.save();
+        g.rotate((Date.now() / 900) % (Math.PI * 2));
+        g.strokeStyle = 'rgba(255,255,255,0.4)';
+        g.lineWidth = Math.max(2, r * 0.07);
+        g.beginPath();
+        g.moveTo(0, -r * 0.9);
+        g.lineTo(0, r * 0.9);
+        g.moveTo(-r * 0.9, 0);
+        g.lineTo(r * 0.9, 0);
+        g.stroke();
+        g.restore();
+        return;
+      }
+      const kind = ((level % 8) + 8) % 8; /** 8種の模様を周期利用 */
       if (kind === 0) return; /** 無地 */
       g.fillStyle = 'rgba(255,255,255,0.75)';
       g.strokeStyle = 'rgba(255,255,255,0.65)';
@@ -1889,6 +1909,24 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       const dx = r * 0.3;
       const dy = -r * 0.08;
       const dark = '#4a352b';
+      if (level >= KIRA_LEVEL) { /** v65: キンキラ顔（きらきら目＋にっこり） */
+        g.fillStyle = dark;
+        g.beginPath();
+        g.arc(-dx, dy, eye * 1.2, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(dx, dy, eye * 1.2, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.95)';
+        drawSpark(g, -dx, dy, eye);
+        drawSpark(g, dx, dy, eye);
+        g.strokeStyle = dark;
+        g.lineWidth = Math.max(1.5, r * 0.06);
+        g.beginPath();
+        g.arc(0, r * 0.14, r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
+        g.stroke();
+        return;
+      }
       const kind = ((level % 8) + 8) % 8;
       if (kind === 1) { /** にこにこ（閉じた目） */
         g.strokeStyle = dark;
@@ -2126,15 +2164,27 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       g.save();
       g.translate(item.x, item.y);
       g.rotate(item.angle || 0);
-      g.fillStyle = chain.color;
+      const kira = item.level >= KIRA_LEVEL; /** v65: キンキラたまごは金色に光る */
+      if (kira) {
+        g.shadowColor = 'rgba(255, 190, 40, 0.8)';
+        g.shadowBlur = Math.max(10, r * 0.45);
+        const grad = g.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.15, 0, 0, r * 1.2);
+        grad.addColorStop(0, '#fff8cf');
+        grad.addColorStop(0.5, '#ffd968');
+        grad.addColorStop(1, '#efab2f');
+        g.fillStyle = grad;
+      } else {
+        g.fillStyle = chain.color;
+      }
       eggPath(g, r);
       g.fill();
+      g.shadowBlur = 0;
       g.save();
       eggPath(g, r);
       g.clip();
       drawPattern(g, item.level, r);
       g.restore();
-      g.strokeStyle = 'rgba(122, 84, 60, 0.35)';
+      g.strokeStyle = kira ? 'rgba(196, 128, 16, 0.7)' : 'rgba(122, 84, 60, 0.35)';
       g.lineWidth = Math.max(1.5, r * 0.05);
       eggPath(g, r);
       g.stroke();
@@ -2195,20 +2245,28 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           hatchFx = null;
         } else {
           const t = Math.min(1, age / 450);
+          /** v65: 出た直後にぷるぷるバウンス */
+          const wobble = t >= 1 ? 1 + 0.1 * Math.sin(age / 70) : 1;
           ctx.save();
           ctx.globalAlpha = age > 800 ? Math.max(0, (1100 - age) / 300) : 1;
           ctx.translate(Math.min(width - 30, Math.max(30, hatchFx.x)), Math.max(config.overflowY - 26, hatchFx.y - 30 * t));
-          const s2 = 52 * (0.4 + 0.6 * t);
+          const s2 = 60 * (0.4 + 0.6 * t) * wobble;
           const sprite = mergeSpriteCanvas(hatchFx.pet.id);
           if (sprite) {
             ctx.drawImage(sprite, -s2 / 2, -s2 / 2, s2, s2);
           } else {
             drawPetSprite(ctx, hatchFx.pet.id, s2 / 2);
           }
-          ctx.fillStyle = 'rgba(90,60,40,0.9)';
-          ctx.font = 'bold 14px sans-serif';
+          /** v65: ペットのまわりをくるくるまわるキラ星 */
+          ctx.fillStyle = 'rgba(255, 214, 110, 0.95)';
+          for (let si = 0; si < 5; si += 1) {
+            const ang = age / 260 + (si / 5) * Math.PI * 2;
+            drawSpark(ctx, Math.cos(ang) * s2 * 0.75, Math.sin(ang) * s2 * 0.75, 6);
+          }
+          ctx.fillStyle = 'rgba(90,60,40,0.95)';
+          ctx.font = 'bold 16px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('うまれた！', 0, -s2 - 8);
+          ctx.fillText('うまれた！', 0, -s2 - 10);
           ctx.restore();
         }
       }
@@ -2273,6 +2331,41 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         drawItem(ctx, { level: nl, r: nr, x: 0, y: 0 });
         ctx.restore();
       }
+      /** v65: 金色の紙吹雪バースト（ペット誕生・キンキラ誕生） */
+      for (let bi = bursts.length - 1; bi >= 0; bi -= 1) {
+        const burst = bursts[bi];
+        const age = Date.now() - burst.t0;
+        if (age > 1300) {
+          bursts.splice(bi, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - age / 1300);
+        ctx.strokeStyle = 'rgba(255, 200, 60, 0.9)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(burst.x, burst.y, 10 + age * 0.22, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let pi = 0; pi < 12; pi += 1) {
+          const ang = (pi / 12) * Math.PI * 2 + bi * 0.7;
+          const dist = age * 0.13;
+          ctx.fillStyle = pi % 3 === 0 ? 'rgba(255,255,255,0.95)' : pi % 3 === 1 ? 'rgba(255, 214, 110, 0.95)' : 'rgba(255, 150, 170, 0.9)';
+          drawSpark(ctx, burst.x + Math.cos(ang) * dist, burst.y + Math.sin(ang) * dist - age * 0.02, Math.max(2, 7 * (1 - age / 1300)));
+        }
+        ctx.restore();
+      }
+      if (flash) {
+        const age = Date.now() - flash.t0;
+        if (age > 450) {
+          flash = null;
+        } else {
+          ctx.save();
+          ctx.globalAlpha = 0.35 * (1 - age / 450);
+          ctx.fillStyle = '#ffe9a8';
+          ctx.fillRect(0, 0, width, height);
+          ctx.restore();
+        }
+      }
     }
 
     function aimFromEvent(event) {
@@ -2314,8 +2407,10 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
     let hatchFx = null;
     let petAct = null;
+    let flash = null; /** v65: ペット誕生・キンキラ誕生の画面フラッシュ */
     const heartsFx = [];
     const fxs = [];
+    const bursts = []; /** v65: 金色の紙吹雪バースト */
 
     /** お助けのターゲット（merge.js の useMergePet と同じ選び方で狙いを決める）。引数はお助け種別 */
     function pickPetTarget(help) {
@@ -2411,12 +2506,20 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       stepMergeRun(run, dt, now);
       for (const event of run.events.splice(0)) {
         if (event.type === 'merge') playSe('mergePop', event.level);
+        else if (event.type === 'kira') { /** v65: キンキラたまご誕生の大演出 */
+          playSe('mergeBig');
+          bursts.push({ x: event.x, y: event.y, t0: Date.now() });
+          fxs.push({ x: event.x, y: event.y, t0: Date.now(), text: 'キンキラたまご！' });
+          flash = { t0: Date.now() };
+        }
         else if (event.type === 'bigmerge') {
           playSe('mergeBig');
           if (event.pet) {
             hatchFx = { x: event.x, y: event.y, pet: event.pet, t0: Date.now() };
             addPetButton(event.pet);
             playSe('hatch');
+            bursts.push({ x: event.x, y: event.y, t0: Date.now() }); /** v65: 誕生の紙吹雪 */
+            flash = { t0: Date.now() }; /** v65: 画面フラッシュ */
           }
         }
         else if (event.type === 'over') playSe('mergeOver');

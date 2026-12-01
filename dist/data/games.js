@@ -45,7 +45,7 @@ export const GAME_CONFIG = Object.freeze({
    * 落とす場所はタップ／ドラッグで自由（画面は js/ui/games.js の openMergeGame）。
    */
   merge: Object.freeze({
-    /** たまごの成長チェーン（v61: 10段・色は描画用のイメージ） */
+    /** たまごの成長チェーン（v65: 11段・最後はキンキラ卵・色は描画用のイメージ） */
     chain: Object.freeze([
       { radius: 14, score: 1, color: '#ffe9b8' },
       { radius: 17, score: 3, color: '#ffd28a' },
@@ -57,6 +57,8 @@ export const GAME_CONFIG = Object.freeze({
       { radius: 51, score: 36, color: '#8fe6c0' },
       { radius: 60, score: 45, color: '#a4e06e' },
       { radius: 70, score: 55, color: '#ff85a8' },
+      /** v65: キンキラたまご（最大段・レベル9同士の合体でだけうまれる特別卵） */
+      { radius: 82, score: 77, color: '#ffd76e' },
     ]),
     /** 落とせる大きさは先頭からこの段数まで（0〜5・v62: 前半5種＝スイカゲームと同じ比率） */
     dropMaxLevel: 5,

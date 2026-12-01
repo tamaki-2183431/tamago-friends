@@ -6,7 +6,8 @@
  * ルール（**あふれるまで挑戦型**・時間制限なし）:
  * - タップ／ドラッグで狙った場所から「たまご」を落とす（座標は呼び出し側が渡す）
  * - 同じ大きさ同士が触れると合成してひと回り大きくなり、スコアが入る
- * - 最大同士が合体すると消えてボーナス（連鎖の先まで遊べる）
+ * - 最大段の1つ下（v65: レベル9）同士の合体で「キンキラたまご」（金色の最大卵）がうまれる
+ * - 最大段（キンキラたまご）同士が合体すると消えてボーナス（連鎖の先まで遊べる）
  * - 積み上げ（一度どこかに触れたものだけ）があふれラインを warnMs 越え続けたらおわり
  *   （v64: 個数制限は廃止。config.dropsLimit を渡せば上限制に戻せる・既定は無制限）
  * - 同じ大きさの合体は config.petBirthLevel（既定 = 最大段）以上でもペットがうまれる。
@@ -108,6 +109,8 @@ function mergePair(run, a, b, now) {
     run.score += run.chain[level].score;
     run.biggest = Math.max(run.biggest, level);
     run.events.push({ type: 'merge', x: cx, y: cy, level });
+    /** v65: キンキラたまご（最大段）がうまれた瞬間は専用の大演出を出す */
+    if (level === run.chain.length - 1) run.events.push({ type: 'kira', x: cx, y: cy, level });
     return;
   }
   const level = a.level + 1;
