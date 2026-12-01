@@ -9,6 +9,32 @@ let bgmTimer = null;
 let bgmStep = 0;
 const state = { bgm: true, se: true };
 
+/** resume() を試行した回数（suspended が続いたら Context を作り直す判定に使う） */
+let resumeTries = 0;
+
+function resumeContext() {
+  if (!context || context.state !== 'suspended') {
+    resumeTries = 0;
+    return;
+  }
+  context.resume().then(() => {
+    resumeTries = 0;
+  }).catch(() => {});
+  resumeTries += 1;
+  // iOSなど: ユーザー操作の外で作った AudioContext は resume() しても無音のままになることがある。
+  // ユーザーがまさに画面を触っている瞬間（userActivation が有効）なら、Context を作り直す。
+  // 新しく作った Context はその場で running になるので、次の音からは鳴る。
+  if (resumeTries >= 2 && Boolean(navigator.userActivation?.isActive)) {
+    try {
+      context.close().catch(() => {});
+    } catch {
+      /* すでに閉じている */
+    }
+    context = null;
+    masterGain = null;
+  }
+}
+
 function ensureContext() {
   if (!context) {
     const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
@@ -18,7 +44,7 @@ function ensureContext() {
     masterGain.gain.value = 0.5;
     masterGain.connect(context.destination);
   }
-  if (context.state === 'suspended') context.resume().catch(() => {});
+  resumeContext();
   return context;
 }
 
@@ -205,7 +231,12 @@ const SE = {
 export function playSe(name, ...args) {
   if (!state.se) return;
   const fn = SE[name];
-  if (fn) fn(...args);
+  if (!fn) return;
+  try {
+    fn(...args);
+  } catch {
+    /* 音まわりの例外であそびを止めない */
+  }
 }
 
 /** BGM: ゆるいペンタトニックのループ */

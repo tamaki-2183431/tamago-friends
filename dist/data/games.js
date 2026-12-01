@@ -61,7 +61,7 @@ export const GAME_CONFIG = Object.freeze({
     /** 落としてから次に落とせるまでの間隔 */
     dropGapMs: 500,
     /** あふれライン（フィールド上端からの px）と、越え続けたらおわりになる時間 */
-    overflowY: 84,
+    overflowY: 56,
     warnMs: 900,
     /** 重力（px/秒^2）と反発（壁・床・衝突共通） */
     gravity: 1300,

@@ -5829,3 +5829,23 @@ body.game-open {
   display: block;
   width: 100%;
 }
+
+/* v57: つみつみ - フィールドを画面いっぱいに近づける・つぎのたまごプレビュー */
+.arcade__field--merge {
+  height: min(58vh, 540px);
+}
+.arcade__merge-next-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+}
+.arcade__merge-next-label {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.arcade__merge-next {
+  display: block;
+  width: 34px;
+  height: 40px;
+}

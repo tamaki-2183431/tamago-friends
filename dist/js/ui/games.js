@@ -1723,8 +1723,14 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     let ctx = null;
     /** ドラッグ中の照準（x）。タップならその位置・ドラッグなら指に追随する */
     let aim = null;
+    let nextDrawn = -1;
 
     const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'mergeNow', text: '0てん' });
+    const nextCanvas = el('canvas', { class: 'arcade__merge-next', 'aria-hidden': 'true' });
+    const nextWrap = el('span', { class: 'arcade__merge-next-wrap' }, [
+      el('span', { class: 'arcade__merge-next-label', text: 'つぎ' }),
+      nextCanvas,
+    ]);
     const help = el('p', {
       class: 'arcade__help muted small',
       id: 'mergeHelp',
@@ -1737,7 +1743,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       role: 'group',
       'aria-label': 'たまごつみつみ',
     }, [canvas]);
-    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel]), field, help);
+    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, nextWrap]), field, help);
 
     function setupCanvas() {
       const rect = field.getBoundingClientRect();
@@ -1752,36 +1758,59 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function drawItem(item) {
+    /** 卵型（上がすこし細い）の輪郭 */
+    function eggPath(g, r) {
+      g.beginPath();
+      g.moveTo(0, -r * 1.06);
+      g.bezierCurveTo(r * 0.66, -r * 1.04, r * 0.98, -r * 0.2, r * 0.98, r * 0.18);
+      g.bezierCurveTo(r * 0.98, r * 0.68, r * 0.56, r * 1.02, 0, r * 1.02);
+      g.bezierCurveTo(-r * 0.56, r * 1.02, -r * 0.98, r * 0.68, -r * 0.98, r * 0.18);
+      g.bezierCurveTo(-r * 0.98, -r * 0.2, -r * 0.66, -r * 1.04, 0, -r * 1.06);
+      g.closePath();
+    }
+
+    function drawItem(g, item) {
       const chain = config.chain[item.level];
-      ctx.save();
-      ctx.translate(item.x, item.y);
-      ctx.fillStyle = chain.color;
-      ctx.beginPath();
-      ctx.arc(0, 0, item.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      const eye = Math.max(2, item.r * 0.16);
-      const dx = item.r * 0.34;
-      const dy = -item.r * 0.12;
-      ctx.fillStyle = '#3a2c26';
-      ctx.beginPath();
-      ctx.arc(-dx, dy, eye, 0, Math.PI * 2);
-      ctx.arc(dx, dy, eye, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,120,120,0.35)';
-      ctx.beginPath();
-      ctx.arc(-dx * 1.4, dy + eye * 1.6, eye * 0.9, 0, Math.PI * 2);
-      ctx.arc(dx * 1.4, dy + eye * 1.6, eye * 0.9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#3a2c26';
-      ctx.lineWidth = Math.max(1.5, item.r * 0.06);
-      ctx.beginPath();
-      ctx.arc(0, item.r * 0.18, item.r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
+      const r = item.r;
+      g.save();
+      g.translate(item.x, item.y);
+      // からだ（卵型・パステル色）
+      g.fillStyle = chain.color;
+      eggPath(g, r);
+      g.fill();
+      g.strokeStyle = 'rgba(122, 84, 60, 0.35)';
+      g.lineWidth = Math.max(1.5, r * 0.05);
+      g.stroke();
+      // つや（左上の光）
+      g.fillStyle = 'rgba(255,255,255,0.6)';
+      g.beginPath();
+      g.ellipse(-r * 0.34, -r * 0.48, r * 0.14, r * 0.26, -0.6, 0, Math.PI * 2);
+      g.fill();
+      // 顔（やさしい色・黒すぎない）
+      const eye = Math.max(2, r * 0.13);
+      const dx = r * 0.3;
+      const dy = -r * 0.08;
+      g.fillStyle = '#4a352b';
+      g.beginPath();
+      g.arc(-dx, dy, eye, 0, Math.PI * 2);
+      g.arc(dx, dy, eye, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      g.beginPath();
+      g.arc(-dx + eye * 0.3, dy - eye * 0.3, eye * 0.35, 0, Math.PI * 2);
+      g.arc(dx + eye * 0.3, dy - eye * 0.3, eye * 0.35, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(255,140,150,0.4)';
+      g.beginPath();
+      g.arc(-dx * 1.5, dy + eye * 1.8, eye * 0.8, 0, Math.PI * 2);
+      g.arc(dx * 1.5, dy + eye * 1.8, eye * 0.8, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#4a352b';
+      g.lineWidth = Math.max(1.2, r * 0.05);
+      g.beginPath();
+      g.arc(0, r * 0.14, r * 0.18, 0.2 * Math.PI, 0.8 * Math.PI);
+      g.stroke();
+      g.restore();
     }
 
     function draw() {
@@ -1802,7 +1831,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         const r = config.chain[level].radius;
         ctx.save();
         ctx.setLineDash([4, 6]);
-        ctx.strokeStyle = 'rgba(120,90,130,0.4)';
+        ctx.strokeStyle = 'rgba(120,90,130,0.22)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(aim.x, config.overflowY);
@@ -1810,11 +1839,36 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         ctx.stroke();
         ctx.restore();
         ctx.save();
-        ctx.globalAlpha = 0.55;
-        drawItem({ level, r, x: aim.x, y: r + 2 });
+        ctx.globalAlpha = 0.8;
+        drawItem(ctx, { level, r, x: aim.x, y: r + 2 });
         ctx.restore();
       }
-      for (const item of run.items) drawItem(item);
+      for (const item of run.items) drawItem(ctx, item);
+    }
+
+    /** つぎに落ちるたまご（右上の小さいプレビュー） */
+    function drawNext() {
+      if (!run || run.over) return;
+      const level = run.nextLevel;
+      if (level === nextDrawn) return;
+      nextDrawn = level;
+      const dpr = window.devicePixelRatio || 1;
+      const w = 34;
+      const h = 40;
+      nextCanvas.width = Math.round(w * dpr);
+      nextCanvas.height = Math.round(h * dpr);
+      nextCanvas.style.width = `${w}px`;
+      nextCanvas.style.height = `${h}px`;
+      const g = nextCanvas.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const r = config.chain[level].radius;
+      const scale = Math.min(w / (r * 2.1), h / (r * 2.3));
+      g.save();
+      g.translate(w / 2, h / 2 + r * 0.04 * scale);
+      g.scale(scale, scale);
+      drawItem(g, { level, r, x: 0, y: 0 });
+      g.restore();
     }
 
     function aimFromEvent(event) {
@@ -1893,6 +1947,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         else if (event.type === 'bigmerge') playSe('mergeBig');
         else if (event.type === 'over') playSe('mergeOver');
       }
+      drawNext();
       scoreLabel.textContent = `${run.score}てん`;
       field.dataset.score = String(run.score);
       field.dataset.items = String(run.items.length);
