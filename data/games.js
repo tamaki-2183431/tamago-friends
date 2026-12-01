@@ -38,48 +38,6 @@ export const COUNTDOWN = Object.freeze({ readyMs: 800, startMs: 700 });
  * rewards は「スコアが max 以下なら coins」の表（上から順に見る）。
  */
 export const GAME_CONFIG = Object.freeze({
-  /**
-   * たまごつみつみ（v56・スイカゲーム型）。**あふれるまで挑戦型**（時間制限なし）。
-   * 同じ大きさのたまご同士が触れると合成してひと回り大きくなる。
-   * chain は小さい順（radius px・score は「合成でその大きさが生まれた」ときの点）。
-   * 落とす場所はタップ／ドラッグで自由（画面は js/ui/games.js の openMergeGame）。
-   */
-  merge: Object.freeze({
-    /** たまごの成長チェーン（8段・色は描画用のイメージ） */
-    chain: Object.freeze([
-      { radius: 16, score: 1, color: '#ffe9b8' },
-      { radius: 22, score: 3, color: '#ffd28a' },
-      { radius: 28, score: 6, color: '#ffc07a' },
-      { radius: 35, score: 10, color: '#ffa8a0' },
-      { radius: 43, score: 15, color: '#f89bc0' },
-      { radius: 51, score: 21, color: '#b7a4ec' },
-      { radius: 59, score: 28, color: '#8fd0f4' },
-      { radius: 66, score: 36, color: '#8fe6c0' },
-    ]),
-    /** 落とせる大きさは先頭からこの段数まで（0〜3） */
-    dropMaxLevel: 3,
-    /** 落としてから次に落とせるまでの間隔 */
-    dropGapMs: 500,
-    /** あふれライン（フィールド上端からの px）と、越え続けたらおわりになる時間 */
-    overflowY: 56,
-    warnMs: 900,
-    /** 最大同士が合体したときに生まれるペットお助け（タップで使うアイテム） */
-    pets: Object.freeze([
-      { id: 'grow', name: 'ひよこ', help: 'いちばん下の小さい卵を1段成長させる' },
-      { id: 'pop', name: 'ペンギン', help: '小さい卵を2こ消す' },
-      { id: 'lift', name: 'うさぎ', help: '卵をふわっと浮かせて並べ替える' },
-    ]),
-    /** 重力（px/秒^2）と反発（壁・床・衝突共通） */
-    gravity: 1300,
-    bounce: 0.12,
-    rewards: Object.freeze([
-      { max: 24, coins: 1 },
-      { max: 60, coins: 2 },
-      { max: 100, coins: 4 },
-      { max: 150, coins: 5 },
-      { max: Number.POSITIVE_INFINITY, coins: 6 },
-    ]),
-  }),
   memory: Object.freeze({
     cards: 12,
     pairs: 6,
@@ -312,13 +270,6 @@ export const GAMES = Object.freeze([
     name: 'ジャンプ チャレンジ',
     blurb: 'ジャンプして じゃまなものを よけよう',
     duration: '40びょう',
-    ready: true,
-  },
-  {
-    id: 'merge',
-    name: 'たまごつみつみ',
-    blurb: 'おなじ たまごを あわせて おおきく しよう',
-    duration: 'あふれるまで',
     ready: true,
   },
 ]);

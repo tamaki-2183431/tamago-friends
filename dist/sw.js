@@ -10,7 +10,7 @@
  * - **guide.html は precache しない**（約380KB の単体HTML。ゲームを起動するだけの端末に
  *   常時ぶら下げる価値がない）。オフラインでは SPA シェルの代わりに返さない＝素直に失敗させる。
  */
-const VERSION = 'v60';
+const VERSION = 'v49';
 const CACHE = `tamago-friends-${VERSION}`;
 
 /** あそびかたガイド（v41）。precache しないので、オフラインではシェルを返さず失敗させる対象 */
@@ -43,7 +43,6 @@ const ASSETS = [
   './js/game/factory-reset.js',
   './js/game/pet.js',
   './js/game/night.js',
-  './js/game/merge.js',
   './js/game/coins.js',
   './js/game/dex.js',
   './js/game/games.js',
