@@ -8,8 +8,7 @@
  * - 同じ大きさ同士が触れると合成してひと回り大きくなり、スコアが入る
  * - 最大同士が合体すると消えてボーナス（連鎖の先まで遊べる）
  * - 積み上げ（一度どこかに触れたものだけ）があふれラインを warnMs 越え続けたらおわり
- * - 落とせる卵の数には上限（config.dropsLimit）がある。落とし切って盤面が
- *   落ち着いたらゲームおわり（v62・時間制限なしで必ず終わる）
+ *   （v64: 個数制限は廃止。config.dropsLimit を渡せば上限制に戻せる・既定は無制限）
  * - 同じ大きさの合体は config.petBirthLevel（既定 = 最大段）以上でもペットがうまれる。
  *   最大段より下のときはペット誕生＋ひと回り大きい卵が同時にできる（v62）
  */
@@ -154,7 +153,7 @@ export function stepMergeRun(run, dtMs, now) {
       if (item.y > run.height - r) {
         item.y = run.height - r;
         item.vy = -Math.abs(item.vy) * bounce;
-        item.vx *= 0.92;
+        item.vx *= 0.8; /** v64: 床の滑りを減らして山を作りやすく（旧 0.92） */
         item.settled = true;
       }
       if (item.y < r) { item.y = r; item.vy = Math.abs(item.vy) * 0.2; }

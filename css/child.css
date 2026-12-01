@@ -5892,9 +5892,12 @@ body.game-open {
 }
 
 /* v59: つみつみ - コンパクト化（説明は「？」へ・つぎとペットはフィールド内に重ねる） */
+/* v64: フィールドを細くして積み上がりやすく（左右に余白） */
 .arcade__field--merge {
   position: relative;
   height: min(64vh, 580px);
+  width: min(88vw, 340px);
+  margin-inline: auto;
 }
 .arcade__merge-pets {
   position: absolute;
