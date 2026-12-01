@@ -71,6 +71,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { drawPet } from './pet-sprite.js';
+import { createMergeRun, dropMergeItem, stepMergeRun } from '../game/merge.js';
 import { arcadeFinale, renderGameResult } from './game-result.js';
 import { runCountdown } from './countdown.js';
 import { clear, el, formatNumber, guarded, mount, openSheet, toast } from './dom.js';
@@ -193,6 +194,7 @@ export async function openGamesSheet({ onChanged = null, rng = Math.random, lott
     else if (gameId === 'jump') void openJumpGame(shared);
     else if (gameId === 'search') void openSearchGame(shared);
     else if (gameId === 'rhythm') void openRhythmGame(shared);
+    else if (gameId === 'merge') void openMergeGame(shared);
   };
 
   const readyCount = GAMES.filter((game) => game.ready === true).length;
@@ -1663,6 +1665,249 @@ export async function openRhythmGame({ onChanged = null, onClose = null, onQuitA
         run = createRhythmRun({ config, rng, now: Date.now() });
         stageLabel.textContent = '0だん';
         tick();
+        timer = window.setInterval(tick, 33);
+      },
+    });
+  }
+
+  play();
+  return sheet;
+}
+
+/* ------------------------------------------------------------ たまごつみつみ */
+
+/**
+ * たまごつみつみ（v56・スイカゲーム型）を開く。**あふれるまで挑戦型**（時間制限なし）。
+ * - タップした場所に落とす／**画面のどこをドラッグしても左右に照準が動く**（指を離すと落下）
+ * - 物理・合成・あふれ判定は js/game/merge.js（純ロジック）。効果音は sound.js（BGMなし・SEのみ）
+ * - あふれの注意はラインの色。おわったら これまでどおり 成績 → コイン → 結果画面
+ */
+export async function openMergeGame({ onChanged = null, onClose = null, onQuitAll = null, rng = Math.random, lotteryChance } = {}) {
+  const config = GAME_CONFIG.merge;
+  const view = el('div', { class: 'arcade arcade--merge' });
+  let timer = null;
+  let countdown = null;
+
+  const sheet = openGameSheet({
+    title: 'たまごつみつみ',
+    description: 'おなじ たまごを あわせて おおきく しよう（あふれるまで ちょうせん！）。',
+    content: view,
+    onClose: () => {
+      stop();
+      countdown?.cancel();
+      countdown = null;
+      onClose?.();
+    },
+  });
+
+  function stop() {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+  }
+
+  function play() {
+    stop();
+    countdown?.cancel();
+    countdown = null;
+    clear(view);
+    view.classList.remove('game-result');
+
+    const playId = newPlayId('merge');
+    let ended = false;
+    /** カウントダウン中は操作を受け付けない */
+    let locked = true;
+    let run = null;
+    let last = 0;
+    let width = 300;
+    let height = 420;
+    let ctx = null;
+    /** ドラッグ中の照準（x）。タップならその位置・ドラッグなら指に追随する */
+    let aim = null;
+
+    const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'mergeNow', text: '0てん' });
+    const help = el('p', {
+      class: 'arcade__help muted small',
+      id: 'mergeHelp',
+      text: 'タップした ばしょに おちるよ。おなじ たまごを あわせて おおきくしよう！',
+    });
+    const canvas = el('canvas', { class: 'arcade__merge-canvas', id: 'mergeCanvas', role: 'img', 'aria-label': 'たまごつみつみ' });
+    const field = el('div', {
+      class: 'arcade__field arcade__field--merge',
+      id: 'mergeField',
+      role: 'group',
+      'aria-label': 'たまごつみつみ',
+    }, [canvas]);
+    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel]), field, help);
+
+    function setupCanvas() {
+      const rect = field.getBoundingClientRect();
+      width = Math.max(120, Math.round(rect.width) || 300);
+      height = Math.max(240, Math.round(rect.height) || 420);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawItem(item) {
+      const chain = config.chain[item.level];
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.fillStyle = chain.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      const eye = Math.max(2, item.r * 0.16);
+      const dx = item.r * 0.34;
+      const dy = -item.r * 0.12;
+      ctx.fillStyle = '#3a2c26';
+      ctx.beginPath();
+      ctx.arc(-dx, dy, eye, 0, Math.PI * 2);
+      ctx.arc(dx, dy, eye, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,120,120,0.35)';
+      ctx.beginPath();
+      ctx.arc(-dx * 1.4, dy + eye * 1.6, eye * 0.9, 0, Math.PI * 2);
+      ctx.arc(dx * 1.4, dy + eye * 1.6, eye * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#3a2c26';
+      ctx.lineWidth = Math.max(1.5, item.r * 0.06);
+      ctx.beginPath();
+      ctx.arc(0, item.r * 0.18, item.r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw() {
+      if (!ctx || !run) return;
+      ctx.clearRect(0, 0, width, height);
+      const warn = run.warnSince !== null;
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = warn ? 'rgba(255,90,90,0.9)' : 'rgba(120,90,130,0.35)';
+      ctx.lineWidth = warn ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(0, config.overflowY);
+      ctx.lineTo(width, config.overflowY);
+      ctx.stroke();
+      ctx.restore();
+      if (aim && !run.over) {
+        const level = run.nextLevel;
+        const r = config.chain[level].radius;
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = 'rgba(120,90,130,0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(aim.x, config.overflowY);
+        ctx.lineTo(aim.x, height);
+        ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        drawItem({ level, r, x: aim.x, y: r + 2 });
+        ctx.restore();
+      }
+      for (const item of run.items) drawItem(item);
+    }
+
+    function aimFromEvent(event) {
+      const rect = canvas.getBoundingClientRect();
+      return Math.min(width - 1, Math.max(0, event.clientX - rect.left));
+    }
+
+    field.addEventListener('pointerdown', (event) => {
+      if (locked || !run || run.over) return;
+      event.preventDefault();
+      aim = { x: aimFromEvent(event) };
+      try {
+        field.setPointerCapture?.(event.pointerId);
+      } catch {
+        /* すでに離れている */
+      }
+    });
+    field.addEventListener('pointermove', (event) => {
+      if (!aim || locked || !run || run.over) return;
+      aim.x = aimFromEvent(event);
+    });
+    field.addEventListener('pointerup', (event) => {
+      if (!aim || locked || !run || run.over) {
+        aim = null;
+        return;
+      }
+      const x = aimFromEvent(event);
+      aim = null;
+      if (dropMergeItem(run, x, Date.now())) playSe('mergeDrop');
+    });
+    field.addEventListener('pointercancel', () => {
+      aim = null;
+    });
+
+    async function finish() {
+      if (ended) return;
+      ended = true;
+      stop();
+      const score = run.score;
+      const result = await childStore.finishGame({ gameId: 'merge', score, playId, rng, lotteryChance });
+      onChanged?.(result?.room ?? null);
+      if (!view.isConnected) return;
+      renderGameResult(view, {
+        prefix: 'merge',
+        score,
+        scoreText: `${score}てん`,
+        result,
+        finale: finaleFor({ fanfareAt: 60, stageAt: 150 }),
+        onAgain: guarded(() => {
+          if (isNightRest(Date.now())) {
+            toast(NIGHT_GAME_TEXT, { tone: 'info', duration: 2800 });
+            return;
+          }
+          play();
+        }),
+        onQuit: () => {
+          sheet.close();
+          onQuitAll?.();
+        },
+      });
+    }
+
+    function tick() {
+      if (!run) return;
+      if (run.over) {
+        draw();
+        void finish();
+        return;
+      }
+      const now = Date.now();
+      const dt = Math.min(64, (now - last) || 16);
+      last = now;
+      stepMergeRun(run, dt, now);
+      for (const event of run.events.splice(0)) {
+        if (event.type === 'merge') playSe('mergePop', event.level);
+        else if (event.type === 'bigmerge') playSe('mergeBig');
+        else if (event.type === 'over') playSe('mergeOver');
+      }
+      scoreLabel.textContent = `${run.score}てん`;
+      field.dataset.score = String(run.score);
+      field.dataset.items = String(run.items.length);
+      field.dataset.over = run.over ? 'true' : 'false';
+      draw();
+      if (run.over) void finish();
+    }
+
+    countdown = runCountdown(view, {
+      onStart: () => {
+        locked = false;
+        if (ended) return;
+        setupCanvas();
+        run = createMergeRun({ config, width, height, rng, now: Date.now() });
+        last = Date.now();
         timer = window.setInterval(tick, 33);
       },
     });

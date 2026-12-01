@@ -1,0 +1,176 @@
+/**
+ * たまごつみつみ（v56・スイカゲーム型）＝**純ロジック**。
+ * DOM / Audio / IndexedDB に依存しない（乱数・時刻・寸法は引数）。
+ * 描画と効果音は js/ui 側（js/ui/games.js の openMergeGame / js/ui/merge-sfx.js）。
+ *
+ * ルール（**あふれるまで挑戦型**・時間制限なし）:
+ * - タップ／ドラッグで狙った場所から「たまご」を落とす（座標は呼び出し側が渡す）
+ * - 同じ大きさ同士が触れると合成してひと回り大きくなり、スコアが入る
+ * - 最大同士が合体すると消えてボーナス（連鎖の先まで遊べる）
+ * - 積み上げ（一度どこかに触れたものだけ）があふれラインを warnMs 越え続けたらおわり
+ */
+
+/** 落とせる大きさの上限（chain の先頭からこの段数まで）を rng で決める */
+function pickDropLevel(config, rng) {
+  const max = Math.max(0, Math.min(config.dropMaxLevel, config.chain.length - 1));
+  return Math.min(max, Math.max(0, Math.floor(Number(rng()) * (max + 1))));
+}
+
+/**
+ * 1プレイぶんの状態をつくる。
+ * @param {{config: object, width: number, height: number, rng?: () => number, now?: number}} options
+ */
+export function createMergeRun({ config, width, height, rng = Math.random, now = 0 }) {
+  return {
+    config,
+    width: Math.max(1, Number(width) || 1),
+    height: Math.max(1, Number(height) || 1),
+    chain: config.chain,
+    items: [],
+    nextId: 1,
+    score: 0,
+    merges: 0,
+    biggest: 0,
+    over: false,
+    overAt: 0,
+    warnSince: null,
+    dropAllowedAt: now,
+    nextLevel: pickDropLevel(config, rng),
+    events: [],
+    rng,
+  };
+}
+
+/**
+ * 狙った場所（x）に落とす。クールダウン中・おわり後は何もしない（null）。
+ * @returns {object|null} 落ちたアイテム
+ */
+export function dropMergeItem(run, x, now) {
+  if (run.over || now < run.dropAllowedAt) return null;
+  const level = run.nextLevel;
+  const radius = run.chain[level].radius;
+  const item = {
+    id: run.nextId++,
+    level,
+    r: radius,
+    x: Math.min(run.width - radius, Math.max(radius, Number(x) || 0)),
+    y: radius + 2,
+    vx: 0,
+    vy: 0,
+    settled: false,
+    vanished: false,
+  };
+  run.items.push(item);
+  run.dropAllowedAt = now + run.config.dropGapMs;
+  run.nextLevel = pickDropLevel(run.config, run.rng);
+  run.events.push({ type: 'drop', level });
+  return item;
+}
+
+/** 同じ大きさのペアを合成する（最大同士は消えてボーナス） */
+function mergePair(run, a, b, now) {
+  a.vanished = true;
+  b.vanished = true;
+  const cx = (a.x + b.x) / 2;
+  const cy = (a.y + b.y) / 2;
+  run.merges += 1;
+  if (a.level >= run.chain.length - 1) {
+    run.score += run.chain[a.level].score;
+    run.events.push({ type: 'bigmerge', x: cx, y: cy, level: a.level });
+    return;
+  }
+  const level = a.level + 1;
+  run.items.push({
+    id: run.nextId++,
+    level,
+    r: run.chain[level].radius,
+    x: cx,
+    y: cy,
+    vx: (a.vx + b.vx) * 0.5,
+    vy: Math.min((a.vy + b.vy) * 0.5, -40),
+    settled: false,
+    vanished: false,
+  });
+  run.score += run.chain[level].score;
+  run.biggest = Math.max(run.biggest, level);
+  run.events.push({ type: 'merge', x: cx, y: cy, level });
+}
+
+/**
+ * 1フレームぶん進める（dt はミリ秒・now はタイムスタンプ）。
+ * 物理は固定小ステップで安定化。演出イベントは run.events に積む（呼び出し側で取り除く）。
+ */
+export function stepMergeRun(run, dtMs, now) {
+  if (run.over) return;
+  const dt = Math.min(0.05, Math.max(0, Number(dtMs) || 0) / 1000);
+  const gravity = run.config.gravity;
+  const bounce = run.config.bounce;
+  const substeps = 3;
+  const h = dt / substeps;
+  for (let s = 0; s < substeps; s += 1) {
+    for (const item of run.items) {
+      item.vy += gravity * h;
+      item.x += item.vx * h;
+      item.y += item.vy * h;
+      const r = item.r;
+      if (item.x < r) { item.x = r; item.vx = Math.abs(item.vx) * bounce; }
+      if (item.x > run.width - r) { item.x = run.width - r; item.vx = -Math.abs(item.vx) * bounce; }
+      if (item.y > run.height - r) {
+        item.y = run.height - r;
+        item.vy = -Math.abs(item.vy) * bounce;
+        item.vx *= 0.92;
+        item.settled = true;
+      }
+      if (item.y < r) { item.y = r; item.vy = Math.abs(item.vy) * 0.2; }
+    }
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (let i = 0; i < run.items.length; i += 1) {
+        for (let j = i + 1; j < run.items.length; j += 1) {
+          const a = run.items[i];
+          const b = run.items[j];
+          if (a.vanished || b.vanished) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          const min = a.r + b.r;
+          if (dist >= min) continue;
+          if (a.level === b.level) {
+            mergePair(run, a, b, now);
+            continue;
+          }
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const push = (min - dist) / 2;
+          a.x -= nx * push;
+          a.y -= ny * push;
+          b.x += nx * push;
+          b.y += ny * push;
+          a.settled = true;
+          b.settled = true;
+          const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rel < 0) {
+            a.vx += nx * rel * bounce;
+            a.vy += ny * rel * bounce;
+            b.vx -= nx * rel * bounce;
+            b.vy -= ny * rel * bounce;
+          }
+        }
+      }
+    }
+    run.items = run.items.filter((item) => !item.vanished);
+  }
+
+  // あふれ判定（一度でも何かに触れたものだけ。落としている最中はカウントしない）
+  const line = run.config.overflowY;
+  const above = run.items.some((item) => item.settled && item.y - item.r < line);
+  if (above) {
+    run.warnSince = run.warnSince ?? now;
+    if (now - run.warnSince >= run.config.warnMs) {
+      run.over = true;
+      run.overAt = now;
+      run.events.push({ type: 'over' });
+    }
+  } else {
+    run.warnSince = null;
+  }
+}

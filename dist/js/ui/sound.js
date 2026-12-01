@@ -58,6 +58,8 @@ function tone({ frequency, duration = 0.16, type = 'triangle', gain = 0.08, dela
 /** 一致の音程（ペア数に応じて上げる。1→6ペアで 523→587→659→784→880→1047Hz） */
 const MATCH_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
+let mergeDropPitch = 0;
+
 const SE = {
   tap: () => tone({ frequency: 660, duration: 0.08, type: 'square', gain: 0.05 }),
   /** そろった（2音の和音）。index は0始まり＝何ペア目か */
@@ -148,6 +150,33 @@ const SE = {
     });
   },
   error: () => tone({ frequency: 220, duration: 0.18, type: 'sawtooth', gain: 0.05, slideTo: 160 }),
+  /** たまごつみつみ（v56）: 落とす（ぷすっ・毎回少し高さを変える） */
+  mergeDrop: () => {
+    mergeDropPitch = (mergeDropPitch + 1) % 3;
+    const base = [300, 340, 270][mergeDropPitch];
+    tone({ frequency: base, duration: 0.13, type: 'triangle', gain: 0.16, slideTo: base * 0.4 });
+    tone({ frequency: 90, duration: 0.08, gain: 0.12, slideTo: 60 });
+  },
+  /** たまごつみつみ（v56）: 合成（大きくなるほど高く・きらきら。level は合成後の段） */
+  mergePop: (level = 0) => {
+    const semitones = [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, Math.max(0, Math.round(Number(level) || 0)))];
+    const frequency = 392 * Math.pow(2, semitones / 12);
+    tone({ frequency: frequency * 0.7, duration: 0.12, type: 'triangle', gain: 0.22, slideTo: frequency });
+    tone({ frequency: frequency * 2, duration: 0.09, gain: 0.12, delay: 0.05 });
+    if (level >= 5) tone({ frequency: frequency * 3, duration: 0.1, gain: 0.08, delay: 0.09 });
+  },
+  /** たまごつみつみ（v56）: 最大同士の大合体（きらきらアルペジオ） */
+  mergeBig: () => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.16, type: 'triangle', gain: 0.2, delay: index * 0.07 });
+    });
+    tone({ frequency: 180, duration: 0.3, gain: 0.14, slideTo: 60, delay: 0.28 });
+  },
+  /** たまごつみつみ（v56）: あふれておわり（ぼよーん） */
+  mergeOver: () => {
+    tone({ frequency: 420, duration: 0.5, type: 'sawtooth', gain: 0.14, slideTo: 90 });
+    tone({ frequency: 260, duration: 0.55, gain: 0.1, slideTo: 70, delay: 0.08 });
+  },
   /**
    * ずかんの なきごえ（v42）。種ごとのパラメータは `js/game/dex.js` の `cryParams()` が持ち、
    * ここは既存の `tone()` で鳴らすだけ（音源ファイル0・precache不要・新規通信なし）。
