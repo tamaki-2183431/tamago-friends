@@ -2745,8 +2745,9 @@ body[data-page='child'] {
   overflow-y: hidden;
   height: 352px;
   scrollbar-width: thin;
-  /* ダブルタップでのズームを止める（横スクロールは残す）。床のダブルタップは集合の操作 */
-  touch-action: pan-x pan-y;
+  /* 実機で2タップ目が縦スクロール判定（pointercancel）になって集まるが発動しないのを防ぐ。
+     横スクロール（pan-x）は残す。縦は部屋の外でスクロールできる（v52） */
+  touch-action: pan-x;
 }
 
 .room__world {
