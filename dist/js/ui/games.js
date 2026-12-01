@@ -1761,7 +1761,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         el('li', { text: 'タップした ばしょに たまごが おちるよ' }),
         el('li', { text: 'おなじ たまごを あわせて おおきくしよう' }),
         el('li', { text: 'おおきい たまごを あわせると ペットが うまれる！' }),
-        el('li', { text: 'たまごは 80こ。落としきって 落ちつくと おわりだよ' }),
+        el('li', { text: 'たまごは 100こ。落としきって 落ちつくと おわりだよ' }),
         el('li', { text: 'ペットを タップすると たまごのところに おりてきて おてつだい！' }),
         el('li', { text: 'うまれる ペットは そのたび ちがうよ（おおきくする子と かき混ぜる子が いるよ）' }),
       ]),
@@ -2307,6 +2307,9 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     field.addEventListener('pointercancel', () => {
       aim = null;
     });
+    /** v63: 長押しでiOSの文字選択メニュー（コピー・調べる等）を出さない */
+    field.addEventListener('contextmenu', (event) => event.preventDefault());
+    field.addEventListener('selectstart', (event) => event.preventDefault());
 
     let hatchFx = null;
     let petAct = null;

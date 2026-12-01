@@ -5823,11 +5823,17 @@ body.game-open {
 /* たまごつみつみ（v56）。指のドラッグで照準を動かすので、フィールド内はスクロール/ズーム無効 */
 .arcade__field--merge {
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .arcade__merge-canvas {
   display: block;
   width: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* v57: つみつみ - フィールドを画面いっぱいに近づける・つぎのたまごプレビュー */
