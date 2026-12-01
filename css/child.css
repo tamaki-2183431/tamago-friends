@@ -2745,9 +2745,10 @@ body[data-page='child'] {
   overflow-y: hidden;
   height: 352px;
   scrollbar-width: thin;
-  /* 実機で2タップ目が縦スクロール判定（pointercancel）になって集まるが発動しないのを防ぐ。
-     横スクロール（pan-x）は残す。縦は部屋の外でスクロールできる（v52） */
-  touch-action: pan-x;
+  /* 実機の2タップでブラウザがスクロール/ズーム判定を挟まず、
+     2タップを確実にアプリへ届かせる（v53）。部屋の外のスクロールは不変。
+     部屋の横移動は横パンが効かなくなるため、必要なら下のバー等で行う */
+  touch-action: none;
 }
 
 .room__world {
