@@ -2148,24 +2148,17 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       if (!ctx || !run) return;
       ctx.clearRect(0, 0, width, height);
       if (run && !run.over) {
-        /** つぎに落ちるたまご（フィールド内・左上） */
-        const nl = run.nextLevel;
-        const nr = config.chain[nl].radius;
-        const k = Math.min(24 / (nr * 2.2), 28 / (nr * 2.4));
+        /** つぎに落ちるたまごのふち（卵本体は一番うえに描くので線にふたされない） */
         ctx.save();
         ctx.fillStyle = 'rgba(255, 250, 240, 0.85)';
         ctx.beginPath();
-        ctx.arc(26, 46, 26, 0, Math.PI * 2);
+        ctx.arc(26, 46, 27, 0, Math.PI * 2);
         ctx.fill();
-        ctx.globalAlpha = 0.95;
-        ctx.translate(26, 48);
-        ctx.scale(k, k);
-        drawItem(ctx, { level: nl, r: nr, x: 0, y: 0 });
-        ctx.restore();
         ctx.fillStyle = 'rgba(90, 60, 40, 0.8)';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('つぎ', 26, 16);
+        ctx.restore();
       }
       const warn = run.warnSince !== null;
       ctx.save();
@@ -2203,8 +2196,13 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           ctx.save();
           ctx.globalAlpha = age > 800 ? Math.max(0, (1100 - age) / 300) : 1;
           ctx.translate(Math.min(width - 30, Math.max(30, hatchFx.x)), Math.max(config.overflowY - 26, hatchFx.y - 30 * t));
-          const s2 = 26 * (0.4 + 0.6 * t);
-          drawPetSprite(ctx, hatchFx.pet.id, s2);
+          const s2 = 52 * (0.4 + 0.6 * t);
+          const sprite = mergeSpriteCanvas(hatchFx.pet.id);
+          if (sprite) {
+            ctx.drawImage(sprite, -s2 / 2, -s2 / 2, s2, s2);
+          } else {
+            drawPetSprite(ctx, hatchFx.pet.id, s2 / 2);
+          }
           ctx.fillStyle = 'rgba(90,60,40,0.9)';
           ctx.font = 'bold 14px sans-serif';
           ctx.textAlign = 'center';
@@ -2241,14 +2239,36 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       for (const fx of fxs) {
         const age = Date.now() - fx.t0;
         ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - age / 600);
+        ctx.globalAlpha = Math.max(0, 1 - age / 1100);
         ctx.strokeStyle = 'rgba(255, 140, 150, 0.9)';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(fx.x, fx.y, 10 + age * 0.09, 0, Math.PI * 2);
+        ctx.arc(fx.x, fx.y, 12 + age * 0.12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 200, 90, 0.8)';
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, 4 + age * 0.06, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = 'rgba(255, 200, 90, 0.9)';
-        drawSpark(ctx, fx.x, fx.y, Math.max(3, 14 * (1 - age / 600)));
+        drawSpark(ctx, fx.x, fx.y, Math.max(3, 16 * (1 - age / 1100)));
+        if (fx.text) {
+          ctx.fillStyle = 'rgba(90, 60, 40, 0.95)';
+          ctx.font = 'bold 15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(fx.text, Math.min(width - 70, Math.max(70, fx.x)), Math.max(70, fx.y - 46 - age * 0.02));
+        }
+        ctx.restore();
+      }
+      if (run && !run.over) {
+        /** つぎに落ちるたまご（あふれ線などより前=全面に見えるよう最後に描く） */
+        const nl = run.nextLevel;
+        const nr = config.chain[nl].radius;
+        const k = Math.min(46 / (nr * 2.3), 46 / (nr * 2.3));
+        ctx.save();
+        ctx.globalAlpha = 0.98;
+        ctx.translate(26, 48);
+        ctx.scale(k, k);
+        drawItem(ctx, { level: nl, r: nr, x: 0, y: 0 });
         ctx.restore();
       }
     }
@@ -2311,7 +2331,12 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
     function addPetButton(pet) {
       const icon = el('canvas', { width: '96', height: '96' });
-      drawPetSprite(icon.getContext('2d'), pet.id, 40);
+      const iconSprite = mergeSpriteCanvas(pet.id);
+      if (iconSprite) {
+        icon.getContext('2d').drawImage(iconSprite, 8, 8, 80, 80);
+      } else {
+        drawPetSprite(icon.getContext('2d'), pet.id, 40);
+      }
       const button = el('button', {
         class: 'arcade__merge-pet',
         'aria-label': `ペットの${pet.name}：${pet.help}`,
@@ -2398,11 +2423,11 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
             playSe('care');
           }
         } else if (petAct.phase === 'cheer') {
-          if (!petAct.lastHeart || now2 - petAct.lastHeart > 240) {
+          if (!petAct.lastHeart || now2 - petAct.lastHeart > 170) {
             petAct.lastHeart = now2;
             heartsFx.push({ x: petAct.x + (Math.random() - 0.5) * 30, y: petAct.y - 20, t0: now2 });
           }
-          if (now2 - petAct.t0 > 1200) petAct.phase = 'apply';
+          if (now2 - petAct.t0 > 1500) petAct.phase = 'apply';
         } else if (petAct.phase === 'apply') {
           const marks = [];
           if (petAct.pet.id === 'grow') {
@@ -2419,12 +2444,19 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
               else if (kind === 'erase') playSe('mergeErase');
               else if (kind === 'lift') playSe('mergeLift');
             }
-            for (const mark of marks) fxs.push({ x: mark.x, y: mark.y, t0: now2 });
+            const kind = kinds[0];
+            const label = kind === 'grow' ? 'おおきくなった！' : kind === 'erase' ? 'けしたよ！' : 'ふわっと浮いた！';
+            if (kind === 'grow' || kind === 'erase') {
+              for (const mark of marks) fxs.push({ x: mark.x, y: mark.y, t0: now2, text: '' });
+              if (marks.length) fxs.push({ x: marks[0].x, y: marks[0].y - 30, t0: now2, text: label });
+            } else {
+              fxs.push({ x: petAct.x, y: petAct.y - 30, t0: now2, text: label });
+            }
           }
           petAct = null;
         }
       }
-      while (fxs.length && Date.now() - fxs[0].t0 > 600) fxs.shift();
+      while (fxs.length && Date.now() - fxs[0].t0 > 1100) fxs.shift();
       while (heartsFx.length && Date.now() - heartsFx[0].t0 > 900) heartsFx.shift();
       scoreLabel.textContent = `${run.score}てん`;
       field.dataset.score = String(run.score);

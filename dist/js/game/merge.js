@@ -204,7 +204,7 @@ export function useMergePet(run, petId, now = 0) {
     target.level += 1;
     target.r = run.chain[target.level].radius;
     target.settled = false;
-    target.vy = Math.min(target.vy, -60);
+    target.vy = Math.min(target.vy, -140);
     run.events.push({ type: 'grow', x: target.x, y: target.y, level: target.level });
     return ['grow'];
   }
