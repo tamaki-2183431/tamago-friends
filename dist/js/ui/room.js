@@ -1292,21 +1292,25 @@ export function createRoomSection({
    */
   function onRoomTap(event) {
     if (event?.pointerType === 'mouse' && typeof event.button === 'number' && event.button > 0) return;
-    if (arrangeMode) return;
-    if (document.querySelector('.sheet-overlay')) return;
-    if (document.querySelector('#roomTutorial')) return;
-    if (event?.target?.closest?.('.room-pet')) return;
     // 指を滑らせた（横スクロール）ときはタップではない
     if (tapStart && Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y) > 10) {
       tapStart = null;
       return;
     }
     tapStart = null;
+    handleFloorTap(event.clientX, event.clientY, event.target, event);
+  }
 
+  /** 床タップの本体（v55）。座標と始点要素で判定し、pointer / touch の両経路から呼ぶ */
+  function handleFloorTap(clientX, clientY, target, raw) {
+    if (arrangeMode) return;
+    if (document.querySelector('.sheet-overlay')) return;
+    if (document.querySelector('#roomTutorial')) return;
+    if (target?.closest?.('.room-pet')) return;
     // ランプの点灯/消灯（通常モードのみ・ペット優先は上の `.room-pet` 判定）
-    if (toggleLampAt(event)) return;
+    if (toggleLampAt(raw ?? { clientX, clientY, target })) return;
 
-    const cell = cellAtPoint(event.clientX, event.clientY);
+    const cell = cellAtPoint(clientX, clientY);
     // 床（3行目以降）だけ。家具の上は「床」ではない
     if (cell.y < FLOOR_MIN_Y || cell.y > ROOM_ROWS - 0.5) return;
     if (insideFurniture(cell.x, cell.y, blockers)) return;
@@ -1326,14 +1330,46 @@ export function createRoomSection({
     }
     lastTap = null;
     // ダブルタップでのズーム・スクロールを止める
-    event.preventDefault?.();
+    raw?.preventDefault?.();
     gatherAt(cell);
   }
 
   viewport.addEventListener('pointerdown', (event) => {
     tapStart = { x: event.clientX, y: event.clientY };
   });
-  viewport.addEventListener('pointerup', guarded(onRoomTap));
+  // タッチは touchend 側で処理する（v55）。pan-x 環境では指のわずかなズレで
+  // pointercancel が起き、pointerup が届かずタップが落ちることがあるため
+  viewport.addEventListener('pointerup', (event) => {
+    if (event.pointerType === 'touch') return;
+    guarded(onRoomTap)(event);
+  });
+  viewport.addEventListener('pointercancel', () => {
+    tapStart = null;
+    touchInfo = null;
+  });
+
+  /* タッチの床タップは touchend で確実に受ける（v55）。
+     動きが小さいタップは既定動作（2タップズーム等）も止める（v54〜） */
+  let touchInfo = null;
+  viewport.addEventListener('touchstart', (event) => {
+    const touch = event.touches[0];
+    touchInfo = touch ? { x: touch.clientX, y: touch.clientY, target: event.target } : null;
+  }, { passive: true });
+  viewport.addEventListener('touchend', (event) => {
+    const touch = event.changedTouches[0];
+    if (!touchInfo || !touch || event.touches.length) return;
+    const moved = Math.hypot(touch.clientX - touchInfo.x, touch.clientY - touchInfo.y);
+    const info = touchInfo;
+    touchInfo = null;
+    if (moved > 10) return; // パン・スクロールはブラウザに任せる
+    event.preventDefault(); // 2タップズームなどの既定動作を止める
+    try {
+      handleFloorTap(touch.clientX, touch.clientY, info.target,
+        { clientX: touch.clientX, clientY: touch.clientY, target: info.target });
+    } catch (error) {
+      console.error(error);
+    }
+  }, { passive: false });
 
   /** 相手のそばに着いたら ふれあう */
   function resolveGreet(actor) {

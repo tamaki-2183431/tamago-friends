@@ -9,6 +9,32 @@ let bgmTimer = null;
 let bgmStep = 0;
 const state = { bgm: true, se: true };
 
+/** resume() を試行した回数（suspended が続いたら Context を作り直す判定に使う） */
+let resumeTries = 0;
+
+function resumeContext() {
+  if (!context || context.state !== 'suspended') {
+    resumeTries = 0;
+    return;
+  }
+  context.resume().then(() => {
+    resumeTries = 0;
+  }).catch(() => {});
+  resumeTries += 1;
+  // iOSなど: ユーザー操作の外で作った AudioContext は resume() しても無音のままになることがある。
+  // ユーザーがまさに画面を触っている瞬間（userActivation が有効）なら、Context を作り直す。
+  // 新しく作った Context はその場で running になるので、次の音からは鳴る。
+  if (resumeTries >= 2 && Boolean(navigator.userActivation?.isActive)) {
+    try {
+      context.close().catch(() => {});
+    } catch {
+      /* すでに閉じている */
+    }
+    context = null;
+    masterGain = null;
+  }
+}
+
 function ensureContext() {
   if (!context) {
     const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
@@ -18,7 +44,7 @@ function ensureContext() {
     masterGain.gain.value = 0.5;
     masterGain.connect(context.destination);
   }
-  if (context.state === 'suspended') context.resume().catch(() => {});
+  resumeContext();
   return context;
 }
 
@@ -57,6 +83,8 @@ function tone({ frequency, duration = 0.16, type = 'triangle', gain = 0.08, dela
 
 /** 一致の音程（ペア数に応じて上げる。1→6ペアで 523→587→659→784→880→1047Hz） */
 const MATCH_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+
+let mergeDropPitch = 0;
 
 const SE = {
   tap: () => tone({ frequency: 660, duration: 0.08, type: 'square', gain: 0.05 }),
@@ -148,6 +176,46 @@ const SE = {
     });
   },
   error: () => tone({ frequency: 220, duration: 0.18, type: 'sawtooth', gain: 0.05, slideTo: 160 }),
+  /** たまごつみつみ（v56）: 落とす（ぷすっ・毎回少し高さを変える） */
+  mergeDrop: () => {
+    mergeDropPitch = (mergeDropPitch + 1) % 3;
+    const base = [300, 340, 270][mergeDropPitch];
+    tone({ frequency: base, duration: 0.13, type: 'triangle', gain: 0.16, slideTo: base * 0.4 });
+    tone({ frequency: 90, duration: 0.08, gain: 0.12, slideTo: 60 });
+  },
+  /** たまごつみつみ（v56）: 合成（大きくなるほど高く・きらきら。level は合成後の段） */
+  mergePop: (level = 0) => {
+    const semitones = [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, Math.max(0, Math.round(Number(level) || 0)))];
+    const frequency = 392 * Math.pow(2, semitones / 12);
+    tone({ frequency: frequency * 0.7, duration: 0.12, type: 'triangle', gain: 0.22, slideTo: frequency });
+    tone({ frequency: frequency * 2, duration: 0.09, gain: 0.12, delay: 0.05 });
+    if (level >= 5) tone({ frequency: frequency * 3, duration: 0.1, gain: 0.08, delay: 0.09 });
+  },
+  /** たまごつみつみ（v56）: 最大同士の大合体（きらきらアルペジオ） */
+  mergeBig: () => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.16, type: 'triangle', gain: 0.2, delay: index * 0.07 });
+    });
+    tone({ frequency: 180, duration: 0.3, gain: 0.14, slideTo: 60, delay: 0.28 });
+  },
+  /** たまごつみつみ（v58）: ペットお助け 成長（ぷるんと上がる） */
+  mergeGrow: () => {
+    tone({ frequency: 392, duration: 0.12, type: 'triangle', gain: 0.14, slideTo: 659 });
+  },
+  /** たまごつみつみ（v58）: ペットお助け 消す（ぷちぷち） */
+  mergeErase: () => {
+    tone({ frequency: 520, duration: 0.07, type: 'square', gain: 0.1 });
+    tone({ frequency: 660, duration: 0.07, type: 'square', gain: 0.09, delay: 0.08 });
+  },
+  /** たまごつみつみ（v58）: ペットお助け 浮かせる（ふわっ） */
+  mergeLift: () => {
+    tone({ frequency: 260, duration: 0.35, type: 'sine', gain: 0.1, slideTo: 640 });
+  },
+  /** たまごつみつみ（v56）: あふれておわり（ぼよーん） */
+  mergeOver: () => {
+    tone({ frequency: 420, duration: 0.5, type: 'sawtooth', gain: 0.14, slideTo: 90 });
+    tone({ frequency: 260, duration: 0.55, gain: 0.1, slideTo: 70, delay: 0.08 });
+  },
   /**
    * ずかんの なきごえ（v42）。種ごとのパラメータは `js/game/dex.js` の `cryParams()` が持ち、
    * ここは既存の `tone()` で鳴らすだけ（音源ファイル0・precache不要・新規通信なし）。
@@ -176,7 +244,12 @@ const SE = {
 export function playSe(name, ...args) {
   if (!state.se) return;
   const fn = SE[name];
-  if (fn) fn(...args);
+  if (!fn) return;
+  try {
+    fn(...args);
+  } catch {
+    /* 音まわりの例外であそびを止めない */
+  }
 }
 
 /** BGM: ゆるいペンタトニックのループ */

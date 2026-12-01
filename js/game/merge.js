@@ -185,9 +185,10 @@ export function stepMergeRun(run, dtMs, now) {
 
 /**
  * ペットお助け（最大同士の合体でうまれたペットを1回使う）。使えたら種類を返す。
+ * 引数はお助け種別（data/games.js の pets[].help。ペットの species id ではない）:
  * - grow: いちばん下の小さい卵を1段成長させる
  * - pop:  小さい卵を2こ消す
- * - lift: 卵をふわっと浮かせて積み直させる
+ * - stir: 卵をかき混ぜて位置を入れ替える（同じ卵がくっついて連鎖するかも）
  * @returns {string[]} 使えたお助けの種類（使えなければ空配列）
  */
 export function useMergePet(run, petId, now = 0) {
@@ -214,11 +215,28 @@ export function useMergePet(run, petId, now = 0) {
     run.events.push({ type: 'erase', count: Math.min(2, sorted.length) });
     return ['erase'];
   }
-  if (petId === 'lift') {
-    for (const item of alive) item.y = Math.max(item.r + 2, item.y - 56);
+  if (petId === 'stir') {
+    /** かき混ぜる: 卵の置かれていた場所をシャッフルして入れ替える */
+    const spots = alive.map((item) => ({ x: item.x, y: item.y }));
+    for (let i = spots.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(run.rng() * (i + 1));
+      const tmp = spots[i];
+      spots[i] = spots[j];
+      spots[j] = tmp;
+    }
+    for (let k = 0; k < alive.length; k += 1) {
+      const item = alive[k];
+      const spot = spots[k];
+      item.x = Math.min(run.width - item.r, Math.max(item.r, spot.x));
+      item.y = Math.min(run.height - item.r, Math.max(item.r + 2, spot.y));
+      item.vx = (run.rng() - 0.5) * 70;
+      item.vy = -30;
+      item.spin = (run.rng() < 0.5 ? -1 : 1) * (0.3 + run.rng() * 0.5);
+      item.settled = false;
+    }
     run.warnSince = null;
-    run.events.push({ type: 'lift' });
-    return ['lift'];
+    run.events.push({ type: 'stir', count: alive.length });
+    return ['stir'];
   }
   return [];
 }
