@@ -38,7 +38,6 @@
 
 import * as childStore from '../store/child.js';
 import { GAME_CONFIG, GAMES } from '../../data/games.js';
-import { SPECIES } from '../../data/pets.js';
 import { findShopItem } from '../../data/shop.js';
 import { buildMemoryDeck, isPerfectClear, memoryCardsMatch, ownedSpeciesOf } from '../game/games.js';
 import {
@@ -70,8 +69,39 @@ import {
 import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
-import { drawPet } from './pet-sprite.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet } from '../game/merge.js';
+import { drawPet } from './pet-sprite.js';
+import { SPECIES } from '../../data/pets.js';
+
+/** つみつみのペット → アプリに実際にいるペット種の絵（pet-sprite.js）に対応づける */
+const MERGE_PET_NAMES = {
+  grow: ['ひよこ', 'ぴよ', 'ひな'],
+  pop: ['ペンギン', 'pengin'],
+  lift: ['うさぎ', '兎', 'rabbit'],
+};
+
+function mergeSpecies(petId) {
+  for (const name of MERGE_PET_NAMES[petId] ?? []) {
+    const hit = SPECIES.find((species) => String(species.name ?? '').includes(name)
+      || String(species.id ?? '').toLowerCase().includes(name.toLowerCase()));
+    if (hit) return hit;
+  }
+  return SPECIES[0] ?? null;
+}
+
+const mergeSpriteCache = new Map();
+
+function mergeSpriteCanvas(petId) {
+  if (mergeSpriteCache.has(petId)) return mergeSpriteCache.get(petId);
+  const species = mergeSpecies(petId);
+  let canvas = null;
+  if (species) {
+    canvas = document.createElement('canvas');
+    drawPet(canvas, species, { expression: 'happy', size: 72 });
+  }
+  mergeSpriteCache.set(petId, canvas);
+  return canvas;
+}
 import { arcadeFinale, renderGameResult } from './game-result.js';
 import { runCountdown } from './countdown.js';
 import { clear, el, formatNumber, guarded, mount, openSheet, toast } from './dom.js';
@@ -1690,7 +1720,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
   const sheet = openGameSheet({
     title: 'たまごつみつみ',
-    description: 'おなじ たまごを あわせて おおきく しよう。いちばん おおきい たまごを あわせると ペットが うまれるよ（あふれるまで ちょうせん！）。',
+    description: '',
     content: view,
     onClose: () => {
       stop();
@@ -1723,28 +1753,40 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     let ctx = null;
     /** ドラッグ中の照準（x）。タップならその位置・ドラッグなら指に追随する */
     let aim = null;
-    let nextDrawn = -1;
 
     const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'mergeNow', text: '0てん' });
-    const nextCanvas = el('canvas', { class: 'arcade__merge-next', 'aria-hidden': 'true' });
-    const nextWrap = el('span', { class: 'arcade__merge-next-wrap' }, [
-      el('span', { class: 'arcade__merge-next-label', text: 'つぎ' }),
-      nextCanvas,
+    const howtoPanel = el('div', { class: 'arcade__merge-howto', hidden: true }, [
+      el('p', { class: 'arcade__merge-howto-title', text: 'あそびかた' }),
+      el('ul', { class: 'arcade__merge-howto-list' }, [
+        el('li', { text: 'タップした ばしょに たまごが おちるよ' }),
+        el('li', { text: 'おなじ たまごを あわせて おおきくしよう' }),
+        el('li', { text: 'いちばん おおきい たまごを あわせると ペットが うまれる！' }),
+        el('li', { text: 'ペットを タップすると たまごのところに おりてきて おてつだい！' }),
+      ]),
+      el('button', { class: 'arcade__merge-howto-close', text: 'とじる', type: 'button' }),
     ]);
-    const petTray = el('div', { class: 'arcade__merge-pets', 'aria-label': 'うまれたペット' });
-    const help = el('p', {
-      class: 'arcade__help muted small',
-      id: 'mergeHelp',
-      text: 'タップした ばしょに おちるよ。ペットが うまれたら タップして おてつだい！',
+    howtoPanel.querySelector('.arcade__merge-howto-close')?.addEventListener('click', () => {
+      howtoPanel.hidden = true;
+    });
+    const howtoBtn = el('button', { class: 'arcade__merge-howto-btn', text: '？', type: 'button', 'aria-label': 'あそびかた' });
+    howtoBtn.addEventListener('click', () => {
+      howtoPanel.hidden = !howtoPanel.hidden;
     });
     const canvas = el('canvas', { class: 'arcade__merge-canvas', id: 'mergeCanvas', role: 'img', 'aria-label': 'たまごつみつみ' });
+    const petTray = el('div', { class: 'arcade__merge-pets', 'aria-label': 'うまれたペット' });
     const field = el('div', {
       class: 'arcade__field arcade__field--merge',
       id: 'mergeField',
       role: 'group',
       'aria-label': 'たまごつみつみ',
-    }, [canvas]);
-    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, nextWrap]), petTray, field, help);
+    }, [canvas, petTray, howtoPanel]);
+    /** フィールド内のオーバーレイ（ペット・あそびかた）は卵落としに使わせない */
+    for (const overlay of [petTray, howtoPanel]) {
+      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+        overlay.addEventListener(type, (event) => event.stopPropagation());
+      }
+    }
+    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, howtoBtn]), field);
 
     function setupCanvas() {
       const rect = field.getBoundingClientRect();
@@ -2105,6 +2147,26 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     function draw() {
       if (!ctx || !run) return;
       ctx.clearRect(0, 0, width, height);
+      if (run && !run.over) {
+        /** つぎに落ちるたまご（フィールド内・左上） */
+        const nl = run.nextLevel;
+        const nr = config.chain[nl].radius;
+        const k = Math.min(24 / (nr * 2.2), 28 / (nr * 2.4));
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.85)';
+        ctx.beginPath();
+        ctx.arc(26, 46, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.95;
+        ctx.translate(26, 48);
+        ctx.scale(k, k);
+        drawItem(ctx, { level: nl, r: nr, x: 0, y: 0 });
+        ctx.restore();
+        ctx.fillStyle = 'rgba(90, 60, 40, 0.8)';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('つぎ', 26, 16);
+      }
       const warn = run.warnSince !== null;
       ctx.save();
       ctx.setLineDash([8, 6]);
@@ -2151,31 +2213,44 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         }
       }
       for (const item of run.items) drawItem(ctx, item);
-    }
-
-    /** つぎに落ちるたまご（右上の小さいプレビュー） */
-    function drawNext() {
-      if (!run || run.over) return;
-      const level = run.nextLevel;
-      if (level === nextDrawn) return;
-      nextDrawn = level;
-      const dpr = window.devicePixelRatio || 1;
-      const w = 34;
-      const h = 40;
-      nextCanvas.width = Math.round(w * dpr);
-      nextCanvas.height = Math.round(h * dpr);
-      nextCanvas.style.width = `${w}px`;
-      nextCanvas.style.height = `${h}px`;
-      const g = nextCanvas.getContext('2d');
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      const r = config.chain[level].radius;
-      const scale = Math.min(w / (r * 2.1), h / (r * 2.3));
-      g.save();
-      g.translate(w / 2, h / 2 + r * 0.04 * scale);
-      g.scale(scale, scale);
-      drawItem(g, { level, r, x: 0, y: 0 });
-      g.restore();
+      if (petAct) {
+        let py = petAct.y;
+        if (petAct.phase === 'cheer') {
+          py -= Math.abs(Math.sin((Date.now() - petAct.t0) * 0.012)) * 9;
+        }
+        const sprite = mergeSpriteCanvas(petAct.pet.id);
+        ctx.save();
+        if (petAct.phase === 'fall') {
+          ctx.globalAlpha = 0.45 + 0.55 * Math.min(1, (Date.now() - petAct.t0) / 650);
+        }
+        if (sprite) {
+          ctx.drawImage(sprite, petAct.x - 26, py - 26, 52, 52);
+        } else {
+          drawPetSprite(ctx, petAct.pet.id, 26);
+        }
+        ctx.restore();
+      }
+      for (const heart of heartsFx) {
+        const age = Date.now() - heart.t0;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - age / 900);
+        ctx.fillStyle = 'rgba(255, 120, 150, 0.85)';
+        drawHeart(ctx, heart.x, heart.y - age * 0.05, 11);
+        ctx.restore();
+      }
+      for (const fx of fxs) {
+        const age = Date.now() - fx.t0;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - age / 600);
+        ctx.strokeStyle = 'rgba(255, 140, 150, 0.9)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, 10 + age * 0.09, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 200, 90, 0.9)';
+        drawSpark(ctx, fx.x, fx.y, Math.max(3, 14 * (1 - age / 600)));
+        ctx.restore();
+      }
     }
 
     function aimFromEvent(event) {
@@ -2211,6 +2286,28 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     });
 
     let hatchFx = null;
+    let petAct = null;
+    const heartsFx = [];
+    const fxs = [];
+
+    /** お助けのターゲット（merge.js の useMergePet と同じ選び方で狙いを決める） */
+    function pickPetTarget(petId) {
+      const alive = run ? run.items.filter((item) => !item.vanished) : [];
+      if (!alive.length) return null;
+      if (petId === 'grow') {
+        let target = null;
+        for (const item of alive) {
+          if (item.level >= config.chain.length - 1) continue;
+          if (!target || item.level < target.level || (item.level === target.level && item.y > target.y)) target = item;
+        }
+        return target;
+      }
+      if (petId === 'pop') {
+        const sorted = [...alive].sort((a, b) => (a.level - b.level) || (b.y - a.y));
+        return sorted[0] ?? null;
+      }
+      return null;
+    }
 
     function addPetButton(pet) {
       const icon = el('canvas', { width: '96', height: '96' });
@@ -2221,15 +2318,19 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         title: `${pet.name}：${pet.help}`,
       }, [icon]);
       button.addEventListener('click', guarded(() => {
-        if (!run || run.over) return;
-        const kinds = useMergePet(run, pet.id, Date.now());
-        if (!kinds.length) return;
+        if (!run || run.over || petAct) return;
+        const target = pickPetTarget(pet.id);
+        if (pet.id !== 'lift' && !target) return;
         button.remove();
-        for (const kind of kinds) {
-          if (kind === 'grow') playSe('mergeGrow');
-          else if (kind === 'erase') playSe('mergeErase');
-          else if (kind === 'lift') playSe('mergeLift');
-        }
+        petAct = {
+          pet,
+          phase: 'fall',
+          t0: Date.now(),
+          x: target ? target.x : width / 2,
+          y: -40,
+          ty: target ? Math.min(height - 30, target.y) : height - 46,
+        };
+        playSe('mergeDrop');
       }));
       petTray.appendChild(button);
       return button;
@@ -2286,7 +2387,45 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         }
         else if (event.type === 'over') playSe('mergeOver');
       }
-      drawNext();
+      if (petAct) {
+        const now2 = Date.now();
+        if (petAct.phase === 'fall') {
+          const t = Math.min(1, (now2 - petAct.t0) / 650);
+          petAct.y = -40 + (petAct.ty + 40) * t * t;
+          if (t >= 1) {
+            petAct.phase = 'cheer';
+            petAct.t0 = now2;
+            playSe('care');
+          }
+        } else if (petAct.phase === 'cheer') {
+          if (!petAct.lastHeart || now2 - petAct.lastHeart > 240) {
+            petAct.lastHeart = now2;
+            heartsFx.push({ x: petAct.x + (Math.random() - 0.5) * 30, y: petAct.y - 20, t0: now2 });
+          }
+          if (now2 - petAct.t0 > 1200) petAct.phase = 'apply';
+        } else if (petAct.phase === 'apply') {
+          const marks = [];
+          if (petAct.pet.id === 'grow') {
+            const target = pickPetTarget('grow');
+            if (target) marks.push({ x: target.x, y: target.y });
+          } else if (petAct.pet.id === 'pop') {
+            const sorted = [...run.items.filter((item) => !item.vanished)].sort((a, b) => (a.level - b.level) || (b.y - a.y));
+            for (const target of sorted.slice(0, 2)) marks.push({ x: target.x, y: target.y });
+          }
+          const kinds = useMergePet(run, petAct.pet.id, now2);
+          if (kinds.length) {
+            for (const kind of kinds) {
+              if (kind === 'grow') playSe('mergeGrow');
+              else if (kind === 'erase') playSe('mergeErase');
+              else if (kind === 'lift') playSe('mergeLift');
+            }
+            for (const mark of marks) fxs.push({ x: mark.x, y: mark.y, t0: now2 });
+          }
+          petAct = null;
+        }
+      }
+      while (fxs.length && Date.now() - fxs[0].t0 > 600) fxs.shift();
+      while (heartsFx.length && Date.now() - heartsFx[0].t0 > 900) heartsFx.shift();
       scoreLabel.textContent = `${run.score}てん`;
       field.dataset.score = String(run.score);
       field.dataset.items = String(run.items.length);
