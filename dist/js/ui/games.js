@@ -1754,12 +1754,14 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     let aim = null;
 
     const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'mergeNow', text: '0てん' });
+    const dropsLabel = el('p', { class: 'arcade__stat arcade__stat--drops', id: 'mergeDrops', text: '' });
     const howtoPanel = el('div', { class: 'arcade__merge-howto', hidden: true }, [
       el('p', { class: 'arcade__merge-howto-title', text: 'あそびかた' }),
       el('ul', { class: 'arcade__merge-howto-list' }, [
         el('li', { text: 'タップした ばしょに たまごが おちるよ' }),
         el('li', { text: 'おなじ たまごを あわせて おおきくしよう' }),
-        el('li', { text: 'いちばん おおきい たまごを あわせると ペットが うまれる！' }),
+        el('li', { text: 'おおきい たまごを あわせると ペットが うまれる！' }),
+        el('li', { text: 'たまごは 80こ。落としきって 落ちつくと おわりだよ' }),
         el('li', { text: 'ペットを タップすると たまごのところに おりてきて おてつだい！' }),
         el('li', { text: 'うまれる ペットは そのたび ちがうよ（おおきくする子と かき混ぜる子が いるよ）' }),
       ]),
@@ -1786,7 +1788,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         overlay.addEventListener(type, (event) => event.stopPropagation());
       }
     }
-    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, howtoBtn]), field);
+    mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, dropsLabel, howtoBtn]), field);
 
     function setupCanvas() {
       const rect = field.getBoundingClientRect();
@@ -2308,6 +2310,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
     let hatchFx = null;
     let petAct = null;
+    let quietSince = null;
     const heartsFx = [];
     const fxs = [];
 
@@ -2415,6 +2418,19 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         }
         else if (event.type === 'over') playSe('mergeOver');
       }
+      /** v62: 卵を使い切って盤面が落ち着いたらおわり（時間制限なしで必ず終わる） */
+      if (run.dropsLimit != null && run.dropsLeft <= 0) {
+        if (run.items.every((item) => item.settled)) {
+          quietSince = quietSince ?? now;
+          if (now - quietSince > 900) {
+            draw();
+            void finish();
+            return;
+          }
+        } else {
+          quietSince = null;
+        }
+      }
       if (petAct) {
         const now2 = Date.now();
         if (petAct.phase === 'fall') {
@@ -2465,6 +2481,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       while (fxs.length && Date.now() - fxs[0].t0 > 1100) fxs.shift();
       while (heartsFx.length && Date.now() - heartsFx[0].t0 > 900) heartsFx.shift();
       scoreLabel.textContent = `${run.score}てん`;
+      dropsLabel.textContent = run.dropsLimit != null ? `のこり ${Math.max(0, run.dropsLeft)}こ` : '';
       field.dataset.score = String(run.score);
       field.dataset.items = String(run.items.length);
       field.dataset.over = run.over ? 'true' : 'false';

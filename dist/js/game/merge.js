@@ -8,6 +8,10 @@
  * - 同じ大きさ同士が触れると合成してひと回り大きくなり、スコアが入る
  * - 最大同士が合体すると消えてボーナス（連鎖の先まで遊べる）
  * - 積み上げ（一度どこかに触れたものだけ）があふれラインを warnMs 越え続けたらおわり
+ * - 落とせる卵の数には上限（config.dropsLimit）がある。落とし切って盤面が
+ *   落ち着いたらゲームおわり（v62・時間制限なしで必ず終わる）
+ * - 同じ大きさの合体は config.petBirthLevel（既定 = 最大段）以上でもペットがうまれる。
+ *   最大段より下のときはペット誕生＋ひと回り大きい卵が同時にできる（v62）
  */
 
 /** 落とせる大きさの上限（chain の先頭からこの段数まで）を rng で決める */
@@ -36,6 +40,8 @@ export function createMergeRun({ config, width, height, rng = Math.random, now =
     warnSince: null,
     dropAllowedAt: now,
     nextLevel: pickDropLevel(config, rng),
+    dropsLimit: config.dropsLimit ?? null,
+    dropsLeft: config.dropsLimit ?? null,
     events: [],
     rng,
   };
@@ -47,6 +53,7 @@ export function createMergeRun({ config, width, height, rng = Math.random, now =
  */
 export function dropMergeItem(run, x, now) {
   if (run.over || now < run.dropAllowedAt) return null;
+  if (run.dropsLeft != null && run.dropsLeft <= 0) return null;
   const level = run.nextLevel;
   const radius = run.chain[level].radius;
   const item = {
@@ -64,8 +71,9 @@ export function dropMergeItem(run, x, now) {
   };
   run.items.push(item);
   run.dropAllowedAt = now + run.config.dropGapMs;
+  if (run.dropsLeft != null) run.dropsLeft -= 1;
   run.nextLevel = pickDropLevel(run.config, run.rng);
-  run.events.push({ type: 'drop', level });
+  run.events.push({ type: 'drop', level, dropsLeft: run.dropsLeft });
   return item;
 }
 
@@ -76,11 +84,31 @@ function mergePair(run, a, b, now) {
   const cx = (a.x + b.x) / 2;
   const cy = (a.y + b.y) / 2;
   run.merges += 1;
-  if (a.level >= run.chain.length - 1) {
+  const petLevel = run.config.petBirthLevel ?? run.chain.length - 1;
+  if (a.level >= petLevel) {
     run.score += run.chain[a.level].score;
     const pets = run.config.pets || [];
     const pet = pets.length ? pets[Math.min(pets.length - 1, Math.floor(run.rng() * pets.length))] : null;
     run.events.push({ type: 'bigmerge', x: cx, y: cy, level: a.level, pet });
+    if (a.level >= run.chain.length - 1) return;
+    /** 最大の1つ下（v62: レベル8同士）でもペットがうまれ、最大卵はそのままできる */
+    const level = a.level + 1;
+    run.items.push({
+      id: run.nextId++,
+      level,
+      r: run.chain[level].radius,
+      x: cx,
+      y: cy,
+      vx: (a.vx + b.vx) * 0.5,
+      vy: Math.min((a.vy + b.vy) * 0.5, -40),
+      angle: (a.angle + b.angle) / 2,
+      spin: (run.rng() < 0.5 ? -1 : 1) * (0.15 + run.rng() * 0.3),
+      settled: false,
+      vanished: false,
+    });
+    run.score += run.chain[level].score;
+    run.biggest = Math.max(run.biggest, level);
+    run.events.push({ type: 'merge', x: cx, y: cy, level });
     return;
   }
   const level = a.level + 1;
