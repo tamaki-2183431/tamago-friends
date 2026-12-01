@@ -1335,6 +1335,24 @@ export function createRoomSection({
   });
   viewport.addEventListener('pointerup', guarded(onRoomTap));
 
+  /* 2タップズームを止める（v54）。touch-action は環境によって無視されることがあるため、
+     タップ（動きが小さい指）の touchend で既定動作を止める。
+     ペットの上はボタンの touch-action: manipulation（v50）に任せ、
+     指を滑らせた（横パン）ときは部屋のスクロールを生かす */
+  let touchStart = null;
+  viewport.addEventListener('touchstart', (event) => {
+    const touch = event.touches[0];
+    touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  viewport.addEventListener('touchend', (event) => {
+    if (event.target?.closest?.('.room-pet')) return;
+    const touch = event.changedTouches[0];
+    if (!touchStart || !touch) return;
+    const moved = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y);
+    touchStart = null;
+    if (moved <= 10) event.preventDefault();
+  }, { passive: false });
+
   /** 相手のそばに着いたら ふれあう */
   function resolveGreet(actor) {
     if (!actor.pendingGreet) return;

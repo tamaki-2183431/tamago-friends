@@ -2745,10 +2745,10 @@ body[data-page='child'] {
   overflow-y: hidden;
   height: 352px;
   scrollbar-width: thin;
-  /* 実機の2タップでブラウザがスクロール/ズーム判定を挟まず、
-     2タップを確実にアプリへ届かせる（v53）。部屋の外のスクロールは不変。
-     部屋の横移動は横パンが効かなくなるため、必要なら下のバー等で行う */
-  touch-action: none;
+  /* 横ドラッグでの部屋の移動を許可し、縦スクロールはページに任せる（v54）。
+     2タップズームは meta viewport の maximum-scale=1 と
+     room.js の touchend preventDefault（v54）で止める */
+  touch-action: pan-x;
 }
 
 .room__world {
