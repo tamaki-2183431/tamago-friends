@@ -299,6 +299,7 @@ export async function openMemoryGame({ onChanged = null, onClose = null, onQuitA
     title: 'ペット しんけいすいじゃく',
     description: `おなじ ペットの カードを 2まい めくって そろえよう（${config.seconds}びょう）。`,
     content: view,
+    confirmClose: () => playing,
     onClose: () => {
       if (timer !== null) window.clearInterval(timer);
       timer = null;
@@ -309,6 +310,9 @@ export async function openMemoryGame({ onChanged = null, onClose = null, onQuitA
   });
 
   /** 1プレイぶんの状態（もういちど で作り直す） */
+  /** プレイが進行中か（✕・外側・Escで閉じるときの確認に使う・v68） */
+  let playing = false;
+
   function play() {
     if (timer !== null) window.clearInterval(timer);
     timer = null;
@@ -329,6 +333,7 @@ export async function openMemoryGame({ onChanged = null, onClose = null, onQuitA
     let open = [];
     let lock = false;
     let ended = false;
+    playing = true;
     let found = 0;
     /** 連続一致の数（不一致で0に戻る。スコアはペア数のまま） */
     let combo = 0;
@@ -526,6 +531,7 @@ export async function openMemoryGame({ onChanged = null, onClose = null, onQuitA
     async function finish() {
       if (ended) return;
       ended = true;
+      playing = false;
       if (timer !== null) window.clearInterval(timer);
       timer = null;
       lock = true;
@@ -636,6 +642,7 @@ export async function openCatchGame({ onChanged = null, onClose = null, onQuitAl
     title: 'ごはん キャッチ',
     description: `おちてくる たべものを タップして あつめよう（${config.seconds}びょう）。`,
     content: view,
+    confirmClose: () => playing,
     onClose: () => {
       stop();
       countdown?.cancel();
@@ -649,6 +656,9 @@ export async function openCatchGame({ onChanged = null, onClose = null, onQuitAl
     timer = null;
   }
 
+  /** プレイが進行中か（✕・外側・Escで閉じるときの確認に使う・v68） */
+  let playing = false;
+
   function play() {
     stop();
     countdown?.cancel();
@@ -658,6 +668,7 @@ export async function openCatchGame({ onChanged = null, onClose = null, onQuitAl
 
     const playId = newPlayId('catch');
     let ended = false;
+    playing = true;
     /** カウントダウン中は操作を受け付けない（タイマーもまだ動かない） */
     let locked = true;
     /** 1プレイぶんの状態（カウントダウンが終わってから作る＝残り時間を減らさない） */
@@ -844,6 +855,7 @@ export async function openCatchGame({ onChanged = null, onClose = null, onQuitAl
     async function finish() {
       if (ended) return;
       ended = true;
+      playing = false;
       stop();
       countdown?.cancel();
       countdown = null;
@@ -919,6 +931,7 @@ export async function openJumpGame({ onChanged = null, onClose = null, onQuitAll
     title: 'ジャンプ チャレンジ',
     description: `タップで ジャンプして じゃまなものを よけよう（${config.seconds}びょう）。`,
     content: view,
+    confirmClose: () => playing,
     onClose: () => {
       stop();
       countdown?.cancel();
@@ -932,6 +945,9 @@ export async function openJumpGame({ onChanged = null, onClose = null, onQuitAll
     timer = null;
   }
 
+  /** プレイが進行中か（✕・外側・Escで閉じるときの確認に使う・v68） */
+  let playing = false;
+
   function play() {
     stop();
     countdown?.cancel();
@@ -941,6 +957,7 @@ export async function openJumpGame({ onChanged = null, onClose = null, onQuitAll
 
     const playId = newPlayId('jump');
     let ended = false;
+    playing = true;
     /** カウントダウン中はジャンプを受け付けない（タイマーもまだ動かない） */
     let locked = true;
     /** 1プレイぶんの状態（カウントダウンが終わってから作る＝残り時間を減らさない） */
@@ -1099,6 +1116,7 @@ export async function openJumpGame({ onChanged = null, onClose = null, onQuitAll
     async function finish() {
       if (ended) return;
       ended = true;
+      playing = false;
       stop();
       countdown?.cancel();
       countdown = null;
@@ -1202,6 +1220,7 @@ export async function openSearchGame({ onChanged = null, onClose = null, onQuitA
     title: 'ペットを さがせ！',
     description: `さがしている こを ${config.targetCount}びき みつけよう。`,
     content: view,
+    confirmClose: () => playing,
     onClose: () => {
       stop();
       countdown?.cancel();
@@ -1209,6 +1228,9 @@ export async function openSearchGame({ onChanged = null, onClose = null, onQuitA
       onClose?.();
     },
   });
+
+  /** プレイが進行中か（✕・外側・Escで閉じるときの確認に使う・v68） */
+  let playing = false;
 
   function play() {
     stop();
@@ -1219,6 +1241,7 @@ export async function openSearchGame({ onChanged = null, onClose = null, onQuitA
 
     const playId = newPlayId('search');
     let ended = false;
+    playing = true;
     /** カウントダウン中は操作を受け付けない（タイマーもまだ動かない） */
     let locked = true;
     /** 1プレイぶんの状態（カウントダウンが終わってから作る＝残り時間を減らさない） */
@@ -1396,6 +1419,7 @@ export async function openSearchGame({ onChanged = null, onClose = null, onQuitA
     async function finish() {
       if (ended) return;
       ended = true;
+      playing = false;
       stop();
       countdown?.cancel();
       countdown = null;
@@ -1499,6 +1523,7 @@ export async function openRhythmGame({ onChanged = null, onClose = null, onQuitA
     title: 'リズム あそび',
     description: 'ひかる じゅんばんを おぼえて、おなじように おそう。',
     content: view,
+    confirmClose: () => playing,
     onClose: () => {
       stop();
       countdown?.cancel();
@@ -1506,6 +1531,9 @@ export async function openRhythmGame({ onChanged = null, onClose = null, onQuitA
       onClose?.();
     },
   });
+
+  /** プレイが進行中か（✕・外側・Escで閉じるときの確認に使う・v68） */
+  let playing = false;
 
   function play() {
     stop();
@@ -1516,6 +1544,7 @@ export async function openRhythmGame({ onChanged = null, onClose = null, onQuitA
 
     const playId = newPlayId('rhythm');
     let ended = false;
+    playing = true;
     /** カウントダウン中はタップを受け付けない（タイマーもまだ動かない） */
     let locked = true;
     let run = null;
@@ -1658,6 +1687,7 @@ export async function openRhythmGame({ onChanged = null, onClose = null, onQuitA
     async function finish() {
       if (ended) return;
       ended = true;
+      playing = false;
       stop();
       countdown?.cancel();
       countdown = null;
@@ -1721,6 +1751,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     title: 'たまごつみつみ',
     description: '',
     content: view,
+    confirmClose: () => playing,
     onClose: () => {
       stop();
       countdown?.cancel();
@@ -1734,6 +1765,9 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     timer = null;
   }
 
+  /** プレイが進行中か（✕・外側・Escで閉じるときの確認に使う・v68） */
+  let playing = false;
+
   function play() {
     stop();
     countdown?.cancel();
@@ -1743,6 +1777,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
     const playId = newPlayId('merge');
     let ended = false;
+    playing = true;
     /** カウントダウン中は操作を受け付けない */
     let locked = true;
     let run = null;
@@ -2476,6 +2511,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     async function finish() {
       if (ended) return;
       ended = true;
+      playing = false;
       stop();
       const score = run.score;
       /** v66: このプレイ開始時の自己ベストを結果確定の前に取る（更新判定に使う） */
