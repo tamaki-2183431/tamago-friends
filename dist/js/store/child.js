@@ -1215,8 +1215,9 @@ export async function setDexFavorite(petId, favorite, { now = Date.now() } = {})
  */
 export async function seedTrialData(now = Date.now()) {
   for (const store of CHILD_STORES) {
-    const rows = await db.getAll(store);
-    for (const row of rows) await db.del(store, row?.k ?? row?.id);
+    // キーを持たない行でも安全な clear() で全消去する（delete(key) は iOS Safari で
+    // undefined キーが 'not a valid key range' エラーになるため使用しない）
+    await db.clear(store);
   }
   // かぞくQRなしで子ども画面が動くように、お試し用の偽ペアリング（親向け機能は隠すので使われない）
   await db.put(STORES.C_META, {
