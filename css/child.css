@@ -6009,3 +6009,28 @@ body.game-open {
   font-weight: bold;
   cursor: pointer;
 }
+
+/* v67: お試しモード */
+.onboard__trial-btn { margin-top: 10px; }
+.onboard__trial-note { margin: 6px 0 0; }
+
+.trial-exit {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 60;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #7c6b88;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 rgba(60, 40, 80, 0.35);
+}
+.trial-exit:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(60, 40, 80, 0.35); }
+
+/* お試し中は親向けの入口を隠す（QR受け取り・おうちのひとへの案内） */
+body[data-trial='1'] #scanButton,
+body[data-trial='1'] #scanHint,
+body[data-trial='1'] .child-foot__link { display: none !important; }
