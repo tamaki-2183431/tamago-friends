@@ -38,6 +38,7 @@ export function createMergeRun({ config, width, height, rng = Math.random, now =
     over: false,
     overAt: 0,
     warnSince: null,
+    overIgnoreUntil: null,
     dropAllowedAt: now,
     nextLevel: pickDropLevel(config, rng),
     dropsLimit: config.dropsLimit ?? null,
@@ -204,7 +205,9 @@ export function stepMergeRun(run, dtMs, now) {
 
   // あふれ判定（一度でも何かに触れたものだけ。落としている最中はカウントしない）
   const line = run.config.overflowY;
-  const above = run.items.some((item) => item.settled && item.y - item.r < line);
+  /** v73: sweep演出の猶予中はあふれ判定を止める（演出によるゲームオーバー防止） */
+  const ignore = run.overIgnoreUntil != null && now < run.overIgnoreUntil;
+  const above = !ignore && run.items.some((item) => item.settled && item.y - item.r < line);
   if (above) {
     run.warnSince = run.warnSince ?? now;
     if (now - run.warnSince >= run.config.warnMs) {
@@ -225,10 +228,66 @@ export function stepMergeRun(run, dtMs, now) {
  * - stir: 卵をかき混ぜて位置を入れ替える（同じ卵がくっついて連鎖するかも）
  * @returns {string[]} 使えたお助けの種類（使えなければ空配列）
  */
+/**
+ * v73: お助け「sweep」の対象選び — フィールドで一番多い柄（最大段を除く）。
+ * 同数のときは小さい卵を優先。対象が2個未満のときは items が空になる。
+ */
+export function sweepTargets(run) {
+  const alive = run.items.filter((item) => !item.vanished);
+  const counts = new Map();
+  for (const item of alive) {
+    if (item.level >= run.chain.length - 1) continue;
+    counts.set(item.level, (counts.get(item.level) ?? 0) + 1);
+  }
+  let best = null;
+  for (const [level, count] of counts) {
+    if (!best || count > best.count || (count === best.count && level < best.level)) best = { level, count };
+  }
+  return { level: best?.level ?? null, items: best ? alive.filter((item) => item.level === best.level) : [] };
+}
+
 export function useMergePet(run, petId, now = 0) {
   if (run.over) return [];
   const alive = run.items.filter((item) => !item.vanished);
   if (!alive.length) return [];
+  if (petId === 'sweep') {
+    /** v73: 一番多い柄を一括マージ — 白く光ってペットに吸収され、マージ後の卵が上から降ってくる */
+    const pick = sweepTargets(run);
+    if (pick.items.length < 2) return [];
+    const level = pick.level;
+    const newLevel = level + 1;
+    const absorbed = pick.items.map((item) => ({ x: item.x, y: item.y, r: item.r }));
+    for (const item of pick.items) item.vanished = true;
+    const pairs = Math.floor(pick.items.length / 2);
+    if (pairs > 0) {
+      run.score += pairs * run.chain[newLevel].score;
+      run.merges += pairs;
+      run.biggest = Math.max(run.biggest, newLevel);
+      for (let i = 0; i < pairs; i += 1) {
+        const r2 = run.chain[newLevel].radius;
+        const x = Math.min(run.width - r2, Math.max(r2, (((i + 0.5) / pairs) * run.width) + (run.rng() - 0.5) * 24));
+        run.items.push({
+          id: run.nextId++,
+          level: newLevel,
+          r: r2,
+          x,
+          y: r2 + 2 - Math.min(10, i * 2),
+          vx: (run.rng() - 0.5) * 20,
+          vy: 80,
+          angle: (run.rng() - 0.5) * Math.PI * 2,
+          spin: (run.rng() < 0.5 ? -1 : 1) * (0.15 + run.rng() * 0.3),
+          settled: false,
+          vanished: false,
+        });
+      }
+      run.events.push({ type: 'sweep', level: newLevel, count: pick.items.length, spawned: pairs });
+    }
+    /** v73: 演出であふれゲームオーバーにならないよう、あふれ判定を止めて猶予を与える */
+    run.warnSince = null;
+    run.overIgnoreUntil = Math.max(run.overIgnoreUntil ?? 0, now + 4000);
+    run.lastSweep = { absorbed, count: pick.items.length, level: newLevel, spawned: pairs };
+    return ['sweep'];
+  }
   if (petId === 'grow') {
     let target = null;
     for (const item of alive) {

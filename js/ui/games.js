@@ -83,6 +83,7 @@ function mergeSpecies(petId) {
 
 /** お助け種別ごとの表示・演出（イベント種別 'erase' は pets[].help の 'pop' に対応） */
 const MERGE_HELP = {
+  sweep: { se: 'stir', label: 'いちばん おおい たまごを まとめて あわせる', name: 'まとめて あわせる' }, /** v73 */
   grow: { label: 'おおきくする', text: 'ちいさい たまごを 1段 おおきくするよ', fx: 'おおきくなった！', se: 'mergeGrow' },
   pop: { label: 'けす', text: 'ちいさい たまごを 2こ けしちゃうよ', fx: 'けしたよ！', se: 'mergeErase' },
   stir: { label: 'かき混ぜる', text: 'たまごを かき混ぜて ならべかえるよ', fx: 'かき混ぜたよ！', se: 'mergeLift' },
@@ -1806,7 +1807,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         el('li', { text: 'ピカピカの キンキラたまごを つくってみよう！' }),
         el('li', { text: 'たまごが あふれラインを こえたら おわりだよ' }),
         el('li', { text: 'ペットを タップすると たまごのところに おりてきて おてつだい！' }),
-        el('li', { text: 'うまれる ペットは そのたび ちがうよ（おおきくする子と かき混ぜる子が いるよ）' }),
+        el('li', { text: 'うまれる ペットは そのたび ちがうよ（おおきくする子・かき混ぜる子・まとめて あわせる子が いるよ）' }),
       ]),
       el('button', { class: 'arcade__merge-howto-close', text: 'とじる', type: 'button' }),
     ]);
@@ -2392,6 +2393,33 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           ctx.restore();
         }
       }
+      for (const orb of absorbFx) {
+        /** v73: 白い光がペットに吸い込まれるアニメ（光る→飛んでいく） */
+        const age = Date.now() - orb.t0;
+        if (age < 0) continue;
+        const t = Math.min(1, age / 700);
+        if (t >= 1) continue;
+        ctx.save();
+        if (t < 0.35) {
+          const g = t / 0.35;
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.r * (1 + 0.25 * g), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const ft = (t - 0.35) / 0.65;
+          const e = ft * ft;
+          const x = orb.x + (orb.tx - orb.x) * e;
+          const y = orb.y + (orb.ty - orb.y) * e;
+          ctx.globalAlpha = 0.9 * (1 - ft * 0.6);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.beginPath();
+          ctx.arc(x, y, orb.r * (1 - 0.8 * ft), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
       if (petAct) {
         let py = petAct.y;
         if (petAct.phase === 'cheer') {
@@ -2528,6 +2556,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
     let hatchFx = null;
     let novaFx = null; /** v72: 超新星演出（キンキラ卵同士の合体消滅） */
+    let absorbFx = []; /** v73: ペット吸収の光アニメ */
 
     /** v72: ペット誕生の孵化演出を開始（通常合体・超新星のあとの両方から呼ぶ） */
     function launchHatch(pet, x, y) {
@@ -2772,8 +2801,17 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
               if (meta) playSe(meta.se);
             }
             const kind = kinds[0];
-            const label = kind === 'grow' ? 'おおきくなった！' : kind === 'erase' ? 'けしたよ！' : 'かき混ぜたよ！';
-            if (kind === 'grow' || kind === 'erase') {
+            const label = kind === 'grow' ? 'おおきくなった！' : kind === 'erase' ? 'けしたよ！' : kind === 'sweep' ? 'いっきに あわせたよ！' : 'かき混ぜたよ！';
+            if (kind === 'sweep') {
+              /** v73: 消えた卵の位置から白い光がペットに吸い込まれる */
+              const sweep = run.lastSweep;
+              if (sweep) {
+                sweep.absorbed.forEach((spot, i) => {
+                  absorbFx.push({ x: spot.x, y: spot.y, r: spot.r, t0: now2 + 220 + i * 26, tx: petAct.x, ty: petAct.y });
+                });
+              }
+              fxs.push({ x: petAct.x, y: petAct.y - 30, t0: now2, text: label });
+            } else if (kind === 'grow' || kind === 'erase') {
               for (const mark of marks) fxs.push({ x: mark.x, y: mark.y, t0: now2, text: '' });
               if (marks.length) fxs.push({ x: marks[0].x, y: marks[0].y - 30, t0: now2, text: label });
             } else {
@@ -2784,6 +2822,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         }
       }
       while (fxs.length && Date.now() - fxs[0].t0 > 1100) fxs.shift();
+      while (absorbFx.length && Date.now() - absorbFx[0].t0 > 750) absorbFx.shift();
       while (heartsFx.length && Date.now() - heartsFx[0].t0 > 900) heartsFx.shift();
       if (!bestBeaten && bestScore > 0 && run.score > bestScore) { /** v66: プレイ中に自己ベストを超えたら画面内でお知らせ */
         bestBeaten = true;

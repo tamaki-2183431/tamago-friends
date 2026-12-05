@@ -74,6 +74,7 @@ export const GAME_CONFIG = Object.freeze({
      * ガチャ制 — うまれる種はランダム。id はアプリ実ペットの species id
      * （data/pets.js の SPECIES）で、help は種ごとに固定:
      *   grow = ちいさい卵を1段おおきくする / stir = 卵をかき混ぜてならべかえる
+     *   sweep = いちばん おおい たまごを まとめて あわせる（v73）
      */
     pets: Object.freeze([
       { id: 'tori', help: 'grow' },
@@ -82,6 +83,7 @@ export const GAME_CONFIG = Object.freeze({
       { id: 'usagi', help: 'stir' },
       { id: 'neko', help: 'stir' },
       { id: 'kumo', help: 'stir' },
+      { id: 'muni', help: 'sweep' }, /** v73: いちばん おおい たまごを まとめて あわせる */
     ]),
     /** 重力（px/秒^2）と反発（壁・床・衝突共通） */
     gravity: 1300,
