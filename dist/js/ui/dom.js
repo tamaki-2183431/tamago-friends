@@ -94,7 +94,7 @@ let sheetStack = [];
  * 画面下から出るシート。content は Node。
  * 戻り値: { root, close }
  */
-export function openSheet({ title, description = '', content, actions = [], size = 'normal', onClose = null, confirmClose = null }) {
+export function openSheet({ title, description = '', content, actions = [], size = 'normal', onClose = null }) {
   const previousFocus = document.activeElement;
   const overlay = el('div', { class: 'sheet-overlay' });
   const panel = el('div', { class: `sheet sheet--${size}`, role: 'dialog', 'aria-modal': 'true' });
@@ -106,7 +106,7 @@ export function openSheet({ title, description = '', content, actions = [], size
       type: 'button',
       'aria-label': '閉じる',
       text: '✕',
-      onclick: () => requestClose(),
+      onclick: () => close(),
     }),
   ]);
   panel.append(header);
@@ -132,26 +132,20 @@ export function openSheet({ title, description = '', content, actions = [], size
 
   overlay.append(panel);
   overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) requestClose();
+    if (event.target === overlay) close();
   });
 
   const onKey = (event) => {
     if (event.key !== 'Escape') return;
     // いちばん上のシートだけを閉じる（下に重なっている一覧まで消さない／v37）
     if (sheetStack[sheetStack.length - 1] !== close) return;
-    requestClose();
+    close();
   };
   document.addEventListener('keydown', onKey);
   document.body.append(overlay);
   document.body.classList.add('has-sheet');
 
   function close() {
-    // 確認シートが出ているまま本体が閉じられたら、確認シートもいっしよに片付ける
-    if (confirmSheetObj) {
-      const c = confirmSheetObj;
-      confirmSheetObj = null;
-      c.close();
-    }
     try {
       onClose?.();
     } catch (error) {
@@ -162,26 +156,6 @@ export function openSheet({ title, description = '', content, actions = [], size
     sheetStack = sheetStack.filter((entry) => entry !== close);
     if (!sheetStack.length) document.body.classList.remove('has-sheet');
     previousFocus?.focus?.();
-  }
-
-  /** ✕・外側クリック・Esc からの閉じ。confirmClose が true の間は確認シートをはさむ（v68） */
-  let confirmSheetObj = null;
-  function requestClose() {
-    if (!confirmClose?.()) {
-      close();
-      return;
-    }
-    if (confirmSheetObj) return;
-    confirmSheetObj = openSheet({
-      title: 'ゲームを ちゅうだんする？',
-      description: 'いまの あそびは きろくに ならないよ。つづける？',
-      content: el('div'),
-      actions: [
-        { label: 'つづける', variant: 'primary', onClick: (closeConfirm) => closeConfirm() },
-        { label: 'ちゅうだんする', variant: 'danger', onClick: (closeConfirm) => { closeConfirm(); close(); } },
-      ],
-      onClose: () => { confirmSheetObj = null; },
-    });
   }
 
   sheetStack.push(close);

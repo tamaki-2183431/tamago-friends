@@ -24,7 +24,6 @@ import { openGamesSheet } from './games.js';
 import { openDexSheet } from './dex.js';
 import { openShopSheet } from './shop.js';
 import { configure as configureSound, playSe } from './sound.js';
-import { enterTrial, exitTrial, isTrialMode } from '../store/trial.js';
 
 const root = () => document.getElementById('childApp');
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
@@ -180,11 +179,6 @@ function eggSvg(progress) {
 
 export async function initChildScreen() {
   try {
-    /** v67: お試しモード。入るたびサンプルを作り直し（毎回リセット）、ペアリングがなくても子ども画面を出す */
-    if (isTrialMode()) {
-      await childStore.seedTrialData();
-      document.body.dataset.trial = '1';
-    }
     await configureSound(await childStore.getSettings());
     const pairing = await childStore.getPairing();
     if (!pairing) return renderOnboarding();
@@ -200,7 +194,6 @@ export async function initChildScreen() {
     await renderDashboard();
     // 天気は実APIから（起動時に1回＋30分ごと）。未設定・オフラインでも画面は止めない
     void refreshWeatherOnce();
-    if (isTrialMode()) mountTrialExit();
   } catch (error) {
     console.error(error);
     clear(root());
@@ -855,18 +848,6 @@ function showInfo(pairing) {
 
 /* ------------------------------------------------------------ 未ペアリング */
 
-/** v67: お試しモードの「おわる」ボタン（本体の再描画で消えないよう body 直付けの固定ボタン） */
-function mountTrialExit() {
-  if (document.getElementById('trialExit')) return;
-  document.body.appendChild(el('button', {
-    class: 'trial-exit',
-    id: 'trialExit',
-    type: 'button',
-    text: 'おためしを おわる',
-    onclick: guarded(() => exitTrial()),
-  }));
-}
-
 function renderOnboarding() {
   clear(root());
   mount(root(), 
@@ -907,13 +888,6 @@ function renderOnboarding() {
             });
           }),
         }),
-        el('button', {
-          class: 'btn btn--ghost btn--large onboard__trial-btn',
-          type: 'button',
-          text: 'おためしで あそぶ',
-          onclick: guarded(() => enterTrial()),
-        }),
-        el('p', { class: 'muted small onboard__trial-note', text: 'ペット3匹と おへやで まるごと ためせるよ。ほんとうの データには えいきょう しないよ。' }),
         el('p', { class: 'muted small onboard__note', text: 'カメラが使えないときは、QRの下の「コードをコピー／貼り付け」を 使ってください。' }),
         el('a', {
           class: 'guide-pill guide-pill--onboard',

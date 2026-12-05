@@ -4501,54 +4501,6 @@ body.game-open {
   font-variant-numeric: tabular-nums;
 }
 
-/* v66: スコアを大きく出す（つみつみのゲームオーバー） */
-.game-result__score--big {
-  font-size: 30px;
-  color: #5a4470;
-  letter-spacing: 0.04em;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
-}
-
-/* v66: さいこう記録（ふだんは小さく1行） */
-.game-result__best {
-  margin: 1px 0 0;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 900;
-  color: #8a7b95;
-  font-variant-numeric: tabular-nums;
-}
-
-/* v66: 自己ベスト更新の金色バンド（パーフェクトと同じお祝い見た目） */
-.game-result__record-band {
-  margin: 6px auto 0;
-  padding: 7px 14px 8px;
-  border-radius: 18px;
-  border: 2px solid #f5c451;
-  max-width: 92%;
-  background: linear-gradient(100deg, #ffe08a 0%, #ffbfd6 25%, #c9d9ff 50%, #ffe08a 75%, #ffbfd6 100%);
-  background-size: 220% 100%;
-  box-shadow: 0 4px 0 rgba(214, 160, 40, 0.28), inset 0 0 0 3px rgba(255, 255, 255, 0.55);
-  animation: memory-perfect-band 2.6s linear infinite;
-}
-
-.game-result__record-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 900;
-  line-height: 1.1;
-  color: #7a3d00;
-  text-shadow: 0 2px 0 #fff3c9, 0 0 10px rgba(255, 226, 138, 0.9);
-}
-
-.game-result__record-sub {
-  margin: 1px 0 0;
-  font-size: 17px;
-  font-weight: 900;
-  line-height: 1.1;
-  color: #7a3d00;
-}
-
 /* ＋Nまい（いちばん大きい） */
 .game-result__coins {
   margin: 0;
@@ -5871,17 +5823,11 @@ body.game-open {
 /* たまごつみつみ（v56）。指のドラッグで照準を動かすので、フィールド内はスクロール/ズーム無効 */
 .arcade__field--merge {
   touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .arcade__merge-canvas {
   display: block;
   width: 100%;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
 }
 
 /* v57: つみつみ - フィールドを画面いっぱいに近づける・つぎのたまごプレビュー */
@@ -5940,12 +5886,9 @@ body.game-open {
 }
 
 /* v59: つみつみ - コンパクト化（説明は「？」へ・つぎとペットはフィールド内に重ねる） */
-/* v64: フィールドを細くして積み上がりやすく（左右に余白） */
 .arcade__field--merge {
   position: relative;
   height: min(64vh, 580px);
-  width: min(88vw, 340px);
-  margin-inline: auto;
 }
 .arcade__merge-pets {
   position: absolute;
@@ -6008,39 +5951,4 @@ body.game-open {
   color: #fff;
   font-weight: bold;
   cursor: pointer;
-}
-
-/* v67: お試しモード */
-.onboard__trial-btn { margin-top: 10px; }
-.onboard__trial-note { margin: 6px 0 0; }
-
-.trial-exit {
-  position: fixed;
-  right: 10px;
-  bottom: 10px;
-  z-index: 60;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: #7c6b88;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 900;
-  box-shadow: 0 3px 0 rgba(60, 40, 80, 0.35);
-}
-.trial-exit:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(60, 40, 80, 0.35); }
-
-/* お試し中は親向けの入口を隠す（QR受け取り・おうちのひとへの案内） */
-body[data-trial='1'] #scanButton,
-body[data-trial='1'] #scanHint,
-body[data-trial='1'] .child-foot__link { display: none !important; }
-
-/* v69: 誕生演出でトレイに飛んできたペットのポップ表示 */
-.arcade__merge-pet--new {
-  animation: merge-pet-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes merge-pet-pop {
-  0% { transform: scale(0.2); }
-  60% { transform: scale(1.25); }
-  100% { transform: scale(1); }
 }

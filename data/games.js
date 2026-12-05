@@ -45,7 +45,7 @@ export const GAME_CONFIG = Object.freeze({
    * 落とす場所はタップ／ドラッグで自由（画面は js/ui/games.js の openMergeGame）。
    */
   merge: Object.freeze({
-    /** たまごの成長チェーン（v65: 11段・最後はキンキラ卵・色は描画用のイメージ） */
+    /** たまごの成長チェーン（v61: 10段・色は描画用のイメージ） */
     chain: Object.freeze([
       { radius: 14, score: 1, color: '#ffe9b8' },
       { radius: 17, score: 3, color: '#ffd28a' },
@@ -57,21 +57,17 @@ export const GAME_CONFIG = Object.freeze({
       { radius: 51, score: 36, color: '#8fe6c0' },
       { radius: 60, score: 45, color: '#a4e06e' },
       { radius: 70, score: 55, color: '#ff85a8' },
-      /** v65: キンキラたまご（最大段・レベル9同士の合体でだけうまれる特別卵） */
-      { radius: 82, score: 77, color: '#ffd76e' },
     ]),
-    /** 落とせる大きさは先頭からこの段数まで（0〜5・v62: 前半5種＝スイカゲームと同じ比率） */
-    dropMaxLevel: 5,
-    /** v64: この段以上の同士合体でペットがうまれる（最大段より下なら最大卵も同時にできる） */
-    petBirthLevel: 8,
-    /** 落としてから次に落とせるまでの間隔（v64: ポンポン感のため短縮） */
-    dropGapMs: 350,
+    /** 落とせる大きさは先頭からこの段数まで（0〜4） */
+    dropMaxLevel: 4,
+    /** 落としてから次に落とせるまでの間隔 */
+    dropGapMs: 500,
     /** あふれライン（フィールド上端からの px）と、越え続けたらおわりになる時間 */
     overflowY: 56,
     warnMs: 900,
     /**
      * 最大同士が合体したときに生まれるペットお助け（タップで使うアイテム）。
-     * ガチャ制 — うまれる種はランダム。id はアプリ実ペットの species id
+     * v61: ガチャ制 — うまれる種はランダム。id はアプリ実ペットの species id
      * （data/pets.js の SPECIES）で、help は種ごとに固定:
      *   grow = ちいさい卵を1段おおきくする / stir = 卵をかき混ぜてならべかえる
      */
