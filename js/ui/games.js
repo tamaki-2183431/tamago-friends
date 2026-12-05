@@ -2627,6 +2627,8 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           y: -40,
           ty: target ? Math.min(height - 30, target.y) : height - 46,
         };
+        /** v74: お助け開始から演出が終わったあともしばらく（約8秒）、あふれていてもゲームオーバーにしない */
+        run.overIgnoreUntil = Math.max(run.overIgnoreUntil ?? 0, Date.now() + 8000);
         playSe('mergeDrop');
       }));
       button.classList.add('arcade__merge-pet--new'); /** v69: トレイ到着のポップ表示 */

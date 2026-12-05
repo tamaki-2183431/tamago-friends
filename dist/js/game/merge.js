@@ -207,6 +207,7 @@ export function stepMergeRun(run, dtMs, now) {
   const line = run.config.overflowY;
   /** v73: sweep演出の猶予中はあふれ判定を止める（演出によるゲームオーバー防止） */
   const ignore = run.overIgnoreUntil != null && now < run.overIgnoreUntil;
+  if (ignore) run.warnSince = null; /** v74: 猶予が明けたあと古い警告カウントで即ゲームオーバーにならないよう、猶予中は警告をリセット */
   const above = !ignore && run.items.some((item) => item.settled && item.y - item.r < line);
   if (above) {
     run.warnSince = run.warnSince ?? now;
