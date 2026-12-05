@@ -29,6 +29,9 @@ export function openScanSheet({
   const stopButton = el('button', { class: 'btn btn--ghost', type: 'button', text: 'カメラを止める', hidden: true });
 
   const cameraBox = el('div', { class: 'scanner__camera' }, [video]);
+  /** v71: よみとり成功の即時フィードバック用バッジ */
+  const hitBadge = el('div', { class: 'scanner__hit', hidden: true, text: '✓ よみとった！' });
+  cameraBox.append(hitBadge);
 
   const results = [];
   const logList = el('ul', { class: 'scan-log', id: 'scanLog' });
@@ -59,6 +62,10 @@ export function openScanSheet({
 
   let busy = false;
   let finished = false;
+  /** v71: 即時フィードバック／接近ヒント／処理待ちカウンタ */
+  let hitTimer = null;
+  let nudgeTimer = null;
+  let pending = 0;
   const sheet = openSheet({
     title,
     description,
@@ -67,17 +74,35 @@ export function openScanSheet({
     // 連続モードで ✕ を押したときも、読み取ったぶんは捨てずに反映する（子が読み直さなくて済む）
     onClose: () => {
       stopCameraScan();
+      clearTimeout(nudgeTimer);
       if (!finished) {
         finished = true;
-        if (continuous && results.length) onClosed?.({ continuous: true, results: [...results] });
+        const deliver = () => {
+          if (continuous && results.length) onClosed?.({ continuous: true, results: [...results] });
+        };
+        // v71: 読み取り処理が残っていれば完了まで待ってから渡す（✕直後の取りこぼし防止）
+        if (pending > 0) queue.then(deliver, deliver);
+        else deliver();
       }
     },
   });
+
+  /** v71: QRを捉えた瞬間の即時フィードバック（処理待ちで固まって見える事故の防止） */
+  function flashHit() {
+    cameraBox.classList.remove('scanner__camera--hit');
+    void cameraBox.offsetWidth; /** 毎回アニメーションを再生させる */
+    cameraBox.classList.add('scanner__camera--hit');
+    hitBadge.hidden = false;
+    clearTimeout(hitTimer);
+    hitTimer = setTimeout(() => { hitBadge.hidden = true; }, 900);
+  }
 
   function finish() {
     if (finished) return;
     finished = true;
     stopCameraScan();
+    clearTimeout(hitTimer);
+    clearTimeout(nudgeTimer);
     sheet.close();
     onClosed?.(results.length ? { continuous: true, results: [...results] } : null);
   }
@@ -109,8 +134,10 @@ export function openScanSheet({
   let queue = Promise.resolve();
   function submit(text) {
     if (!text) return Promise.resolve();
+    flashHit(); /** v71: 捉えた瞬間にすぐ見せる */
     if (!continuous) return handleText(text);
-    queue = queue.then(() => handleText(text)).catch(() => {});
+    pending += 1;
+    queue = queue.then(() => handleText(text)).catch(() => {}).finally(() => { pending -= 1; });
     return queue;
   }
 
@@ -141,6 +168,10 @@ export function openScanSheet({
       startButton.hidden = true;
       stopButton.hidden = false;
       hint.textContent = 'QRコードを枠の中に合わせてください。';
+      clearTimeout(nudgeTimer);
+      nudgeTimer = setTimeout(() => {
+        if (!finished && results.length === 0) hint.textContent = 'うまく よみとれないときは、QRに もっと近づけてみてね。';
+      }, 6000);
     } catch (error) {
       toast(error?.message ?? 'カメラを起動できませんでした', { tone: 'error', duration: 3600 });
       hint.textContent = 'カメラが使えないため、写真またはコード貼り付けで読み取ってください。';
@@ -149,6 +180,7 @@ export function openScanSheet({
 
   stopButton.addEventListener('click', () => {
     stopCameraScan();
+    clearTimeout(nudgeTimer);
     cameraBox.classList.remove('scanner__camera--live');
     startButton.hidden = false;
     stopButton.hidden = true;
