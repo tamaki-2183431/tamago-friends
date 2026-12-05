@@ -2283,6 +2283,61 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         ctx.restore();
       }
       for (const item of run.items) drawItem(ctx, item);
+      if (novaFx) {
+        /** v72: 超新星演出の描画（寄り添う金ピカ卵→閃光リング→全消しバナー） */
+        const age = Date.now() - novaFx.t0;
+        if (age < 1100) {
+          const t = Math.min(1, age / 1100);
+          const e = t * t;
+          const r = run.chain[run.chain.length - 1].radius;
+          const dx = r * (1 - e) * 0.9;
+          const pul = 1 + 0.06 * Math.sin(age / 55);
+          for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(novaFx.x + side * dx, novaFx.y);
+            drawItem(ctx, { level: run.chain.length - 1, r: r * pul, x: 0, y: 0 });
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.globalAlpha = 0.45 * t;
+          ctx.fillStyle = 'rgba(255, 214, 110, 0.7)';
+          ctx.beginPath();
+          ctx.arc(novaFx.x, novaFx.y, r * (1.15 + t * 0.9), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          const bt = Math.min(1, (age - 1100) / 900);
+          ctx.save();
+          for (let ri = 0; ri < 3; ri += 1) {
+            const rt = bt - ri * 0.18;
+            if (rt <= 0) continue;
+            ctx.globalAlpha = Math.max(0, 0.85 * (1 - rt));
+            ctx.lineWidth = 2 + 6 * (1 - rt);
+            ctx.strokeStyle = ri === 0 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 214, 110, 0.9)';
+            ctx.beginPath();
+            ctx.arc(novaFx.x, novaFx.y, rt * Math.max(width, height) * 1.1, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        if (novaFx.zen && Date.now() - novaFx.zenAt < 1600) {
+          const zt = Date.now() - novaFx.zenAt;
+          const a = zt < 1300 ? 1 : Math.max(0, (1600 - zt) / 300);
+          const sc = zt < 180 ? 0.55 + 0.45 * (zt / 180) : 1;
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.translate(width / 2, height * 0.4);
+          ctx.scale(sc, sc);
+          ctx.fillStyle = 'rgba(90, 60, 40, 0.95)';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('全消し！', 0, 0);
+          ctx.fillStyle = 'rgba(255, 140, 30, 0.95)';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.fillText(`ボーナス ${novaFx.shown}てん！`, 0, 32);
+          ctx.restore();
+        }
+      }
       if (hatchFx) {
         /** v69: 誕生演出（卵から飛び出す→跳ねてハート→トレイへジャンプして追加） */
         const FLY_START = 1300;
@@ -2472,6 +2527,24 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     canvas.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
 
     let hatchFx = null;
+    let novaFx = null; /** v72: 超新星演出（キンキラ卵同士の合体消滅） */
+
+    /** v72: ペット誕生の孵化演出を開始（通常合体・超新星のあとの両方から呼ぶ） */
+    function launchHatch(pet, x, y) {
+      let tx = width / 2;
+      let ty = 26;
+      try {
+        const rect = canvas.getBoundingClientRect();
+        const trayRect = petTray.getBoundingClientRect();
+        const scale = width / Math.max(1, rect.width);
+        tx = Math.min(width - 30, Math.max(30, (trayRect.left + trayRect.width / 2 - rect.left) * scale));
+        ty = Math.max(26, Math.min(height - 40, (trayRect.top + trayRect.height / 2 - rect.top) * scale));
+      } catch { /* jsdom等では canvas の実寸が出ないので中央上端に飛ぶ */ }
+      hatchFx = { x, y, pet, t0: Date.now(), tx, ty, added: false };
+      playSe('hatch');
+      bursts.push({ x, y, t0: Date.now() }); /** v65: 誕生の紙吹雪 */
+      flash = { t0: Date.now() }; /** v65: 画面フラッシュ */
+    }
     let petAct = null;
     let flash = null; /** v65: ペット誕生・キンキラ誕生の画面フラッシュ */
     const heartsFx = [];
@@ -2579,10 +2652,13 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         return;
       }
       const now = Date.now();
-      const dt = Math.min(64, (now - last) || 16);
+      let dt = Math.min(64, (now - last) || 16);
       last = now;
+      if (novaFx && !novaFx.boom) dt *= 0.22; /** v72: 合体の瞬間はスローモーション */
       stepMergeRun(run, dt, now);
-      for (const event of run.events.splice(0)) {
+      const events = run.events.splice(0);
+      const hasNova = events.some((e) => e.type === 'nova');
+      for (const event of events) {
         if (event.type === 'merge') playSe('mergePop', event.level);
         else if (event.type === 'kira') { /** v65: キンキラたまご誕生の大演出 */
           playSe('mergeBig');
@@ -2593,23 +2669,59 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         else if (event.type === 'bigmerge') {
           playSe('mergeBig');
           if (event.pet) {
-            /** v69: 上のメニュー（ペットトレイ）の位置を飛び先として計算（キャンバス外なら上端にクランプ） */
-            let tx = width / 2;
-            let ty = 26;
-            try {
-              const rect = canvas.getBoundingClientRect();
-              const trayRect = petTray.getBoundingClientRect();
-              const scale = width / Math.max(1, rect.width);
-              tx = Math.min(width - 30, Math.max(30, (trayRect.left + trayRect.width / 2 - rect.left) * scale));
-              ty = Math.max(26, Math.min(height - 40, (trayRect.top + trayRect.height / 2 - rect.top) * scale));
-            } catch { /* jsdom等では canvas の実寸が出ないので中央上端に飛ぶ */ }
-            hatchFx = { x: event.x, y: event.y, pet: event.pet, t0: Date.now(), tx, ty, added: false };
-            playSe('hatch');
-            bursts.push({ x: event.x, y: event.y, t0: Date.now() }); /** v65: 誕生の紙吹雪 */
-            flash = { t0: Date.now() }; /** v65: 画面フラッシュ */
+            if (hasNova) {
+              /** v72: 超新星演出のあとでペットをうませるため、いまは取っておく */
+              novaFx.pet = event.pet;
+            } else {
+              launchHatch(event.pet, event.x, event.y);
+            }
           }
         }
+        else if (event.type === 'nova') {
+          /** v72: 超新星演出の開始（スローモーション→閃光→全卵爆発→全消しボーナス） */
+          novaFx = { t0: Date.now(), x: event.x, y: event.y, pet: null, boom: false, zen: false, gained: 0, shown: 0 };
+          locked = true;
+          run.warnSince = null;
+          playSe('mergeBig');
+        }
         else if (event.type === 'over') playSe('mergeOver');
+      }
+      if (novaFx) {
+        /** v72: 超新星の進行（集結→爆発→全消し→ペット誕生） */
+        const age = Date.now() - novaFx.t0;
+        if (!novaFx.boom && age >= 1100) {
+          novaFx.boom = true;
+          flash = { t0: Date.now() };
+          bursts.push({ x: novaFx.x, y: novaFx.y, t0: Date.now() });
+          playSe('hatch');
+          const alive = run.items.filter((item) => !item.vanished);
+          alive.sort((a, b) => Math.hypot(a.x - novaFx.x, a.y - novaFx.y) - Math.hypot(b.x - novaFx.x, b.y - novaFx.y));
+          alive.forEach((item, i) => { item.popAt = novaFx.t0 + 1150 + i * 45; });
+        }
+        if (novaFx.boom) {
+          for (const item of run.items) {
+            if (item.vanished || !item.popAt || Date.now() < item.popAt) continue;
+            item.vanished = true;
+            run.score += run.chain[item.level].score;
+            novaFx.gained += run.chain[item.level].score;
+            bursts.push({ x: item.x, y: item.y, t0: Date.now() });
+            playSe('mergePop', item.level);
+          }
+          if (!novaFx.zen && run.items.every((item) => item.vanished)) {
+            novaFx.zen = true;
+            novaFx.zenAt = Date.now();
+            run.score += 300; /** v72: 全消しボーナス */
+            novaFx.gained += 300;
+            playSe('stage');
+          }
+          novaFx.shown = Math.min(novaFx.gained, novaFx.shown + Math.max(1, Math.ceil((novaFx.gained - novaFx.shown) * 0.14)));
+        }
+        const zenDone = novaFx.zen && Date.now() - novaFx.zenAt >= 1500;
+        if (zenDone || age >= 7000) {
+          if (novaFx.pet) launchHatch(novaFx.pet, novaFx.x, novaFx.y - 20);
+          locked = false;
+          novaFx = null;
+        }
       }
       if (hatchFx) {
         /** v69: 跳ねている間はハートをふわふわ出す。飛びきったらトレイに追加 */

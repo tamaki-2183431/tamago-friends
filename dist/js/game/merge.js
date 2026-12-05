@@ -90,7 +90,11 @@ function mergePair(run, a, b, now) {
     const pets = run.config.pets || [];
     const pet = pets.length ? pets[Math.min(pets.length - 1, Math.floor(run.rng() * pets.length))] : null;
     run.events.push({ type: 'bigmerge', x: cx, y: cy, level: a.level, pet });
-    if (a.level >= run.chain.length - 1) return;
+    if (a.level >= run.chain.length - 1) {
+      /** v72: 最大段（キンキラ卵）同士の合体消滅＝超新星イベント（演出は UI 側） */
+      run.events.push({ type: 'nova', x: cx, y: cy, level: a.level });
+      return;
+    }
     /** 最大の1つ下（v62: レベル8同士）でもペットがうまれ、最大卵はそのままできる */
     const level = a.level + 1;
     run.items.push({
