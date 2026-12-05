@@ -2694,6 +2694,15 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       stepMergeRun(run, dt, now);
       const events = run.events.splice(0);
       const hasNova = events.some((e) => e.type === 'nova');
+      /** v76: novaをループの前に先に処理する。v72では同じフレームのbigmerge処理時にnovaFxがまだnullのまま
+       *  novaFx.pet を代入して例外が起き、超新星演出の開始処理が丸ごとスキップされていた */
+      const novaEvent = events.find((e) => e.type === 'nova');
+      if (novaEvent) {
+        novaFx = { t0: Date.now(), x: novaEvent.x, y: novaEvent.y, pet: null, boom: false, zen: false, gained: 0, shown: 0 };
+        locked = true;
+        run.warnSince = null;
+        playSe('mergeBig');
+      }
       for (const event of events) {
         if (event.type === 'merge') playSe('mergePop', event.level);
         else if (event.type === 'kira') { /** v65: キンキラたまご誕生の大演出 */
@@ -2705,8 +2714,8 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         else if (event.type === 'bigmerge') {
           playSe('mergeBig');
           if (event.pet) {
-            if (hasNova) {
-              /** v72: 超新星演出のあとでペットをうませるため、いまは取っておく */
+            if (novaFx) {
+              /** v72/v76: 超新星演出のあとでペットをうませるため、いまは取っておく */
               novaFx.pet = event.pet;
             } else {
               launchHatch(event.pet, event.x, event.y);
@@ -2714,11 +2723,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           }
         }
         else if (event.type === 'nova') {
-          /** v72: 超新星演出の開始（スローモーション→閃光→全卵爆発→全消しボーナス） */
-          novaFx = { t0: Date.now(), x: event.x, y: event.y, pet: null, boom: false, zen: false, gained: 0, shown: 0 };
-          locked = true;
-          run.warnSince = null;
-          playSe('mergeBig');
+          /** v76: novaはループ前で先に処理済み */
         }
         else if (event.type === 'over') playSe('mergeOver');
       }
