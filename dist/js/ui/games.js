@@ -2242,7 +2242,13 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
     function draw() {
       if (!ctx || !run) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); /** v77: 前フレームの揺れを必ずリセット */
       ctx.clearRect(0, 0, width, height);
+      if (novaFx && novaFx.boom && Date.now() - novaFx.t0 < 1900) {
+        /** v77: 爆発の衝撃で画面を大きく揺らす（爆発直後が最大→0.48秒で収まる） */
+        const sh = Math.max(0, 1 - (Date.now() - novaFx.t0 - 1400) / 480);
+        if (sh > 0) ctx.translate((Math.random() - 0.5) * 12 * sh, (Math.random() - 0.5) * 12 * sh);
+      }
       if (run && !run.over) {
         /** つぎに落ちるたまごのふち（卵本体は一番うえに描くので線にふたされない） */
         ctx.save();
@@ -2285,17 +2291,78 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       }
       for (const item of run.items) drawItem(ctx, item);
       if (novaFx) {
-        /** v72: 超新星演出の描画（寄り添う金ピカ卵→閃光リング→全消しバナー） */
+        /** v77: 超新星演出の描画（暗転→星屑の渦→魔法陣→チャージ→閃光・光の柱・衝撃波・星屑爆散→全消しバナー） */
         const age = Date.now() - novaFx.t0;
-        if (age < 1100) {
-          const t = Math.min(1, age / 1100);
-          const e = t * t;
+        const maxR = Math.max(width, height);
+        const cx = novaFx.x;
+        const cy = novaFx.y;
+        if (age < 1400) {
+          const t = Math.min(1, age / 1400);
+          /** 舞台を静かに沈めて中心へ目を集める */
+          ctx.save();
+          ctx.fillStyle = `rgba(8, 6, 26, ${0.55 * Math.min(1, age / 600)})`;
+          ctx.fillRect(0, 0, width, height);
+          ctx.restore();
+          /** 星屑が渦を描きながら中心へ吸い込まれる */
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const d of novaFx.dust) {
+            const dt2 = Math.max(0, (t - d.delay) / (1 - d.delay));
+            if (dt2 <= 0) continue;
+            const e = 1 - Math.pow(1 - dt2, 2);
+            const rad = maxR * d.rad0 * (1 - e) + 18;
+            const ang = d.ang + d.spin * dt2 * 2.2;
+            const x = cx + Math.cos(ang) * rad;
+            const y = cy + Math.sin(ang) * rad * 0.92;
+            const col = d.hue < 0.45 ? '255, 224, 130' : d.hue < 0.8 ? '255, 255, 255' : '178, 150, 255';
+            ctx.fillStyle = `rgba(${col}, ${0.85 * (1 - dt2 * 0.55)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, d.size * (1 + dt2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          /** 魔法陣（逆回転する二重リング） */
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const ra = 0.35 + 0.65 * t;
+          for (const ring of [
+            { r: maxR * 0.26, dash: [10, 14], w: 2, col: 'rgba(255, 214, 110, 0.8)', sp: 0.9 },
+            { r: maxR * 0.19, dash: [4, 10], w: 1.5, col: 'rgba(178, 150, 255, 0.75)', sp: -1.4 },
+          ]) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate((age / 1000) * ring.sp);
+            ctx.globalAlpha = ra * (0.55 + 0.45 * Math.sin(age / 130));
+            ctx.setLineDash(ring.dash);
+            ctx.lineWidth = ring.w;
+            ctx.strokeStyle = ring.col;
+            ctx.beginPath();
+            ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+          /** 中心の輝きがチャージアップしていく */
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const chg = 0.35 + 0.65 * Math.pow(t, 2.2);
+          const glowR = maxR * (0.12 + 0.1 * t);
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+          g.addColorStop(0, `rgba(255, 250, 230, ${0.85 * chg})`);
+          g.addColorStop(0.4, `rgba(255, 214, 110, ${0.55 * chg})`);
+          g.addColorStop(1, 'rgba(255, 214, 110, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          /** 金ピカ卵が寄り添って合体していく */
           const r = run.chain[run.chain.length - 1].radius;
-          const dx = r * (1 - e) * 0.9;
+          const dx = r * (1 - t) * 0.9;
           const pul = 1 + 0.06 * Math.sin(age / 55);
           for (const side of [-1, 1]) {
             ctx.save();
-            ctx.translate(novaFx.x + side * dx, novaFx.y);
+            ctx.translate(cx + side * dx, cy);
             drawItem(ctx, { level: run.chain.length - 1, r: r * pul, x: 0, y: 0 });
             ctx.restore();
           }
@@ -2303,39 +2370,113 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           ctx.globalAlpha = 0.45 * t;
           ctx.fillStyle = 'rgba(255, 214, 110, 0.7)';
           ctx.beginPath();
-          ctx.arc(novaFx.x, novaFx.y, r * (1.15 + t * 0.9), 0, Math.PI * 2);
+          ctx.arc(cx, cy, r * (1.15 + t * 0.9), 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         } else {
-          const bt = Math.min(1, (age - 1100) / 900);
+          const bage = age - 1400;
+          const bt = Math.min(1, bage / 900);
+          const st2 = Math.min(1, bage / 1600);
+          const se = 1 - Math.pow(1 - st2, 2);
+          /** 爆散する星屑と光の柱（ブームの瞬間に生成） */
+          if (!novaFx.sparks) {
+            novaFx.sparks = makeNovaDust(72).map((d) => ({ ang: d.ang, sp: 0.35 + Math.random() * 0.75, size: 1.5 + Math.random() * 3, hue: d.hue, wob: Math.random() * Math.PI * 2 }));
+            novaFx.rays = Array.from({ length: 12 }, () => ({ ang: Math.random() * Math.PI * 2, len: 0.5 + Math.random() * 0.6, rot: (Math.random() < 0.5 ? -1 : 1) * (0.2 + Math.random() * 0.4) }));
+          }
           ctx.save();
-          for (let ri = 0; ri < 3; ri += 1) {
-            const rt = bt - ri * 0.18;
+          ctx.globalCompositeOperation = 'lighter';
+          /** 残光: 中心のコアがふくらんで消える */
+          const coreR = maxR * 0.3 * (0.3 + bt);
+          const g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+          g2.addColorStop(0, `rgba(255, 252, 240, ${0.9 * (1 - st2)})`);
+          g2.addColorStop(0.35, `rgba(255, 214, 110, ${0.6 * (1 - st2)})`);
+          g2.addColorStop(1, 'rgba(255, 214, 110, 0)');
+          ctx.fillStyle = g2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+          ctx.fill();
+          /** 光の柱（放射状にゆっくり回りながら消える） */
+          if (bage < 850) {
+            const ra2 = 1 - bage / 850;
+            for (const ray of novaFx.rays) {
+              const ang = ray.ang + ray.rot * (bage / 1000);
+              const len = maxR * ray.len * Math.min(1, bage / 260);
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.rotate(ang);
+              const grd = ctx.createLinearGradient(0, 0, len, 0);
+              grd.addColorStop(0, `rgba(255, 240, 200, ${0.5 * ra2})`);
+              grd.addColorStop(1, 'rgba(255, 240, 200, 0)');
+              ctx.fillStyle = grd;
+              ctx.beginPath();
+              ctx.moveTo(0, -3);
+              ctx.lineTo(len, -1.2);
+              ctx.lineTo(len, 1.2);
+              ctx.lineTo(0, 3);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          /** 衝撃波リング（白→金→紫→水色の4重・イーズ付き） */
+          const rings = [
+            { delay: 0, col: '255, 255, 255', w: 3 + 10 * (1 - bt), sp: 1.25 },
+            { delay: 0.06, col: '255, 214, 110', w: 2 + 7 * (1 - bt), sp: 1.05 },
+            { delay: 0.14, col: '178, 150, 255', w: 1.5 + 5 * (1 - bt), sp: 0.85 },
+            { delay: 0.24, col: '140, 220, 255', w: 1 + 3 * (1 - bt), sp: 0.6 },
+          ];
+          for (const ring of rings) {
+            const rt = bt - ring.delay;
             if (rt <= 0) continue;
-            ctx.globalAlpha = Math.max(0, 0.85 * (1 - rt));
-            ctx.lineWidth = 2 + 6 * (1 - rt);
-            ctx.strokeStyle = ri === 0 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 214, 110, 0.9)';
+            const re = 1 - Math.pow(1 - rt, 1.6);
+            ctx.globalAlpha = Math.max(0, 0.9 * (1 - rt));
+            ctx.lineWidth = ring.w;
+            ctx.strokeStyle = `rgba(${ring.col}, 0.95)`;
             ctx.beginPath();
-            ctx.arc(novaFx.x, novaFx.y, rt * Math.max(width, height) * 1.1, 0, Math.PI * 2);
+            ctx.arc(cx, cy, re * maxR * 1.15, 0, Math.PI * 2);
             ctx.stroke();
+          }
+          /** 星屑の飛散（ゆらぎをまといながら放物線気味に飛ぶ） */
+          for (const sp of novaFx.sparks) {
+            const fade = Math.max(0, 1 - st2 * 1.15);
+            if (fade <= 0) continue;
+            const wob = Math.sin(sp.wob + bage / 220) * 0.14;
+            const ang = sp.ang + wob;
+            const dist = se * maxR * 0.9 * sp.sp + 14;
+            const x = cx + Math.cos(ang) * dist;
+            const y = cy + Math.sin(ang) * dist * 0.92 - se * se * 60;
+            const col = sp.hue < 0.4 ? '255, 224, 130' : sp.hue < 0.72 ? '255, 255, 255' : sp.hue < 0.88 ? '178, 150, 255' : '140, 220, 255';
+            ctx.fillStyle = `rgba(${col}, ${0.9 * fade})`;
+            ctx.beginPath();
+            ctx.arc(x, y, Math.max(0.5, sp.size * (1 - st2 * 0.5)), 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
         }
-        if (novaFx.zen && Date.now() - novaFx.zenAt < 1600) {
+        if (novaFx.zen && Date.now() - novaFx.zenAt < 2000) {
           const zt = Date.now() - novaFx.zenAt;
-          const a = zt < 1300 ? 1 : Math.max(0, (1600 - zt) / 300);
-          const sc = zt < 180 ? 0.55 + 0.45 * (zt / 180) : 1;
+          const a = zt < 1600 ? 1 : Math.max(0, (2000 - zt) / 400);
+          const sc = zt < 220 ? 0.5 + 0.5 * (zt / 220) : 1;
           ctx.save();
           ctx.globalAlpha = a;
           ctx.translate(width / 2, height * 0.4);
           ctx.scale(sc, sc);
-          ctx.fillStyle = 'rgba(90, 60, 40, 0.95)';
-          ctx.font = 'bold 34px sans-serif';
+          ctx.shadowColor = 'rgba(255, 190, 80, 0.9)';
+          ctx.shadowBlur = 22;
           ctx.textAlign = 'center';
+          const grad = ctx.createLinearGradient(0, -24, 0, 8);
+          grad.addColorStop(0, 'rgba(255, 244, 200, 1)');
+          grad.addColorStop(1, 'rgba(255, 160, 40, 1)');
+          ctx.fillStyle = grad;
+          ctx.font = 'bold 40px sans-serif';
+          ctx.strokeStyle = 'rgba(120, 60, 10, 0.9)';
+          ctx.lineWidth = 4;
+          ctx.strokeText('全消し！', 0, 0);
           ctx.fillText('全消し！', 0, 0);
-          ctx.fillStyle = 'rgba(255, 140, 30, 0.95)';
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(255, 240, 210, 0.95)';
           ctx.font = 'bold 18px sans-serif';
-          ctx.fillText(`ボーナス ${novaFx.shown}てん！`, 0, 32);
+          ctx.fillText(`ボーナス ${novaFx.shown}てん！`, 0, 34);
           ctx.restore();
         }
       }
@@ -2574,6 +2715,21 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       bursts.push({ x, y, t0: Date.now() }); /** v65: 誕生の紙吹雪 */
       flash = { t0: Date.now() }; /** v65: 画面フラッシュ */
     }
+    /** v77: 超新星の星屑（集結・爆散の両方で使う生成器） */
+    function makeNovaDust(count) {
+      const arr = [];
+      for (let i = 0; i < count; i += 1) {
+        arr.push({
+          ang: Math.random() * Math.PI * 2,
+          rad0: 0.55 + Math.random() * 0.55,
+          spin: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 1.4),
+          size: 1.5 + Math.random() * 2.5,
+          hue: Math.random(),
+          delay: Math.random() * 0.35,
+        });
+      }
+      return arr;
+    }
     let petAct = null;
     let flash = null; /** v65: ペット誕生・キンキラ誕生の画面フラッシュ */
     const heartsFx = [];
@@ -2698,7 +2854,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
        *  novaFx.pet を代入して例外が起き、超新星演出の開始処理が丸ごとスキップされていた */
       const novaEvent = events.find((e) => e.type === 'nova');
       if (novaEvent) {
-        novaFx = { t0: Date.now(), x: novaEvent.x, y: novaEvent.y, pet: null, boom: false, zen: false, gained: 0, shown: 0 };
+        novaFx = { t0: Date.now(), x: novaEvent.x, y: novaEvent.y, pet: null, boom: false, zen: false, gained: 0, shown: 0, dust: makeNovaDust(46), sparks: null, rays: null };
         locked = true;
         run.warnSince = null;
         playSe('mergeBig');
@@ -2730,14 +2886,14 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       if (novaFx) {
         /** v72: 超新星の進行（集結→爆発→全消し→ペット誕生） */
         const age = Date.now() - novaFx.t0;
-        if (!novaFx.boom && age >= 1100) {
+        if (!novaFx.boom && age >= 1400) {
           novaFx.boom = true;
           flash = { t0: Date.now() };
           bursts.push({ x: novaFx.x, y: novaFx.y, t0: Date.now() });
           playSe('hatch');
           const alive = run.items.filter((item) => !item.vanished);
           alive.sort((a, b) => Math.hypot(a.x - novaFx.x, a.y - novaFx.y) - Math.hypot(b.x - novaFx.x, b.y - novaFx.y));
-          alive.forEach((item, i) => { item.popAt = novaFx.t0 + 1150 + i * 45; });
+          alive.forEach((item, i) => { item.popAt = novaFx.t0 + 1450 + i * 45; });
         }
         if (novaFx.boom) {
           for (const item of run.items) {
@@ -2757,8 +2913,8 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           }
           novaFx.shown = Math.min(novaFx.gained, novaFx.shown + Math.max(1, Math.ceil((novaFx.gained - novaFx.shown) * 0.14)));
         }
-        const zenDone = novaFx.zen && Date.now() - novaFx.zenAt >= 1500;
-        if (zenDone || age >= 7000) {
+        const zenDone = novaFx.zen && Date.now() - novaFx.zenAt >= 2000;
+        if (zenDone || age >= 9000) {
           if (novaFx.pet) launchHatch(novaFx.pet, novaFx.x, novaFx.y - 20);
           locked = false;
           novaFx = null;
