@@ -2283,33 +2283,56 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         ctx.restore();
       }
       if (hatchFx) {
+        /** v69: 誕生演出（卵から飛び出す→跳ねてハート→トレイへジャンプして追加） */
+        const FLY_START = 1300;
+        const FLY_END = 1850;
         const age = Date.now() - hatchFx.t0;
-        if (age > 1100) {
+        if (age > FLY_END + 60) {
           hatchFx = null;
         } else {
-          const t = Math.min(1, age / 450);
-          /** v65: 出た直後にぷるぷるバウンス */
-          const wobble = t >= 1 ? 1 + 0.1 * Math.sin(age / 70) : 1;
+          const y0 = Math.max(config.overflowY - 26, hatchFx.y - 30);
+          let px = Math.min(width - 30, Math.max(30, hatchFx.x));
+          let py = y0;
+          let s2 = 60;
+          if (age < 450) {
+            /** v65: 出た直後にふわっと浮き上がる */
+            const t = Math.min(1, age / 450);
+            py = hatchFx.y - 30 * t;
+            s2 = 60 * (0.4 + 0.6 * t);
+          } else if (age < FLY_START) {
+            /** v69: その場でうれしそうに跳ねる */
+            py = y0 - 26 * Math.abs(Math.sin((age - 450) / 150));
+          } else {
+            /** v69: 放物線を描いて上のメニュー（ペットトレイ）へジャンプ */
+            const t = Math.min(1, (age - FLY_START) / (FLY_END - FLY_START));
+            const e = t * t * (3 - 2 * t);
+            const cx2 = (px + hatchFx.tx) / 2;
+            const cy2 = Math.min(y0, hatchFx.ty) - 90;
+            px = (1 - e) * (1 - e) * px + 2 * (1 - e) * e * cx2 + e * e * hatchFx.tx;
+            py = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * cy2 + e * e * hatchFx.ty;
+            s2 = 60 * (1 - 0.45 * e);
+          }
           ctx.save();
-          ctx.globalAlpha = age > 800 ? Math.max(0, (1100 - age) / 300) : 1;
-          ctx.translate(Math.min(width - 30, Math.max(30, hatchFx.x)), Math.max(config.overflowY - 26, hatchFx.y - 30 * t));
-          const s2 = 60 * (0.4 + 0.6 * t) * wobble;
+          ctx.globalAlpha = age > FLY_END - 120 ? Math.max(0, (FLY_END + 60 - age) / 180) : 1;
+          ctx.translate(px, py);
           const sprite = mergeSpriteCanvas(hatchFx.pet.id);
           if (sprite) {
             ctx.drawImage(sprite, -s2 / 2, -s2 / 2, s2, s2);
           } else {
             drawPetSprite(ctx, hatchFx.pet.id, s2 / 2);
           }
-          /** v65: ペットのまわりをくるくるまわるキラ星 */
-          ctx.fillStyle = 'rgba(255, 214, 110, 0.95)';
-          for (let si = 0; si < 5; si += 1) {
-            const ang = age / 260 + (si / 5) * Math.PI * 2;
-            drawSpark(ctx, Math.cos(ang) * s2 * 0.75, Math.sin(ang) * s2 * 0.75, 6);
+          if (age < FLY_START) {
+            /** v65: ペットのまわりをくるくるまわるキラ星 */
+            ctx.fillStyle = 'rgba(255, 214, 110, 0.95)';
+            for (let si = 0; si < 5; si += 1) {
+              const ang = age / 260 + (si / 5) * Math.PI * 2;
+              drawSpark(ctx, Math.cos(ang) * s2 * 0.75, Math.sin(ang) * s2 * 0.75, 6);
+            }
+            ctx.fillStyle = 'rgba(90,60,40,0.95)';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('うまれたよ！', 0, -s2 - 10);
           }
-          ctx.fillStyle = 'rgba(90,60,40,0.95)';
-          ctx.font = 'bold 16px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('うまれた！', 0, -s2 - 10);
           ctx.restore();
         }
       }
@@ -2504,6 +2527,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         };
         playSe('mergeDrop');
       }));
+      button.classList.add('arcade__merge-pet--new'); /** v69: トレイ到着のポップ表示 */
       petTray.appendChild(button);
       return button;
     }
@@ -2569,14 +2593,36 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         else if (event.type === 'bigmerge') {
           playSe('mergeBig');
           if (event.pet) {
-            hatchFx = { x: event.x, y: event.y, pet: event.pet, t0: Date.now() };
-            addPetButton(event.pet);
+            /** v69: 上のメニュー（ペットトレイ）の位置を飛び先として計算（キャンバス外なら上端にクランプ） */
+            let tx = width / 2;
+            let ty = 26;
+            try {
+              const rect = canvas.getBoundingClientRect();
+              const trayRect = petTray.getBoundingClientRect();
+              const scale = width / Math.max(1, rect.width);
+              tx = Math.min(width - 30, Math.max(30, (trayRect.left + trayRect.width / 2 - rect.left) * scale));
+              ty = Math.max(26, Math.min(height - 40, (trayRect.top + trayRect.height / 2 - rect.top) * scale));
+            } catch { /* jsdom等では canvas の実寸が出ないので中央上端に飛ぶ */ }
+            hatchFx = { x: event.x, y: event.y, pet: event.pet, t0: Date.now(), tx, ty, added: false };
             playSe('hatch');
             bursts.push({ x: event.x, y: event.y, t0: Date.now() }); /** v65: 誕生の紙吹雪 */
             flash = { t0: Date.now() }; /** v65: 画面フラッシュ */
           }
         }
         else if (event.type === 'over') playSe('mergeOver');
+      }
+      if (hatchFx) {
+        /** v69: 跳ねている間はハートをふわふわ出す。飛びきったらトレイに追加 */
+        const age3 = Date.now() - hatchFx.t0;
+        if (!hatchFx.added && age3 >= 1850) {
+          hatchFx.added = true;
+          addPetButton(hatchFx.pet);
+          playSe('care');
+        }
+        if (age3 > 500 && age3 < 1300 && (!hatchFx.lastHeart || Date.now() - hatchFx.lastHeart > 170)) {
+          hatchFx.lastHeart = Date.now();
+          heartsFx.push({ x: hatchFx.x + (Math.random() - 0.5) * 40, y: hatchFx.y - 46, t0: Date.now() });
+        }
       }
       if (petAct) {
         const now2 = Date.now();
