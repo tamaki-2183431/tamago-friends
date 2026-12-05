@@ -69,7 +69,7 @@ import {
 import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
-import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet } from '../game/merge.js';
+import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets } from '../game/merge.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -2595,6 +2595,11 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       if (help === 'pop') {
         const sorted = [...alive].sort((a, b) => (a.level - b.level) || (b.y - a.y));
         return sorted[0] ?? null;
+      }
+      if (help === 'sweep') {
+        /** v75: sweepは merge.js の sweepTargets と同じ選び方で狙いを決める（v74までタップが無反応だった不具合を修正） */
+        const pick = sweepTargets(run);
+        return pick && pick.items.length >= 2 ? pick.items[0] : null;
       }
       return null;
     }
