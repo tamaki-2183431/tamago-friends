@@ -289,3 +289,45 @@ export function unlockAudio() {
   ensureContext();
   if (state.bgm) startBgm();
 }
+
+/**
+ * v62: 最初のタップで確実に音を出すための解錠リスナー。
+ * iOSなどでは pointerdown だけでは「ユーザー操作」として認められないことがあり、
+ * 卵落とし（pointerup で鳴らす）がずっと無音になる case があった。
+ * click / touchend / pointerup / keydown のいずれかが来た瞬間に、
+ * suspended な AudioContext を作り直して、その操作の中で解錠する。
+ * 以後は背景復帰などで止まった音も、次のタップで自動で復帰する。
+ */
+let unlockInstalled = false;
+let lastUnlockAt = 0;
+
+function audioUnlockListener() {
+  const now = Date.now();
+  if (now - lastUnlockAt < 250) return;
+  lastUnlockAt = now;
+  try {
+    if (context && context.state !== 'running') {
+      try {
+        context.close().catch(() => {});
+      } catch {
+        /* すでに閉じている */
+      }
+      context = null;
+      masterGain = null;
+    }
+    ensureContext();
+    if (state.bgm) startBgm();
+  } catch {
+    /* 解錠に失敗してもあそびを止めない */
+  }
+}
+
+export function installAudioUnlock() {
+  if (unlockInstalled || typeof document === 'undefined') return;
+  unlockInstalled = true;
+  for (const type of ['pointerup', 'touchend', 'click', 'keydown']) {
+    document.addEventListener(type, audioUnlockListener, { capture: true, passive: true });
+  }
+}
+
+installAudioUnlock();

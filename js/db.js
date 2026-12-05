@@ -9,6 +9,13 @@
 export const DB_NAME = 'tamago-friends';
 export const DB_VERSION = 5;
 
+/** v67: お試しモード用の保存先切替。起動直後（openDb の前）にだけ切り替えられる */
+let activeName = DB_NAME;
+export function setDbName(name) {
+  if (openPromise) return; /** いったん開いたら変えない（既存接続を壊さない） */
+  activeName = String(name || DB_NAME);
+}
+
 export const STORES = Object.freeze({
   // 親端末
   P_META: 'p_meta', // 家族設定・PIN・署名鍵
@@ -82,7 +89,7 @@ function transactionDone(transaction) {
 export function openDb() {
   if (openPromise) return openPromise;
   openPromise = new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(activeName, DB_VERSION);
 
     request.onupgradeneeded = () => {
       const db = request.result;
