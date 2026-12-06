@@ -2455,6 +2455,36 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
             ctx.fill();
           }
           ctx.restore();
+          /** v80: ボーナス得点のカウントアップ表示（卵が弾けるたびに数字がぷるんと跳ねながら増える） */
+          if (novaFx.shown > 0) {
+            let cfade = Math.min(1, bage / 300);
+            if (novaFx.zen) {
+              const left = novaFx.zenAt + 2000 - Date.now();
+              if (left < 400) cfade = Math.max(0, left / 400);
+            }
+            const ct = Date.now() - (novaFx.shownTick ?? novaFx.t0);
+            const csc = 1 + 0.16 * Math.max(0, 1 - ct / 170);
+            ctx.save();
+            ctx.globalAlpha = cfade;
+            ctx.translate(width / 2, height * 0.54);
+            ctx.scale(csc, csc);
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(255, 190, 80, 0.95)';
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = 'rgba(255, 244, 200, 0.95)';
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillText('ボーナス', 0, -34);
+            const cgrad = ctx.createLinearGradient(0, -26, 0, 20);
+            cgrad.addColorStop(0, 'rgba(255, 250, 220, 1)');
+            cgrad.addColorStop(1, 'rgba(255, 170, 40, 1)');
+            ctx.fillStyle = cgrad;
+            ctx.font = 'bold 46px sans-serif';
+            ctx.strokeStyle = 'rgba(120, 60, 10, 0.9)';
+            ctx.lineWidth = 5;
+            ctx.strokeText(`+${novaFx.shown}`, 0, 12);
+            ctx.fillText(`+${novaFx.shown}`, 0, 12);
+            ctx.restore();
+          }
         }
         if (novaFx.zen && Date.now() - novaFx.zenAt < 2000) {
           const zt = Date.now() - novaFx.zenAt;
@@ -2477,9 +2507,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
           ctx.strokeText('全消し！', 0, 0);
           ctx.fillText('全消し！', 0, 0);
           ctx.shadowBlur = 0;
-          ctx.fillStyle = 'rgba(255, 240, 210, 0.95)';
-          ctx.font = 'bold 18px sans-serif';
-          ctx.fillText(`ボーナス ${novaFx.shown}てん！`, 0, 34);
+          /** v80: ボーナス得点は中央のカウントアップ表示に一本化 */
           ctx.restore();
         }
       }
@@ -2914,9 +2942,14 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
             novaFx.gained += 300;
             playSe('stage');
           }
-          novaFx.shown = Math.min(novaFx.gained, novaFx.shown + Math.max(1, Math.ceil((novaFx.gained - novaFx.shown) * 0.14)));
+          const nextShown = Math.min(novaFx.gained, novaFx.shown + Math.max(1, Math.ceil((novaFx.gained - novaFx.shown) * 0.14)));
+          if (nextShown !== novaFx.shown) {
+            /** v80: 数字が動いた瞬間を覚えて、カウントアップのぷるぷる演出に使う */
+            novaFx.shown = nextShown;
+            novaFx.shownTick = Date.now();
+          }
         }
-        const zenDone = novaFx.zen && Date.now() - novaFx.zenAt >= 2000;
+        const zenDone = novaFx.zen && Date.now() - novaFx.zenAt >= 2300;
         if (zenDone || age >= 9000) {
           if (novaFx.pet) launchHatch(novaFx.pet, novaFx.x, novaFx.y - 20);
           locked = false;
