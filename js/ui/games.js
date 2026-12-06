@@ -2242,7 +2242,10 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
 
     function draw() {
       if (!ctx || !run) return;
-      ctx.setTransform(1, 0, 0, 1, 0, 0); /** v77: 前フレームの揺れを必ずリセット */
+      /** v78: setupCanvasと同じDPRスケールで毎フレーム変換行列を張り直す。v77のsetTransform(1,…)は
+       *  setupCanvasが設定した拡大率を消してしまい、高解像度端末で描画が左上1/4に縮む不具合を起こしていた */
+      const dprFix = window.devicePixelRatio || 1;
+      ctx.setTransform(dprFix, 0, 0, dprFix, 0, 0);
       ctx.clearRect(0, 0, width, height);
       if (novaFx && novaFx.boom && Date.now() - novaFx.t0 < 1900) {
         /** v77: 爆発の衝撃で画面を大きく揺らす（爆発直後が最大→0.48秒で収まる） */
