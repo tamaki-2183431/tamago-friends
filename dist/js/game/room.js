@@ -3,6 +3,7 @@
  * 位置はセル座標（float）。1セル = data/room.js の TILE px。
  */
 
+import { sunPeriod } from './sun.js';
 import {
   EXPAND_AFTER,
   EXPAND_BY,
@@ -37,7 +38,7 @@ export function pickWeather(rng = Math.random) {
 }
 
 /** 実時刻 → 時間帯（4時・10時・16時・19時で切り替え） */
-export function periodFor(now = Date.now()) {
+function periodForFixed(now = Date.now()) {
   const hour = new Date(now).getHours();
   let current = PERIODS[PERIODS.length - 1].id; // 19時以降は夜
   for (const period of PERIODS) {
@@ -477,4 +478,19 @@ export function nearestNeighbour(actor, actors, distance = 1.25) {
     }
   }
   return best;
+}
+
+/* ================================================================ v82: 日の出・日の入りで時間帯をずらす */
+/**
+ * 時間帯判定（v82拡張）。`sun` を渡すと、境界を「設定した地域の日の出・日の入り」にずらす。
+ * - sun なし（未設定・計算不可）→ 従来どおりの固定時刻（既存の呼び出し・テストはそのまま）
+ * - sun あり → sunPeriod() で朝・昼・夕方・夜を決める（ランプの自動点灯もこれに従う）
+ * @param {number} now
+ * @param {{sunrise:number, sunset:number}|null} [sun] sunTimes() の結果
+ */
+export function periodFor(now = Date.now(), sun = null) {
+  if (!sun || !Number.isFinite(sun.sunrise) || !Number.isFinite(sun.sunset)) {
+    return periodForFixed(now);
+  }
+  return sunPeriod(now, sun);
 }

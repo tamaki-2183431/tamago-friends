@@ -9,6 +9,15 @@
  * - rAF は1本だけ。DOM は作り直さず transform だけ更新する
  */
 
+/** v82: 設定した地域（天気と同じ都道府県）の日の出・日の入り。未設定・計算不可は null（固定時刻に従う） */
+function sunPrefFor(prefectureId, now) {
+  const pref = findPrefecture(prefectureId);
+  if (!pref) return null;
+  return sunTimes(now, { lat: pref.lat, lon: pref.lon });
+}
+
+import { sunTimes } from '../game/sun.js';
+import { findPrefecture } from '../../data/prefectures.js';
 import { PERIODS, ROOM_ROWS, SCREEN_COLS, TILE, TUTORIAL } from '../../data/room.js';
 import { LAYERS, findShopItem, isPlaceable } from '../../data/shop.js';
 import { SPECIES } from '../../data/pets.js';
@@ -479,7 +488,7 @@ export function createRoomSection({
   world.append(effects);
 
   const viewport = el('div', { class: 'room__viewport' }, [world]);
-  const period = periodFor(Date.now());
+  const period = periodFor(Date.now(), sunPrefFor(room && room.prefecture, Date.now()));
   let weather = weatherView(room.weather);
   // 天気の地域（未設定なら取得しない）。注記の文言はこの値で決まる
   let prefecture = room.prefecture ?? '';
@@ -502,7 +511,7 @@ export function createRoomSection({
   /** 背景を描き直す（時間帯・天気・もようがえが変わったときだけ） */
   function paintArt() {
     paintRoomBackground(art, {
-      period: periodFor(Date.now()),
+      period: periodFor(Date.now(), sunPrefFor(room && room.prefecture, Date.now())),
       weather: weather.kind,
       screens: screensCount,
       wallpaper: findShopItem(room.wallpaper),
@@ -640,7 +649,7 @@ export function createRoomSection({
     // まだ枠を作っていない（家具の初回描画）ときは何もしない
     if (!lightReady) return;
     const nowMs = Date.now();
-    const periodNow = periodFor(nowMs);
+    const periodNow = periodFor(nowMs, sunPrefFor(room && room.prefecture, nowMs));
     const windowKey = nightWindowKey(nowMs);
     const light = LIGHT[periodNow] ?? LIGHT.day;
     const tint = WEATHER_TINT[weather.kind] ?? null;
@@ -689,7 +698,7 @@ export function createRoomSection({
     if (!hit) return false;
     lastTap = null;
     const nowMs = Date.now();
-    const periodNow = periodFor(nowMs);
+    const periodNow = periodFor(nowMs, sunPrefFor(room && room.prefecture, nowMs));
     const windowKey = nightWindowKey(nowMs);
     const entry = placements.find((row) => row.itemId === hit.itemId);
     if (!entry) return false;
@@ -1503,7 +1512,7 @@ export function createRoomSection({
   function refreshPeriod() {
     // 夜間ロックはここでも見直す（境界を跨いだまま再描画が来なくても薄くなる）
     paintNightTools();
-    const next = periodFor(Date.now());
+    const next = periodFor(Date.now(), sunPrefFor(room && room.prefecture, Date.now()));
     if (next === currentPeriod) return;
     currentPeriod = next;
     paintArt();
@@ -1734,5 +1743,5 @@ function buildTutorial(onFinish) {
 
 /** 部屋の見出し（外から使う小さなラベル） */
 export function roomSummaryText(pets, room) {
-  return `${formatNumber(pets.length)}ひき ・ ${periodLabel(periodFor(Date.now()))} ・ ${weatherView(room.weather).label}`;
+  return `${formatNumber(pets.length)}ひき ・ ${periodLabel(periodFor(Date.now(), sunPrefFor(room && room.prefecture, Date.now())))} ・ ${weatherView(room.weather).label}`;
 }
