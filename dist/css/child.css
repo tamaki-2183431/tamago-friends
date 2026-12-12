@@ -6117,3 +6117,49 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   font-weight: 700;
   color: #3d4250;
 }
+
+/* v86: じぶんのきろくの なおす・けす */
+.dex-record--user {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dex-record--user:active {
+  transform: translateY(1px);
+}
+
+.dex-record--user::after {
+  content: '✎';
+  float: right;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dex-record-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px 8px;
+}
+
+.dex-record-delete {
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.dex-record-delete--confirm {
+  border-color: #f2b8b8;
+  background: #fdeeee;
+  color: #a33d3d;
+}

@@ -356,16 +356,110 @@ export async function openDexSheet(options = {}) {
       // 名前は記録に埋めず、表示のたびに参照する（改名に追随・v1.5）
       ? `・${pet.name}の にっき`
       : kind === 'grow' ? '・せいちょう' : kind === 'hatch' ? '・うまれた' : '';
-    const className = kind === 'diary'
-      ? 'dex-record dex-record--diary'
-      : record.auto ? 'dex-record dex-record--auto' : 'dex-record';
-    return el('div', { class: className, dataset: { kind: kind ?? 'user', recordId: record.recordId } }, [
+    const children = [
       el('div', {
         class: 'dex-record__date',
         text: `${formatRecordDate(record.date)}・${stageText(record.stageAt)}${tag}`,
       }),
       el('div', { class: 'dex-record__text', text: record.text }),
-    ]);
+    ];
+    // v86: じぶんが かいた きろく（自動でないもの）はタップで なおす・けす
+    if (!kind && !record.auto) {
+      return el('button', {
+        class: 'dex-record dex-record--user',
+        type: 'button',
+        dataset: { kind: 'user', recordId: record.recordId },
+        'aria-label': `${pet.name}の きろくを なおす・けす`,
+        onclick: () => openRecordEditor(record),
+      }, children);
+    }
+    const className = kind === 'diary'
+      ? 'dex-record dex-record--diary'
+      : record.auto ? 'dex-record dex-record--auto' : 'dex-record';
+    return el('div', { class: className, dataset: { kind: kind ?? 'user', recordId: record.recordId } }, children);
+  }
+
+  /** v86: きろくを なおす・けす シート（夜は押せないので夜に呼ばれない） */
+  function openRecordEditor(record) {
+    const input = el('input', {
+      class: 'dex-record-input',
+      id: 'dexRecordEditInput',
+      type: 'text',
+      maxlength: String(DEX_RECORD_MAX_LENGTH),
+      value: record.text,
+      'aria-label': 'きろくを なおす',
+      enterkeyhint: 'done',
+    });
+    const save = el('button', {
+      class: 'dex-record-add',
+      id: 'dexRecordSave',
+      type: 'button',
+      text: 'なおす',
+      onclick: async () => {
+        const text = input.value.trim();
+        if (!text) {
+          toast('できごとを かいてね', { tone: 'info' });
+          input.focus();
+          return;
+        }
+        const result = await childStore.updateDexRecord(record.recordId, text, { now: Date.now() });
+        if (!result.ok) {
+          toast(result.message ?? 'なおせませんでした', { tone: 'error' });
+          return;
+        }
+        playSe('care');
+        closeEditor();
+        await load();
+        paint();
+        toast('きろくを なおしたよ', { tone: 'info' });
+      },
+    });
+    // けすは2タップ確認（まちがえて消さないように）
+    let confirmDelete = false;
+    const remove = el('button', {
+      class: 'dex-record-delete',
+      id: 'dexRecordDelete',
+      type: 'button',
+      text: 'けす',
+      onclick: async () => {
+        if (!confirmDelete) {
+          confirmDelete = true;
+          remove.textContent = 'ほんとに けす';
+          remove.classList.add('dex-record-delete--confirm');
+          return;
+        }
+        const result = await childStore.deleteDexRecord(record.recordId, { now: Date.now() });
+        if (!result.ok) {
+          toast(result.message ?? 'けせませんでした', { tone: 'error' });
+          return;
+        }
+        playSe('tap');
+        closeEditor();
+        await load();
+        paint();
+        toast('きろくを けしたよ', { tone: 'info' });
+      },
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') save.click();
+    });
+    const wrap = el('div', { class: 'dex-record-editor' }, [input, save, remove]);
+    const sheet = openSheet({
+      title: 'きろくを なおす',
+      description: 'じぶんが かいた きろくを なおせるよ。',
+      content: wrap,
+      size: 'normal',
+    });
+    function closeEditor() {
+      if (sheet && typeof sheet.close === 'function') {
+        sheet.close();
+        return;
+      }
+      // closeを持たない実装のときは、いちばん上のシートの閉じるボタンを押す
+      const overlays = document.querySelectorAll('.sheet-overlay');
+      overlays[overlays.length - 1]?.querySelector('.sheet__close')?.click();
+    }
+    return sheet;
   }
 
   function renderPet() {
@@ -461,6 +555,10 @@ export async function openDexSheet(options = {}) {
     if (!shown.length) list.append(el('p', { class: 'dex-intro', text: 'まだ きろくが ないよ' }));
     for (const record of shown) list.append(recordCard(record, pet));
     wrap.append(list);
+    // v86: なおせるきろくの案内（じぶんが書いたものだけ編集できる）
+    if (shown.some((record) => !record.kind && !record.auto)) {
+      wrap.append(el('p', { class: 'dex-note', text: 'じぶんが かいた きろくは タップすると なおせるよ' }));
+    }
 
     // 追加フォーム（縦積み・折り返さない）
     if (nightNow()) {

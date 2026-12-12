@@ -1168,11 +1168,16 @@ async function recordDiaryInDex(pet, careType, { now, rng = Math.random } = {}) 
   const date = recordDate(now);
   const records = await db.getAllByIndex(STORES.C_DEX_RECORDS, 'petId', pet.id);
   if (!shouldWriteDiary({ records, petId: pet.id, date, rng })) return null;
+  // v86: 季節・時間帯（おせわした状況）を反映し、この個体の過去の日記と重複しない文を選ぶ
   const text = diaryText({
     speciesId: pet.speciesId,
     personality: pet.traits?.personality,
     careType,
     seed: Number(date.replace(/-/g, '')) % 97 + records.length,
+    now,
+    used: records
+      .filter((record) => record?.petId === pet.id && record?.kind === 'diary')
+      .map((record) => String(record?.text ?? '')),
   });
   const record = diaryRecord({ petId: pet.id, stage: pet.stage, text, now });
   await db.put(STORES.C_DEX_RECORDS, record);
@@ -1190,6 +1195,30 @@ export async function addDexRecord({ petId, text, now = Date.now() } = {}) {
   const record = userRecord({ recordId, petId, stage: stageFor(pet, now), text: value, now });
   await db.put(STORES.C_DEX_RECORDS, record);
   return { ok: true, record };
+}
+
+/** v86: 本人のきろくをなおす（自動記録は変えられない・夜は不可） */
+export async function updateDexRecord(recordId, text, { now = Date.now() } = {}) {
+  if (isNightRest(now)) return { ok: false, reason: 'night', message: DEX_NIGHT_ACTION_TEXT };
+  const value = normalizeRecordText(text);
+  if (!value) return { ok: false, reason: 'empty', message: 'できごとを かいてね' };
+  const record = await db.get(STORES.C_DEX_RECORDS, recordId);
+  if (!record) return { ok: false, reason: 'record', message: 'きろくが みつかりません' };
+  if (record.kind || record.auto) return { ok: false, reason: 'auto', message: 'じどうの きろくは なおせないよ' };
+  // date・createdAt は「書いた日」のまま（月ページャーが狂わない）
+  const next = { ...record, text: value };
+  await db.put(STORES.C_DEX_RECORDS, next);
+  return { ok: true, record: next };
+}
+
+/** v86: 本人のきろくをけす（自動記録はけせない・夜は不可） */
+export async function deleteDexRecord(recordId, { now = Date.now() } = {}) {
+  if (isNightRest(now)) return { ok: false, reason: 'night', message: DEX_NIGHT_ACTION_TEXT };
+  const record = await db.get(STORES.C_DEX_RECORDS, recordId);
+  if (!record) return { ok: false, reason: 'record', message: 'きろくが みつかりません' };
+  if (record.kind || record.auto) return { ok: false, reason: 'auto', message: 'じどうの きろくは けせないよ' };
+  await db.del(STORES.C_DEX_RECORDS, recordId);
+  return { ok: true };
 }
 
 /** おきにいり（個体ごと・独立。Z5-4）。夜は不可（Z9） */

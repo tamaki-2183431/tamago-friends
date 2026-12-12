@@ -83,6 +83,40 @@ export const DIARY_FLAVOR = Object.freeze({
   clingy: Object.freeze(['もっと かまって ほしいな', 'そばに いてね']),
 });
 
+/** v86: 季節ごとの導入（おせわした日で決まる・ひらがな多め） */
+export const DIARY_SEASON_PREFIX = Object.freeze({
+  spring: Object.freeze(['はるの あたたかい ひ', 'はるかぜが きもちいい ひ', 'はなの においが した ひ']),
+  summer: Object.freeze(['ひざしが まぶしい なつの ひ', 'あついけど げんきな なつ', 'かきごおりが おいしい きせつ']),
+  autumn: Object.freeze(['そよかぜが すずしい あきの ひ', 'あきの よるが しずか', 'うみが あおく みえた あき']),
+  winter: Object.freeze(['さむい ふゆの ひ', 'まくらが いちばん だいじな きせつ', 'ゆきみたいに しんしんとした ひ']),
+});
+
+/** v86: 時間帯の導入（おせわした時刻で決まる。ねかせるは「よる」になる） */
+export const DIARY_DAYPART_PREFIX = Object.freeze({
+  morning: Object.freeze(['あさ はやく', 'ひのきぼうしの ころ', 'あさごはんの まえ']),
+  daytime: Object.freeze(['ひるま', 'おひる やすみの ころ', 'ひが いちばん たかい ころ']),
+  evening: Object.freeze(['ゆうがた', 'ゆうひが あかくなる ころ', 'もうすぐ よる']),
+  night: Object.freeze(['よる おそく', 'ほしが いっぱいの よる', 'まくらの 中']),
+});
+
+/** v86: おせわした日から季節を得る（3-5春・6-8夏・9-11秋・12-2冬・ローカル日付） */
+export function diarySeason(now = Date.now()) {
+  const month = new Date(Number(now)).getMonth() + 1;
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  if (month >= 9 && month <= 11) return 'autumn';
+  return 'winter';
+}
+
+/** v86: おせわした時刻から時間帯を得る（5-10朝・11-15昼・16-19夕・それ以外は夜） */
+export function diaryDayPart(now = Date.now()) {
+  const hour = new Date(Number(now)).getHours();
+  if (hour >= 5 && hour <= 10) return 'morning';
+  if (hour >= 11 && hour <= 15) return 'daytime';
+  if (hour >= 16 && hour <= 19) return 'evening';
+  return 'night';
+}
+
 /** おせわの actionId → 日記の話題（対象外は null） */
 export function diaryCareType(actionId) {
   return Object.prototype.hasOwnProperty.call(DIARY_TEMPLATES, actionId) ? actionId : null;
@@ -101,18 +135,42 @@ function personalityOf(speciesId, personalityId = null) {
 /**
  * ペット日記の一文（種・性格・話題・日付で決まる）。
  * 名前は**入れない**（表示時に「◯◯の にっき」として参照する＝改名に追随する）。
- * @param {{speciesId:string, personality?:string, careType:string, seed?:number}} input
+ * v86: `now`（おせわした時刻）を渡すと「季節・時間帯の導入」がつく。
+ * `used`（その個体がこれまでに書いた日記の文）を渡すと、**まだ書いていない文だけ**を
+ * 選ぶ＝日記のダブりを防ぐ。両方渡さない従来の呼び出しは従来どおりの文になる（テスト互換）。
+ * @param {{speciesId:string, personality?:string, careType:string, seed?:number, now?:number|null, used?:string[]|null}} input
  */
-export function diaryText({ speciesId, personality = null, careType, seed = 0 } = {}) {
+export function diaryText({ speciesId, personality = null, careType, seed = 0, now = null, used = null } = {}) {
   const type = diaryCareType(careType) ?? 'pet';
   const lines = DIARY_TEMPLATES[type].lines;
   const trait = personalityOf(speciesId, personality);
   const flavor = DIARY_FLAVOR[trait] ?? DIARY_FLAVOR.laidback;
   const index = speciesIndex(speciesId);
   const base = Math.abs(Math.trunc(Number(seed) || 0)) + Math.max(0, index);
-  const line = lines[base % lines.length];
-  const tail = flavor[(base + Math.max(0, index) * 2) % flavor.length];
-  return `${line}。${tail}`;
+  if (now === null && used === null) {
+    // 従来どおり（種・性格・話題・seedだけで決める）
+    const line = lines[base % lines.length];
+    const tail = flavor[(base + Math.max(0, index) * 2) % flavor.length];
+    return `${line}。${tail}`;
+  }
+  // v86: 導入（季節・時間帯）＋重複チェック。候補は 導入×話題の文×性格のひとこと
+  const at = Number(now) || Date.now();
+  const seasonPool = DIARY_SEASON_PREFIX[diarySeason(at)] ?? DIARY_SEASON_PREFIX.spring;
+  const dayPool = DIARY_DAYPART_PREFIX[diaryDayPart(at)] ?? DIARY_DAYPART_PREFIX.morning;
+  const seasonPhrase = seasonPool[base % seasonPool.length] ?? '';
+  const dayPhrase = dayPool[Math.trunc(base / seasonPool.length) % dayPool.length] ?? '';
+  const context = now === null ? '' : `${seasonPhrase}・${dayPhrase}の こと。`;
+  const pool = [];
+  for (const line of lines) {
+    for (const tail of flavor) pool.push(`${context}${line}。${tail}`);
+  }
+  const usedSet = new Set((used ?? []).map((value) => String(value ?? '')));
+  const rotated = pool.map((_, i) => pool[(base + i) % pool.length]);
+  const fresh = rotated.find((text) => !usedSet.has(text));
+  if (fresh) return fresh;
+  // 導入つきで全部使い切ったら導入なしで探す（実質まず起きない保険）
+  const plain = pool.map((text) => text.slice(context.length));
+  return plain.find((text) => !usedSet.has(text)) ?? rotated[0];
 }
 
 /** ローカル日付の 'YYYY-MM-DD'（記録の date はこの形で保存する） */
