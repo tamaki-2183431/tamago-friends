@@ -4,6 +4,7 @@
  * Phase 3-1 の部屋・Phase 3-3 のミニゲームは実装済み（v39: 実態と合わなくなった「Phase 3」の注記は削除）。
  */
 import * as childStore from '../store/child.js';
+import { openDexSheet } from './dex.js';
 import {
   CARE_ACTIONS,
   CARE_ORDER,
@@ -249,6 +250,23 @@ function renderDetail(section, pet) {
       ])
     );
   }
+
+  // v83: ずかんの個体ページ（日記のきろく）への入口。おせわではないので夜でも読める
+  actions.append(
+    el('button', {
+      class: 'care-btn care-btn--diary',
+      type: 'button',
+      id: 'petDiaryButton',
+      dataset: { care: 'diary' },
+      onclick: guarded(() => {
+        unlockAudio();
+        playSe('tap');
+        void openDexSheet({ petId: pet.id, speciesId: species.id });
+      }),
+    }, [
+      el('span', { class: 'care-btn__label', text: '日記を読む' }),
+    ])
+  );
 
   const card = el('div', { class: 'pet-detail', id: 'petDetail', dataset: { petId: pet.id } }, [
     el('div', { class: 'pet-stage' }, [

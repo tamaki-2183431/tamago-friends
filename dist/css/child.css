@@ -865,6 +865,11 @@ body[data-page='child'] {
   border-color: #ddd0ff;
   color: #4c33a8;
 }
+.care-btn--diary {
+  background: #3f9d8f;
+  border-color: #3f9d8f;
+  color: #3f9d8f;
+}
 
 /* リンク・次の段階 */
 .pet-links {
@@ -2049,6 +2054,11 @@ body[data-page='child'] {
   background: #efe9ff;
   border-color: #ddd0ff;
   color: #4c33a8;
+}
+.care-btn--diary {
+  background: #3f9d8f;
+  border-color: #3f9d8f;
+  color: #3f9d8f;
 }
 
 /* リンク・次の段階 */

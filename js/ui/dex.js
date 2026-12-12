@@ -85,12 +85,23 @@ function nightNow() {
 }
 
 /** ずかんを開く（入口は部屋の「ずかん」ボタン） */
-export async function openDexSheet() {
+/**
+ * ずかんを開く（入口は部屋の「ずかん」ボタン）。
+ * v83: `options.petId`（と `options.speciesId`）を渡すと、その子の個体ページ
+ * （日記のきろくがある画面）を直接開く。もどるボタンは種詳細→トップの順に戻る。
+ * @param {{petId?:string, speciesId?:string}} [options]
+ */
+export async function openDexSheet(options = {}) {
   const view = el('div', { class: 'dex', id: 'dexRoot' });
-  const state = { tab: 'species', sort: 'fav', speciesId: null, petId: null, data: null, loading: true };
+  const state = { tab: 'species', sort: 'fav', speciesId: options.speciesId ?? null, petId: options.petId ?? null, data: null, loading: true };
 
   async function load() {
     state.data = await childStore.getDexDashboard({ now: Date.now() });
+    // 直開き指定の個体が図鑑に無い（データ不整合）ときはトップにフォールバックして壊さない
+    if (state.petId && !state.data.pets.some((entry) => entry.id === state.petId)) {
+      state.petId = null;
+      state.speciesId = null;
+    }
     state.loading = false;
   }
 
