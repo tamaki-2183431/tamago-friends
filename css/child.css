@@ -865,10 +865,11 @@ body[data-page='child'] {
   border-color: #ddd0ff;
   color: #4c33a8;
 }
+/* v84: 文字色修正（v83で文字まで同色になり見えなかった） */
 .care-btn--diary {
-  background: #3f9d8f;
-  border-color: #3f9d8f;
-  color: #3f9d8f;
+  background: #e2f3ee;
+  border-color: #c4e6dd;
+  color: #1d6e60;
 }
 
 /* リンク・次の段階 */
@@ -2055,10 +2056,11 @@ body[data-page='child'] {
   border-color: #ddd0ff;
   color: #4c33a8;
 }
+/* v84: 文字色修正（v83で文字まで同色になり見えなかった） */
 .care-btn--diary {
-  background: #3f9d8f;
-  border-color: #3f9d8f;
-  color: #3f9d8f;
+  background: #e2f3ee;
+  border-color: #c4e6dd;
+  color: #1d6e60;
 }
 
 /* リンク・次の段階 */
