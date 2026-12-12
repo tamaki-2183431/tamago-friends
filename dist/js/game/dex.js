@@ -162,6 +162,48 @@ export function recordsForPet(records = [], petId) {
   return sortRecords(records.filter((record) => record?.petId === petId));
 }
 
+/* ================================================================ v85: 月ごとのページャー */
+/**
+ * 記録1件の月のキー（'YYYY-MM'）。
+ * - date が 'YYYY-MM…' ならその先頭7文字（recordDate() の形式に依存しないよう厳密に前置確認）
+ * - date が無い・変な形式なら createdAt（ms）から出す（手動きろくや旧データも漏らさない）
+ * - どちらも無ければ null（ページャーの対象外）
+ */
+export function recordMonthKey(record) {
+  const date = String(record?.date ?? '');
+  if (/^\d{4}-\d{2}/.test(date)) return date.slice(0, 7);
+  const ms = Number(record?.createdAt);
+  if (Number.isFinite(ms) && ms > 0) {
+    const d = new Date(ms);
+    return `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+  return null;
+}
+
+/** 記録に含まれる月の一覧（昇順・重複なし） */
+export function monthKeysOfRecords(records = []) {
+  const found = new Set();
+  for (const record of records ?? []) {
+    const key = recordMonthKey(record);
+    if (key) found.add(key);
+  }
+  return [...found].sort();
+}
+
+/** ある月の記録だけ（昇順） */
+export function recordsInMonth(records = [], monthKey) {
+  if (!monthKey) return sortRecords([...(records ?? [])]);
+  return sortRecords((records ?? []).filter((record) => recordMonthKey(record) === monthKey));
+}
+
+/** 月キーの表示（'2026-12' → '2026年12月'）。不正値は空文字 */
+export function monthKeyLabel(monthKey) {
+  const key = String(monthKey ?? '');
+  const m = key.match(/^(\d{4})-(\d{2})$/);
+  if (!m) return '';
+  return `${m[1]}年${Number(m[2])}月`;
+}
+
 /**
  * 記録ID。自動記録は「1個体1日1件」「段階ごとに1件」をIDで構造的に守る
  * （同じ出来事を二重に書かない・書き直しは上書き）。

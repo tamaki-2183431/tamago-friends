@@ -6091,3 +6091,29 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   0% { outline-color: rgba(38, 166, 91, 0.95); }
   100% { outline-color: rgba(38, 166, 91, 0); }
 }
+
+/* v85: 月ごとのページャー */
+.dex-month-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.dex-month-pager__btn {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid #cfd4de;
+  border-radius: 12px;
+  background: #fff;
+  color: #3d4250;
+  cursor: pointer;
+}
+.dex-month-pager__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dex-month-pager__label {
+  font-weight: 700;
+  color: #3d4250;
+}

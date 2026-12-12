@@ -27,6 +27,10 @@ import {
   recordDate,
   recordsForPet,
   stageLabelOf,
+  monthKeyLabel,
+  monthKeysOfRecords,
+  recordMonthKey,
+  recordsInMonth,
 } from '../game/dex.js';
 import { clear, el, openSheet, toast } from './dom.js';
 import { buildGrid, drawPet, speciesIntro } from './pet-sprite.js';
@@ -93,7 +97,7 @@ function nightNow() {
  */
 export async function openDexSheet(options = {}) {
   const view = el('div', { class: 'dex', id: 'dexRoot' });
-  const state = { tab: 'species', sort: 'fav', speciesId: options.speciesId ?? null, petId: options.petId ?? null, data: null, loading: true };
+  const state = { tab: 'species', sort: 'fav', speciesId: options.speciesId ?? null, petId: options.petId ?? null, data: null, loading: true, recordMonth: null, recordMonthPet: null };
 
   async function load() {
     state.data = await childStore.getDexDashboard({ now: Date.now() });
@@ -412,9 +416,50 @@ export async function openDexSheet(options = {}) {
     // せいちょうの きろく（昇順・Z6-8）
     wrap.append(el('h3', { class: 'dex-h3', text: 'せいちょうの きろく' }));
     const records = recordsForPet(state.data.records, pet.id);
+    // v85: 月ごとのページャー。子を変えたら最新の月に戻す（月が1つなら出さない）
+    const months = monthKeysOfRecords(records);
+    if (state.recordMonthPet !== pet.id || !months.includes(state.recordMonth)) {
+      state.recordMonth = months.length ? months[months.length - 1] : null;
+      state.recordMonthPet = pet.id;
+    }
+    if (months.length > 1) {
+      const index = months.indexOf(state.recordMonth);
+      const prevMonth = index > 0 ? months[index - 1] : null;
+      const nextMonth = index < months.length - 1 ? months[index + 1] : null;
+      wrap.append(el('div', { class: 'dex-month-pager', id: 'dexMonthPager' }, [
+        el('button', {
+          class: 'dex-month-pager__btn',
+          type: 'button',
+          id: 'dexMonthPrev',
+          text: '← まえの月',
+          disabled: !prevMonth,
+          onclick: () => {
+            if (!prevMonth) return;
+            playSe('tap');
+            state.recordMonth = prevMonth;
+            paint();
+          },
+        }),
+        el('span', { class: 'dex-month-pager__label', id: 'dexMonthLabel', text: monthKeyLabel(state.recordMonth) }),
+        el('button', {
+          class: 'dex-month-pager__btn',
+          type: 'button',
+          id: 'dexMonthNext',
+          text: 'つぎの月 →',
+          disabled: !nextMonth,
+          onclick: () => {
+            if (!nextMonth) return;
+            playSe('tap');
+            state.recordMonth = nextMonth;
+            paint();
+          },
+        }),
+      ]));
+    }
+    const shown = state.recordMonth ? recordsInMonth(records, state.recordMonth) : records;
     const list = el('div', { class: 'dex-records', id: 'dexRecords' });
-    if (!records.length) list.append(el('p', { class: 'dex-intro', text: 'まだ きろくが ないよ' }));
-    for (const record of records) list.append(recordCard(record, pet));
+    if (!shown.length) list.append(el('p', { class: 'dex-intro', text: 'まだ きろくが ないよ' }));
+    for (const record of shown) list.append(recordCard(record, pet));
     wrap.append(list);
 
     // 追加フォーム（縦積み・折り返さない）
@@ -451,6 +496,8 @@ export async function openDexSheet(options = {}) {
         playSe('care');
         input.value = '';
         await load();
+        // 書いたきろくの月へジャンプ（v85）
+        state.recordMonth = recordMonthKey({ date: recordDate(Date.now()), createdAt: Date.now() });
         paint();
         // 新しい記録は下に足される（昇順）。足した記録が見えるところまで送る
         const last = view.querySelector('#dexRecords .dex-record:last-child');
