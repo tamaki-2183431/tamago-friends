@@ -152,6 +152,13 @@ export function diaryTopics({ now = null, context = null } = {}) {
     topics.push(`${food}が ごちそうだった`);
     topics.push(`${food}を たいらげた`);
   }
+  // v88: なかま（別の個体）の名前を話題に。リアルな日記になる（「◯◯と かくれんぼした」など）
+  const friend = context?.friendName;
+  if (friend) {
+    topics.push(`${friend}と かくれんぼした`);
+    topics.push(`${friend}と いっしょに あそんだ`);
+    topics.push(`${friend}の そばで おひるねした`);
+  }
   return topics;
 }
 
@@ -196,7 +203,7 @@ function personalityOf(speciesId, personalityId = null) {
  * `used`（これまでに書いた日記の文・全個体ぶん）を渡すと、まだ書いていない文だけを選ぶ
  * ＝日記のダブりを防ぐ。`rng` で乱数を差し替えられる（テストは決定列で検証する）。
  * now・used・context を渡さない従来の呼び出しは従来どおりの文になる（テスト互換）。
- * @param {{speciesId:string, personality?:string, careType:string, seed?:number, now?:number|null, used?:string[]|null, context?:{weather?:string|null, furnitureName?:string|null, hatName?:string|null, foodName?:string|null}|null, rng?:(() => number)|null}} input
+ * @param {{speciesId:string, personality?:string, careType:string, seed?:number, now?:number|null, used?:string[]|null, context?:{weather?:string|null, furnitureName?:string|null, hatName?:string|null, foodName?:string|null, friendName?:string|null}|null, rng?:(() => number)|null}} input
  */
 export function diaryText({ speciesId, personality = null, careType, seed = 0, now = null, used = null, context = null, rng = null } = {}) {
   const type = diaryCareType(careType) ?? 'pet';

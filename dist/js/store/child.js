@@ -1189,6 +1189,10 @@ async function recordDiaryInDex(pet, careType, { now, rng = Math.random, foodNam
   const placements = Array.isArray(room?.furniture) ? room.furniture : [];
   const pick = placements.length ? placements[Math.floor(rng() * placements.length)] : null;
   const furnitureName = pick ? findShopItem(pick?.itemId)?.name ?? null : null;
+  // v88: なかま（自分以外の個体）を1匹ランダムに選ぶ（名前は表示時に参照されるだけ）
+  const others = (await db.getAll(STORES.C_PETS)).filter((entry) => entry?.id && entry.id !== pet.id && entry?.name);
+  const friend = others.length ? others[Math.floor(rng() * others.length)] : null;
+  const friendName = friend?.name ?? null;
   // v87: 話題（季節・時間帯・天気・家具・ぼうし・エサ）から**ランダムに1つ**を選び、
   // 全個体の過去の日記と重複しない文にする（シードに個体IDのハッシュを混ぜる）
   const text = diaryText({
@@ -1200,7 +1204,7 @@ async function recordDiaryInDex(pet, careType, { now, rng = Math.random, foodNam
     used: records
       .filter((record) => record?.kind === 'diary')
       .map((record) => String(record?.text ?? '')),
-    context: { weather: weatherKind, furnitureName, hatName, foodName },
+    context: { weather: weatherKind, furnitureName, hatName, foodName, friendName },
     rng,
   });
   const record = diaryRecord({ petId: pet.id, stage: pet.stage, text, now });
