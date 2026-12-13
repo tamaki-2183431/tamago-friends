@@ -99,6 +99,62 @@ export const DIARY_DAYPART_PREFIX = Object.freeze({
   night: Object.freeze(['よる おそく', 'ほしが いっぱいの よる', 'まくらの 中']),
 });
 
+/** v87: 天気ごとの話題フレーズ（room.weather の実測値だけを使う・取得できていない日は出さない） */
+export const DIARY_WEATHER_PHRASES = Object.freeze({
+  sunny: Object.freeze(['おひさまが まぶしい ひ', 'はれて あたたかい']),
+  cloudy: Object.freeze(['くもりぞらの ひ', 'そらが ぼんやりした ひ']),
+  rain: Object.freeze(['あめの ひ', 'あめの おとが きこえる ひ']),
+  snow: Object.freeze(['ゆきが ふった ひ', 'まっしろな ゆきの ひ']),
+});
+
+/** v87: 小さな決定論的乱数（テストでも同じ列を再現できる） */
+function mulberry32(seed) {
+  let a = Math.abs(Math.trunc(Number(seed) || 0)) >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** v87: 文字列のハッシュ（個体ごとの seed に使う・同種別個体でも違う値になる） */
+export function hashText(value) {
+  const text = String(value ?? '');
+  let hash = 5381;
+  for (const ch of text) hash = ((hash * 33) ^ ch.codePointAt(0)) >>> 0;
+  return hash >>> 0;
+}
+
+/**
+ * v87: 日記に入れられる話題フレーズ一覧（入手できる状況から作る）。
+ * store 側が天気・家具・ぼうし・エサの**事実だけ**を context として渡す。
+ */
+export function diaryTopics({ now = null, context = null } = {}) {
+  const topics = [];
+  if (now !== null) {
+    const at = Number(now) || Date.now();
+    for (const phrase of DIARY_SEASON_PREFIX[diarySeason(at)] ?? []) topics.push(phrase);
+    for (const phrase of DIARY_DAYPART_PREFIX[diaryDayPart(at)] ?? []) topics.push(phrase);
+  }
+  const weather = context?.weather;
+  if (weather && DIARY_WEATHER_PHRASES[weather]) topics.push(...DIARY_WEATHER_PHRASES[weather]);
+  const furniture = context?.furnitureName;
+  if (furniture) topics.push(`${furniture}の まえで`);
+  const hat = context?.hatName;
+  if (hat) {
+    topics.push(`${hat}を かぶって`);
+    topics.push(`${hat}が おきにいり`);
+  }
+  const food = context?.foodName;
+  if (food) {
+    topics.push(`${food}が ごちそうだった`);
+    topics.push(`${food}を たいらげた`);
+  }
+  return topics;
+}
+
 /** v86: おせわした日から季節を得る（3-5春・6-8夏・9-11秋・12-2冬・ローカル日付） */
 export function diarySeason(now = Date.now()) {
   const month = new Date(Number(now)).getMonth() + 1;
@@ -133,44 +189,51 @@ function personalityOf(speciesId, personalityId = null) {
 }
 
 /**
- * ペット日記の一文（種・性格・話題・日付で決まる）。
+ * ペット日記の一文（種・性格・話題・状況で決まる）。
  * 名前は**入れない**（表示時に「◯◯の にっき」として参照する＝改名に追随する）。
- * v86: `now`（おせわした時刻）を渡すと「季節・時間帯の導入」がつく。
- * `used`（その個体がこれまでに書いた日記の文）を渡すと、**まだ書いていない文だけ**を
- * 選ぶ＝日記のダブりを防ぐ。両方渡さない従来の呼び出しは従来どおりの文になる（テスト互換）。
- * @param {{speciesId:string, personality?:string, careType:string, seed?:number, now?:number|null, used?:string[]|null}} input
+ * v87: `now`（おせわした時刻）と `context`（天気・家具・ぼうし・エサの事実）から
+ * 話題フレーズを作り、**ランダムに1つだけ**文頭に添える（長さは長くしない）。
+ * `used`（これまでに書いた日記の文・全個体ぶん）を渡すと、まだ書いていない文だけを選ぶ
+ * ＝日記のダブりを防ぐ。`rng` で乱数を差し替えられる（テストは決定列で検証する）。
+ * now・used・context を渡さない従来の呼び出しは従来どおりの文になる（テスト互換）。
+ * @param {{speciesId:string, personality?:string, careType:string, seed?:number, now?:number|null, used?:string[]|null, context?:{weather?:string|null, furnitureName?:string|null, hatName?:string|null, foodName?:string|null}|null, rng?:(() => number)|null}} input
  */
-export function diaryText({ speciesId, personality = null, careType, seed = 0, now = null, used = null } = {}) {
+export function diaryText({ speciesId, personality = null, careType, seed = 0, now = null, used = null, context = null, rng = null } = {}) {
   const type = diaryCareType(careType) ?? 'pet';
   const lines = DIARY_TEMPLATES[type].lines;
   const trait = personalityOf(speciesId, personality);
   const flavor = DIARY_FLAVOR[trait] ?? DIARY_FLAVOR.laidback;
   const index = speciesIndex(speciesId);
   const base = Math.abs(Math.trunc(Number(seed) || 0)) + Math.max(0, index);
-  if (now === null && used === null) {
+  if (now === null && used === null && context === null) {
     // 従来どおり（種・性格・話題・seedだけで決める）
     const line = lines[base % lines.length];
     const tail = flavor[(base + Math.max(0, index) * 2) % flavor.length];
     return `${line}。${tail}`;
   }
-  // v86: 導入（季節・時間帯）＋重複チェック。候補は 導入×話題の文×性格のひとこと
-  const at = Number(now) || Date.now();
-  const seasonPool = DIARY_SEASON_PREFIX[diarySeason(at)] ?? DIARY_SEASON_PREFIX.spring;
-  const dayPool = DIARY_DAYPART_PREFIX[diaryDayPart(at)] ?? DIARY_DAYPART_PREFIX.morning;
-  const seasonPhrase = seasonPool[base % seasonPool.length] ?? '';
-  const dayPhrase = dayPool[Math.trunc(base / seasonPool.length) % dayPool.length] ?? '';
-  const context = now === null ? '' : `${seasonPhrase}・${dayPhrase}の こと。`;
+  const usedSet = new Set((used ?? []).map((value) => String(value ?? '')));
+  const topics = diaryTopics({ now, context });
+  // 候補: 話題なし＋話題つき × 話題の文 × 性格のひとこと
   const pool = [];
   for (const line of lines) {
-    for (const tail of flavor) pool.push(`${context}${line}。${tail}`);
+    for (const tail of flavor) {
+      pool.push(`${line}。${tail}`);
+      for (const topic of topics) pool.push(`${topic}、${line}。${tail}`);
+    }
   }
-  const usedSet = new Set((used ?? []).map((value) => String(value ?? '')));
-  const rotated = pool.map((_, i) => pool[(base + i) % pool.length]);
-  const fresh = rotated.find((text) => !usedSet.has(text));
-  if (fresh) return fresh;
-  // 導入つきで全部使い切ったら導入なしで探す（実質まず起きない保険）
-  const plain = pool.map((text) => text.slice(context.length));
-  return plain.find((text) => !usedSet.has(text)) ?? rotated[0];
+  const random = typeof rng === 'function' ? rng : mulberry32(base ^ 0x9e3779b9);
+  // まずランダムに探す（話題の選び方も毎回ばらける・ダブりなら引き直す）
+  for (let i = 0; i < 24; i += 1) {
+    const text = pool[Math.floor(random() * pool.length)];
+    if (!usedSet.has(text)) return text;
+  }
+  // 引き直しても出なかったら全候補を順に回して未使用を探す（ダブり最優先）
+  const start = base % pool.length;
+  for (let i = 0; i < pool.length; i += 1) {
+    const text = pool[(start + i) % pool.length];
+    if (!usedSet.has(text)) return text;
+  }
+  return pool[start % pool.length];
 }
 
 /** ローカル日付の 'YYYY-MM-DD'（記録の date はこの形で保存する） */

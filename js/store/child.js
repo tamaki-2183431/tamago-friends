@@ -6,7 +6,7 @@ import * as db from '../db.js';
 import { CHILD_STORES, STORES } from '../db.js';
 import { applyDelta, createState, summarize } from '../game/points.js';
 import { createRoomState, roomScreensFor } from '../game/room.js';
-import { fetchWeather } from '../game/weather.js';
+import { fetchWeather, weatherView } from '../game/weather.js';
 import {
   canPlace,
   freeSpotFor,
@@ -388,6 +388,7 @@ import {
   diaryText,
   firstMetAtFor,
   growRecord,
+  hashText,
   hatchRecord,
   migrateSpeciesMap,
   normalizeRecordText,
@@ -660,7 +661,7 @@ export async function carePet(petId, actionId, { now = Date.now(), foodId = null
     await savePet(next.pet);
     // ずかん（v42）: 段階アップ＋ペット日記（おせわの差分から・確率発火）
     await recordGrowthInDex(pet.stage, next.pet, now);
-    await recordDiaryInDex(next.pet, 'food', { now, rng });
+    await recordDiaryInDex(next.pet, 'food', { now, rng, foodName: food?.name ?? null });
 
     if (result.growth) {
       const care = addCareCoin(ledger, now);
@@ -1163,21 +1164,44 @@ async function recordGrowthInDex(beforeStage, pet, now) {
  * ペット日記（Z6-9）: おせわの差分から、ペット目線の一文を自動で記録する。
  * 1個体1日1件まで・確率発火・テンプレート方式（AI・新規通信なし）。
  */
-async function recordDiaryInDex(pet, careType, { now, rng = Math.random } = {}) {
+async function recordDiaryInDex(pet, careType, { now, rng = Math.random, foodName = null } = {}) {
   if (!pet?.id) return null;
   const date = recordDate(now);
-  const records = await db.getAllByIndex(STORES.C_DEX_RECORDS, 'petId', pet.id);
+  // v87: 重複チェックは**全個体**の日記に対して行う（別個体・同種でも同じ文を書かない）
+  const records = await db.getAll(STORES.C_DEX_RECORDS);
   if (!shouldWriteDiary({ records, petId: pet.id, date, rng })) return null;
-  // v86: 季節・時間帯（おせわした状況）を反映し、この個体の過去の日記と重複しない文を選ぶ
+  // v87: 入手できる状況（天気・部屋の家具・ぼうし・エサ）を話題の素材にする
+  const room = await db.get(STORES.C_ROOM, 'room');
+  const wv = weatherView(room?.weather, now);
+  const weatherKind = wv?.code ? wv.kind : null;
+  let hatName = null;
+  const acc = room?.accessories ?? {};
+  for (const [key, value] of Object.entries(acc)) {
+    // accessories は itemId→petId / petId→itemId のどちらの向きでも受理する
+    const itemId = value === pet.id ? key : key === pet.id ? String(value) : null;
+    if (!itemId) continue;
+    const item = findShopItem(itemId);
+    if (item?.category === 'hat') {
+      hatName = item.name;
+      break;
+    }
+  }
+  const placements = Array.isArray(room?.furniture) ? room.furniture : [];
+  const pick = placements.length ? placements[Math.floor(rng() * placements.length)] : null;
+  const furnitureName = pick ? findShopItem(pick?.itemId)?.name ?? null : null;
+  // v87: 話題（季節・時間帯・天気・家具・ぼうし・エサ）から**ランダムに1つ**を選び、
+  // 全個体の過去の日記と重複しない文にする（シードに個体IDのハッシュを混ぜる）
   const text = diaryText({
     speciesId: pet.speciesId,
     personality: pet.traits?.personality,
     careType,
-    seed: Number(date.replace(/-/g, '')) % 97 + records.length,
+    seed: hashText(pet.id) % 1009 + Number(date.replace(/-/g, '')) % 97 + records.length,
     now,
     used: records
-      .filter((record) => record?.petId === pet.id && record?.kind === 'diary')
+      .filter((record) => record?.kind === 'diary')
       .map((record) => String(record?.text ?? '')),
+    context: { weather: weatherKind, furnitureName, hatName, foodName },
+    rng,
   });
   const record = diaryRecord({ petId: pet.id, stage: pet.stage, text, now });
   await db.put(STORES.C_DEX_RECORDS, record);
