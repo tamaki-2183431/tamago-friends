@@ -288,6 +288,35 @@ export const GAME_CONFIG = Object.freeze({
       { max: Number.POSITIVE_INFINITY, coins: 7 },
     ]),
   }),
+  /**
+   * ばいばいクイズ（v91・2のべき乗クイズ）。**スコア＝正解の問いの答え × コンボ（最大4）**。
+   * 1+1、2+2、4+4…と問いがどんどん ばいになる。正解するたび 画面のペットが2ばいに分裂する
+   * （描くのは maxRenderPets まで。それ以上は「Nびき」の数字で見せる・性能対策）。
+   * 1問あたり questionMs の制限時間。まちがえ・時間切りで ハートを1つなくす（hearts 個でおわり）。
+   * ロジックは js/game/double.js・画面は openDoubleGame（js/ui/games.js）。
+   */
+  double: Object.freeze({
+    /** 1問あたりの制限時間（ms） */
+    questionMs: 5000,
+    /** ハートの数（0になったら おわり） */
+    hearts: 3,
+    /** これだけ正解したらカンスト（level 12 → ペット 4096びき・こたえ 8192） */
+    maxLevel: 12,
+    /** 画面に描くペットの上限（性能のため・こえたぶんは数字で見せる） */
+    maxRenderPets: 96,
+    /** ペットの大きさ（px） */
+    petPx: 40,
+    /** 分裂の1匹ぶんの間隔（ms）と、分裂がおわってから次の問題までのひと呼吸（ms） */
+    splitStaggerMs: 45,
+    splitMs: 700,
+    rewards: Object.freeze([
+      { max: 100, coins: 1 },
+      { max: 500, coins: 2 },
+      { max: 2000, coins: 4 },
+      { max: 8000, coins: 5 },
+      { max: Number.POSITIVE_INFINITY, coins: 7 },
+    ]),
+  }),
 });
 
 /**
@@ -334,6 +363,13 @@ export const GAMES = Object.freeze([
     id: 'merge',
     name: 'たまごつみつみ',
     blurb: 'おなじ たまごを あわせて おおきく しよう',
+    duration: 'あふれるまで',
+    ready: true,
+  },
+  {
+    id: 'double',
+    name: 'ばいばい クイズ',
+    blurb: '1たす1 から どんどん ばいに していこう',
     duration: 'あふれるまで',
     ready: true,
   },

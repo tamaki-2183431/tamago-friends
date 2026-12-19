@@ -70,6 +70,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
+import { createDoubleRun, answerDouble, timeoutDouble, doubleScore } from '../game/double.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -225,6 +226,7 @@ export async function openGamesSheet({ onChanged = null, rng = Math.random, lott
     else if (gameId === 'search') void openSearchGame(shared);
     else if (gameId === 'rhythm') void openRhythmGame(shared);
     else if (gameId === 'merge') void openMergeGame(shared);
+    else if (gameId === 'double') void openDoubleGame(shared);
   };
 
   const readyCount = GAMES.filter((game) => game.ready === true).length;
@@ -3073,6 +3075,431 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         run = createMergeRun({ config: mergeConfig, width, height, rng, now: Date.now() });
         last = Date.now();
         timer = window.setInterval(tick, 33);
+      },
+    });
+  }
+
+  play();
+  return sheet;
+}
+
+/* ------------------------------------------------------------ ばいばいクイズ */
+
+/**
+ * ばいばいクイズ（v91・2のべき乗クイズ）。1+1、2+2、4+4…と問いがどんどん ばいになる。
+ * - 3択で正解すると、その瞬間に 画面のペットがぜんぶ 2ばい に分裂する（種はランダム）
+ * - 1問あたり questionMs の制限時間。まちがえ・時間切りで ハートを1つなくす（hearts 個でおわり）
+ * - 問題・得点は js/game/double.js（純ロジック）。効果音は sound.js（音源ファイル0・SEのみ）
+ * - 描くペットは maxRenderPets まで（それ以上は「Nびき」の数字で見せる・性能対策）
+ * - ✕で中断しても その時点のスコアを正式に確定する（v89のつみつみと同じ二重確定ガード付き）
+ */
+export async function openDoubleGame({ onChanged = null, onClose = null, onQuitAll = null, rng = Math.random, lotteryChance } = {}) {
+  const config = GAME_CONFIG.double;
+  const view = el('div', { class: 'double' });
+  let timer = null;
+  let countdown = null;
+  let playTimers = new Set();
+  let rafId = 0;
+  let playing = false;
+  let commitActiveRun = () => {};
+
+  const stop = () => {
+    if (timer !== null) window.clearInterval(timer);
+    timer = null;
+    for (const id of playTimers) window.clearTimeout(id);
+    playTimers.clear();
+  };
+
+  const later = (fn, ms) => {
+    const id = window.setTimeout(() => {
+      playTimers.delete(id);
+      fn();
+    }, ms);
+    playTimers.add(id);
+    return id;
+  };
+
+  const sheet = openGameSheet({
+    title: 'ばいばい クイズ',
+    description: 'こたえを えらんで ペットを どんどん ふやそう。',
+    content: view,
+    confirmClose: () => playing,
+    onClose: () => {
+      commitActiveRun();
+      stop();
+      countdown?.cancel();
+      countdown = null;
+      cancelAnimationFrame(rafId);
+      onClose?.();
+    },
+  });
+
+  function play() {
+    stop();
+    countdown?.cancel();
+    countdown = null;
+    cancelAnimationFrame(rafId);
+    clear(view);
+    view.classList.remove('game-result');
+
+    const playId = newPlayId('double');
+    let ended = false;
+    playing = true;
+    let locked = true;
+    let run = null;
+    let questionActive = false;
+
+    commitActiveRun = () => {
+      if (ended || !run || !(run.score > 0)) return;
+      void childStore.finishGame({ gameId: 'double', score: doubleScore(run), playId, rng, lotteryChance })
+        .then((result) => onChanged?.(result?.room ?? null));
+    };
+
+    const petLabel = el('p', { class: 'arcade__stat', id: 'doublePets', text: '1びき' });
+    const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'doubleScore', text: '0てん' });
+    const heartLabel = el('p', { class: 'double__hearts', id: 'doubleHearts', text: '' });
+    const countLabel = el('p', { class: 'double__count', id: 'doubleCount', text: '' });
+    const burst = el('p', { class: 'double__burst', text: '' });
+    const canvas = el('canvas', { class: 'double__canvas' });
+    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst]);
+    const timerBar = el('span', { class: 'double__timer-bar' });
+    const timerWrap = el('div', { class: 'double__timer' }, [timerBar]);
+    const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '—' });
+    const choiceWrap = el('div', { class: 'double__choices', id: 'doubleChoices' });
+    const help = el('p', { class: 'arcade__help muted small', id: 'doubleHelp', text: '' });
+
+    mount(view,
+      el('div', { class: 'arcade__bar' }, [petLabel, scoreLabel, heartLabel]),
+      field,
+      timerWrap,
+      questionLabel,
+      choiceWrap,
+      help,
+    );
+
+    /* --- 画面（キャンバス）: ペットのふんいき・分裂・おいわい --- */
+
+    const ctx = canvas.getContext('2d');
+    const spriteCache = new Map();
+    const pets = [];
+    const parts = [];
+    let width = 0;
+    let height = 0;
+    let splitting = false;
+    const rm = reducedMotion();
+
+    function spriteFor(species) {
+      const cached = spriteCache.get(species.id);
+      if (cached) return cached;
+      const node = document.createElement('canvas');
+      node.width = 144;
+      node.height = 144;
+      drawPet(node, species, { expression: 'happy', size: 72 });
+      spriteCache.set(species.id, node);
+      return node;
+    }
+
+    function setupCanvas() {
+      const rect = field.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      width = Math.max(200, Math.round(rect.width));
+      height = Math.max(160, Math.round(rect.height));
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function homePosition() {
+      const margin = config.petPx;
+      return {
+        x: margin + rng() * Math.max(1, width - margin * 2),
+        y: margin + rng() * Math.max(1, height - margin * 2),
+      };
+    }
+
+    function pickSpecies() {
+      return SPECIES[Math.floor(rng() * SPECIES.length)] ?? SPECIES[0];
+    }
+
+    function addPet({ from = null, at = null, grow = false } = {}) {
+      if (pets.length >= config.maxRenderPets) return;
+      const home = at ?? homePosition();
+      pets.push({
+        sprite: spriteFor(pickSpecies()),
+        x: from ? from.x : home.x,
+        y: from ? from.y : home.y,
+        tx: home.x,
+        ty: home.y,
+        phase: rng() * Math.PI * 2,
+        speed: 0.7 + rng() * 0.9,
+        born: grow && !rm ? performance.now() : 0,
+        hopAt: 0,
+      });
+    }
+
+    function addRing(x, y) {
+      parts.push({ type: 'ring', x, y, t: 0, life: 0.4 });
+    }
+
+    function addConfetti(count) {
+      const colors = ['#ff85a8', '#8fd0f4', '#ffd76e', '#a4e06e', '#b7a4ec'];
+      const max = Math.min(count, 40);
+      for (let index = 0; index < max; index += 1) {
+        const angle = rng() * Math.PI * 2;
+        const speed = 60 + rng() * 160;
+        parts.push({
+          type: 'dot',
+          x: width / 2,
+          y: height / 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 80,
+          t: 0,
+          life: 0.7 + rng() * 0.4,
+          color: colors[index % colors.length],
+        });
+      }
+    }
+
+    function updateHearts() {
+      const hearts = run ? run.hearts : config.hearts;
+      heartLabel.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, config.hearts - hearts));
+    }
+
+    function showBurst(text) {
+      burst.textContent = text;
+      if (rm) return;
+      burst.classList.remove('is-pop');
+      void burst.offsetWidth;
+      burst.classList.add('is-pop');
+    }
+
+    /** 正解演出: いるペットがぜんぶ ばい に分裂する（描くぶんは上限まで・ぽんぽん音はどんどん上がる） */
+    function splitAll() {
+      const parents = pets.map((pet) => ({ x: pet.x, y: pet.y }));
+      const budget = Math.max(0, config.maxRenderPets - pets.length);
+      const spawnCount = Math.min(parents.length, budget);
+      splitting = true;
+      const nowMs = performance.now();
+      for (const pet of pets) pet.hopAt = nowMs;
+      for (let index = 0; index < spawnCount; index += 1) {
+        const src = parents[index % parents.length];
+        later(() => {
+          if (ended) return;
+          addPet({ from: { x: src.x + (rng() - 0.5) * 24, y: src.y - 8 }, grow: true });
+          addRing(src.x, src.y);
+          playSe('doublePop', index);
+        }, Math.round(index * config.splitStaggerMs));
+      }
+      showBurst('ばい！');
+      if (run.level === 4 || run.level === 8 || run.level === 12) {
+        playSe('mergeBig');
+        if (!rm) addConfetti(36);
+      }
+      later(() => {
+        splitting = false;
+      }, config.splitMs);
+    }
+
+    let lastTs = 0;
+    function frame(ts) {
+      rafId = requestAnimationFrame(frame);
+      const dt = lastTs ? Math.min(0.033, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      const sec = ts / 1000;
+      for (const pet of pets) {
+        pet.x += (pet.tx - pet.x) * Math.min(1, dt * 2.2);
+        pet.y += (pet.ty - pet.y) * Math.min(1, dt * 2.2);
+      }
+      for (let index = parts.length - 1; index >= 0; index -= 1) {
+        const part = parts[index];
+        part.t += dt;
+        if (part.type === 'dot') {
+          part.vy += 320 * dt;
+          part.x += part.vx * dt;
+          part.y += part.vy * dt;
+        }
+        if (part.t >= part.life) parts.splice(index, 1);
+      }
+      if (questionActive && run && !ended && Date.now() > run.deadline) onTimeout();
+      if (questionActive && run) {
+        const remain = Math.max(0, (run.deadline - Date.now()) / config.questionMs);
+        timerBar.style.transform = `scaleX(${remain.toFixed(4)})`;
+        timerWrap.dataset.urgent = remain < 0.35 ? '1' : '0';
+      }
+      ctx.clearRect(0, 0, width, height);
+      for (const pet of pets) {
+        const bob = Math.sin(sec * pet.speed * 2.2 + pet.phase) * 2.5;
+        let scale = 1;
+        if (pet.born) {
+          const growT = Math.min(1, (ts - pet.born) / 350);
+          scale = 0.2 + 0.8 * (1 - Math.pow(1 - growT, 3)) + 0.25 * Math.sin(Math.min(1, growT) * Math.PI);
+          if (growT >= 1) pet.born = 0;
+        }
+        let hop = 0;
+        if (pet.hopAt) {
+          const hopT = (ts - pet.hopAt) / 380;
+          if (hopT < 1) hop = 14 * Math.sin(hopT * Math.PI);
+          else pet.hopAt = 0;
+        }
+        const drawSize = config.petPx * scale;
+        ctx.drawImage(pet.sprite, pet.x - drawSize / 2, pet.y - drawSize + bob - hop, drawSize, drawSize);
+      }
+      for (const part of parts) {
+        const alpha = Math.max(0, 1 - part.t / part.life);
+        if (part.type === 'ring') {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(124, 92, 240, ${(alpha * 0.6).toFixed(3)})`;
+          ctx.lineWidth = 3;
+          ctx.arc(part.x, part.y, 8 + (part.t / part.life) * 26, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.fillStyle = part.color;
+          ctx.globalAlpha = alpha;
+          ctx.arc(part.x, part.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    /* --- 問題と こたえ --- */
+
+    let choiceNodes = [];
+
+    function renderQuestion() {
+      const question = run.question;
+      questionLabel.textContent = `${formatNumber(question.a)} + ${formatNumber(question.b)} = ？`;
+      run.deadline = Date.now() + config.questionMs;
+      questionActive = true;
+      timerBar.style.transform = 'scaleX(1)';
+      timerWrap.dataset.urgent = '0';
+      clear(choiceWrap);
+      choiceNodes = question.choices.map((value) => el('button', {
+        class: 'double-choice',
+        type: 'button',
+        text: formatNumber(value),
+        onclick: guarded(() => choose(value)),
+      }));
+      for (const node of choiceNodes) choiceWrap.append(node);
+      help.textContent = 'こたえを えらんでね';
+      help.dataset.tone = '';
+    }
+
+    function disableChoices() {
+      for (const node of choiceNodes) node.disabled = true;
+    }
+
+    /** 出していた問い（= shown）に対して、正解のボタンを緑・まちがえたボタンを赤くする */
+    function markAnswer(shown, value, correct) {
+      choiceNodes.forEach((node, index) => {
+        if (shown.choices[index] === shown.answer) node.classList.add('is-right');
+        else if (!correct && shown.choices[index] === value) node.classList.add('is-wrong');
+      });
+    }
+
+    function afterAnswer(ms) {
+      later(() => {
+        if (ended) return;
+        if (run.ended) void finish();
+        else renderQuestion();
+      }, ms);
+    }
+
+    function choose(value) {
+      if (ended || locked || !run || !questionActive) return;
+      if (isNightRest(Date.now())) {
+        void finish();
+        return;
+      }
+      const shown = run.question;
+      const result = answerDouble(run, value);
+      questionActive = false;
+      disableChoices();
+      markAnswer(shown, value, result.correct);
+      if (result.correct) {
+        playSe('doubleOk');
+        splitAll();
+        petLabel.textContent = `${formatNumber(2 ** run.level)}びき`;
+        countLabel.textContent = `${formatNumber(2 ** run.level)}びき`;
+        scoreLabel.textContent = `${formatNumber(doubleScore(run))}てん`;
+        help.textContent = 'せいかい！ ぺっとが ふえたよ';
+        help.dataset.tone = 'ok';
+      } else {
+        playSe('miss');
+        updateHearts();
+        help.textContent = `こたえは ${formatNumber(shown.answer)} だよ`;
+        help.dataset.tone = 'wrong';
+      }
+      afterAnswer(result.ended ? config.splitMs + 400 : (result.correct ? config.splitMs + 250 : 1200));
+    }
+
+    function onTimeout() {
+      if (ended || !run || !questionActive) return;
+      if (isNightRest(Date.now())) {
+        void finish();
+        return;
+      }
+      const shown = run.question;
+      const result = timeoutDouble(run);
+      questionActive = false;
+      disableChoices();
+      markAnswer(shown, null, false);
+      playSe('miss');
+      updateHearts();
+      help.textContent = `じかんぎれ… こたえは ${formatNumber(shown.answer)} だよ`;
+      help.dataset.tone = 'wrong';
+      afterAnswer(1200);
+    }
+
+    async function finish() {
+      if (ended) return;
+      ended = true;
+      playing = false;
+      questionActive = false;
+      stop();
+      countdown?.cancel();
+      countdown = null;
+      cancelAnimationFrame(rafId);
+      const score = run ? doubleScore(run) : 0;
+      const result = await childStore.finishGame({ gameId: 'double', score, playId, rng, lotteryChance });
+      onChanged?.(result?.room ?? null);
+      if (!view.isConnected) return;
+      renderGameResult(view, {
+        prefix: 'double',
+        score,
+        scoreText: `${formatNumber(score)}てん`,
+        result,
+        finale: finaleFor({ fanfareAt: 6, stageAt: 2 }),
+        onAgain: guarded(() => {
+          if (isNightRest(Date.now())) {
+            toast(NIGHT_GAME_TEXT, { tone: 'info', duration: 2800 });
+            return;
+          }
+          play();
+        }),
+        onQuit: () => {
+          sheet.close();
+          onQuitAll?.();
+        },
+      });
+    }
+
+    // フィールドをはかって、最初の1匹を ぽとっと 落としてくる
+    setupCanvas();
+    addPet({ from: { x: width / 2, y: -20 }, at: { x: width / 2, y: height * 0.62 }, grow: true });
+    updateHearts();
+    countLabel.textContent = '1びき';
+    rafId = requestAnimationFrame(frame);
+
+    // よーい…スタート！ のあとで 最初の問題（演出中は操作もタイマーも止まる）
+    countdown = runCountdown(view, {
+      onStart: () => {
+        locked = false;
+        if (ended) return;
+        run = createDoubleRun({ config, rng, now: Date.now() });
+        petLabel.textContent = '1びき';
+        renderQuestion();
       },
     });
   }

@@ -211,6 +211,18 @@ const SE = {
   mergeLift: () => {
     tone({ frequency: 260, duration: 0.35, type: 'sine', gain: 0.1, slideTo: 640 });
   },
+  /** ばいばいクイズ（v91）: 分裂のひとぽん（index に合わせて音が上がる） */
+  doublePop: (index = 0) => {
+    const step = Math.min(16, Math.max(0, Math.round(Number(index) || 0)));
+    const frequency = 523.25 * Math.pow(2, (step % 12) / 12);
+    tone({ frequency, duration: 0.09, type: 'triangle', gain: 0.16 });
+    tone({ frequency: frequency * 2, duration: 0.07, gain: 0.07, delay: 0.03 });
+  },
+  /** ばいばいクイズ（v91）: 正解チャイム（ピンポンと上がる） */
+  doubleOk: () => {
+    tone({ frequency: 659.25, duration: 0.1, type: 'triangle', gain: 0.2 });
+    tone({ frequency: 987.77, duration: 0.18, type: 'triangle', gain: 0.2, delay: 0.09 });
+  },
   /** たまごつみつみ（v56）: あふれておわり（ぼよーん） */
   mergeOver: () => {
     tone({ frequency: 420, duration: 0.5, type: 'sawtooth', gain: 0.14, slideTo: 90 });
