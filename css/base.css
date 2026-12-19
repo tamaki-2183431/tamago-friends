@@ -242,6 +242,24 @@ button {
 
 /* ---------------------------------------------------------------- 入力 */
 
+/* v90: 狭い実機で input[type=date] がカードからはみ出す崩れを防ぐ。
+   iOS Safari の date 入力は固有の最小幅を持ち、min-width:0 だけでは
+   収まらない端末があるため、appearance を外して固有幅を無効化し、
+   上限も明示する。 */
+.field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.input[type='date'] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -319,7 +337,7 @@ button {
   grid-column: 1 / -1;
 }
 
-@media (max-width: 419px) {
+@media (max-width: 479px) {
   .form-grid {
     grid-template-columns: 1fr;
   }
