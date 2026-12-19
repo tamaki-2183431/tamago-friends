@@ -69,7 +69,7 @@ import {
 import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
-import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets } from '../game/merge.js';
+import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -1744,9 +1744,14 @@ export async function openRhythmGame({ onChanged = null, onClose = null, onQuitA
  */
 export async function openMergeGame({ onChanged = null, onClose = null, onQuitAll = null, rng = Math.random, lotteryChance } = {}) {
   const config = GAME_CONFIG.merge;
+  /** v89: スケール済みの設定（盤面の高さから卵の大きさを決める。ランがないときは規定値） */
+  let mergeConfig = config;
   const view = el('div', { class: 'arcade arcade--merge' });
   let timer = null;
   let countdown = null;
+
+  /** v89: ×で閉じたときもランのスコアを確定させる（play() 内で差し替える） */
+  let commitActiveRun = () => {};
 
   const sheet = openGameSheet({
     title: 'たまごつみつみ',
@@ -1754,6 +1759,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     content: view,
     confirmClose: () => playing,
     onClose: () => {
+      commitActiveRun();
       stop();
       countdown?.cancel();
       countdown = null;
@@ -1779,6 +1785,22 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     const playId = newPlayId('merge');
     let ended = false;
     playing = true;
+    // v89: ×や外側タップで閉じたときも、そのときのスコアを正式な結果として確定する
+    //（finishGame は playId の二重確定を弾くので、ゲームオーバー後に閉じても二重にならない）
+    commitActiveRun = () => {
+      if (ended || !run || !(run.score > 0)) return;
+      ended = true;
+      playing = false;
+      stop();
+      countdown?.cancel();
+      countdown = null;
+      const score = run.score;
+      void childStore.finishGame({ gameId: 'merge', score, playId, rng, lotteryChance })
+        .then((result) => {
+          onChanged?.(result?.room ?? null);
+        })
+        .catch(() => {});
+    };
     /** カウントダウン中は操作を受け付けない */
     let locked = true;
     let run = null;
@@ -1838,6 +1860,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       const rect = field.getBoundingClientRect();
       width = Math.max(120, Math.round(rect.width) || 300);
       height = Math.max(240, Math.round(rect.height) || 420);
+      mergeConfig = scaledMergeConfig(config, height); /** v89: 高さに合わせて卵の大きさを変える */
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -2271,8 +2294,8 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
       ctx.strokeStyle = warn ? 'rgba(255,90,90,0.9)' : 'rgba(120,90,130,0.35)';
       ctx.lineWidth = warn ? 3 : 2;
       ctx.beginPath();
-      ctx.moveTo(0, config.overflowY);
-      ctx.lineTo(width, config.overflowY);
+      ctx.moveTo(0, mergeConfig.overflowY);
+      ctx.lineTo(width, mergeConfig.overflowY);
       ctx.stroke();
       ctx.restore();
       if (aim && !run.over) {
@@ -2283,7 +2306,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         ctx.strokeStyle = 'rgba(120,90,130,0.22)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(aim.x, config.overflowY);
+        ctx.moveTo(aim.x, mergeConfig.overflowY);
         ctx.lineTo(aim.x, height);
         ctx.stroke();
         ctx.restore();
@@ -2519,7 +2542,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         if (age > FLY_END + 60) {
           hatchFx = null;
         } else {
-          const y0 = Math.max(config.overflowY - 26, hatchFx.y - 30);
+          const y0 = Math.max(mergeConfig.overflowY - 26, hatchFx.y - 30);
           let px = Math.min(width - 30, Math.max(30, hatchFx.x));
           let py = y0;
           let s2 = 60;
@@ -3047,7 +3070,7 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
         locked = false;
         if (ended) return;
         setupCanvas();
-        run = createMergeRun({ config, width, height, rng, now: Date.now() });
+        run = createMergeRun({ config: mergeConfig, width, height, rng, now: Date.now() });
         last = Date.now();
         timer = window.setInterval(tick, 33);
       },

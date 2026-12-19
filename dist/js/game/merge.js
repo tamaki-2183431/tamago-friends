@@ -15,6 +15,25 @@
  */
 
 /** 落とせる大きさの上限（chain の先頭からこの段数まで）を rng で決める */
+/** v89: 盤面の高さ基準（この高さの端末では卵の大きさが従来どおり） */
+export const MERGE_REF_HEIGHT = 560;
+
+/**
+ * v89: 盤面の高さに合わせて卵の半径とあふれラインを拡大縮小する。
+ * 高い盤面ほど卵も大きくなるので「積める個数」が端末共通になる（レイアウトは変えない）。
+ * 基準高さのときは元の config をそのまま返す。極端な高さは 0.85〜1.5 倍にクランプ。
+ */
+export function scaledMergeConfig(config, height) {
+  const k = Math.max(0.85, Math.min(1.5, (Number(height) || MERGE_REF_HEIGHT) / MERGE_REF_HEIGHT));
+  if (k === 1) return config;
+  const round2 = (value) => Math.round(value * 100) / 100;
+  return {
+    ...config,
+    chain: config.chain.map((entry) => ({ ...entry, radius: round2(entry.radius * k) })),
+    overflowY: round2(config.overflowY * k),
+  };
+}
+
 function pickDropLevel(config, rng) {
   const max = Math.max(0, Math.min(config.dropMaxLevel, config.chain.length - 1));
   return Math.min(max, Math.max(0, Math.floor(Number(rng()) * (max + 1))));
