@@ -3238,7 +3238,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       return SPECIES[Math.floor(rng() * SPECIES.length)] ?? SPECIES[0];
     }
 
-    function addPet({ from = null, at = null, grow = false } = {}) {
+    function addPet({ from = null, at = null, grow = false, size = null } = {}) {
       if (pets.length >= config.maxRenderPets) return;
       const home = at ?? homePosition();
       const count = pets.length + 1;
@@ -3251,7 +3251,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         y: from ? from.y : home.y,
         tx: home.x,
         ty: home.y,
-        size: config.petPx * crowd,
+        size: size ?? config.petPx * crowd,
         phase: rng() * Math.PI * 2,
         speed: 0.7 + rng() * 0.9,
         born: grow && !rm ? performance.now() : 0,
@@ -3296,10 +3296,13 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     }
 
     /**
-     * 正解演出: いるペットがぜんぶ ばい に分裂する（v92・カンストなしの無限モード）。
-     * - fullSizePets までは 1匹ずつぽんぽん。それ以上は まとめて spawn して こんだ大群に
-     * - タイマーは最大96回にまとめ、音は ぽんぽん（最初の32ステップ・どんどん上がる）＋
-     *   大群のふえかた（doubleSwarm）。おいわいは 4レベルごと
+     * 正解演出: いるペットがぜんぶ ばい に分裂する（カンストなしの無限モード）。
+     * - fullSizePets までは 1匹ずつぽんぽん（ランダムな場所へ・全員がぴょんと跳ねる）
+     * - それ超は「だんかいモード」（v93）: 画面をまんべんなく埋めるます目をわり出して、
+     *   全員を**同じ大きさ**で ならべ直す。中央に固まって余白が出ない・大きさ違いの
+     *   重なり（下に大きいのが見える）もなくなる
+     * - 音は ぽんぽん（最初の32ステップ・どんどん上がる）＋大群のふえかた（doubleSwarm）。
+     *   おいわいは 4レベルごと
      */
     function splitAll() {
       const parents = pets.map((pet) => ({ x: pet.x, y: pet.y }));
@@ -3307,23 +3310,73 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       const spawnCount = Math.min(parents.length, budget);
       splitting = true;
       const nowMs = performance.now();
-      if (pets.length <= config.fullSizePets) {
-        for (const pet of pets) pet.hopAt = nowMs;
+      const baseCount = pets.length;
+      const gridMode = baseCount + spawnCount > config.fullSizePets;
+      let cells = null;
+      let cellSize = config.petPx;
+      if (gridMode) {
+        /* だんかいモード: 全体の数から 画面を埋めるます目を作る（同じ大きさ・xyは軽くゆらす） */
+        const total = baseCount + spawnCount;
+        const cols = Math.max(1, Math.ceil(Math.sqrt((total * width) / Math.max(1, height))));
+        const rows = Math.max(1, Math.ceil(total / cols));
+        const cellW = width / cols;
+        const cellH = height / rows;
+        cellSize = Math.max(config.petMinPx, Math.min(config.petPx, Math.floor(Math.min(cellW, cellH) * 0.94)));
+        cells = [];
+        for (let row = 0; row < rows; row += 1) {
+          for (let col = 0; col < cols; col += 1) {
+            cells.push({
+              x: Math.min(width - 3, Math.max(3, (col + 0.5) * cellW + (rng() - 0.5) * cellW * 0.5)),
+              y: Math.min(height - 3, Math.max(cellSize + 2, (row + 0.5) * cellH + (rng() - 0.5) * cellH * 0.5)),
+            });
+          }
+        }
+        for (let i = cells.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = cells[i];
+          cells[i] = cells[j];
+          cells[j] = tmp;
+        }
+        /* いる子を ます目へ（同じ大きさ・すぐ焼く。あたらしい子は あとで grow しながら出る） */
+        for (let index = 0; index < baseCount; index += 1) {
+          const cell = cells[index];
+          const pet = pets[index];
+          pet.size = cellSize;
+          pet.x = cell.x;
+          pet.y = cell.y;
+          pet.tx = cell.x;
+          pet.ty = cell.y;
+        }
+        sctx.clearRect(0, 0, width, height);
+        baked = 0;
+        bakeMore(baseCount);
       } else {
-        for (let index = baked; index < pets.length; index += 1) pets[index].hopAt = nowMs;
+        for (const pet of pets) pet.hopAt = nowMs;
       }
       const steps = Math.max(1, Math.min(spawnCount, 96));
       const per = Math.ceil(spawnCount / steps);
       const stagger = Math.min(config.splitStaggerMs, Math.max(12, Math.round(1100 / steps)));
       for (let step = 0; step < steps; step += 1) {
-        const src = parents[step % parents.length];
         later(() => {
           if (ended) return;
           for (let k = 0; k < per; k += 1) {
-            const base = parents[(step * per + k) % parents.length];
-            addPet({ from: { x: base.x + (rng() - 0.5) * 24, y: base.y - 8 }, grow: true });
+            const i = step * per + k;
+            if (i >= spawnCount) break;
+            if (cells) {
+              const cell = cells[baseCount + i];
+              if (!cell) break;
+              addPet({ at: { x: cell.x, y: cell.y }, grow: true, size: cellSize });
+            } else {
+              const src = parents[i % parents.length];
+              addPet({ from: { x: src.x + (rng() - 0.5) * 24, y: src.y - 8 }, grow: true });
+            }
           }
-          if (step < 24) addRing(src.x, src.y);
+          if (step < 24) {
+            const at = cells
+              ? cells[(baseCount + step * per) % cells.length]
+              : parents[step % parents.length];
+            addRing(at.x, at.y);
+          }
           if (step < 32) playSe('doublePop', step);
           if (step === 32 && spawnCount > 32) playSe('doubleSwarm');
         }, Math.round(step * stagger));
@@ -3469,7 +3522,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         playSe('doubleOk');
         splitAll();
         petLabel.textContent = `${formatNumber(2 ** run.level)}びき`;
-        countLabel.textContent = `${formatNumber(2 ** run.level)}びき`;
+        countLabel.textContent = `2の${run.level}じょう`;
         scoreLabel.textContent = `${formatNumber(doubleScore(run))}てん`;
         help.textContent = 'せいかい！ ぺっとが ふえたよ';
         help.dataset.tone = 'ok';
@@ -3510,6 +3563,12 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       countdown = null;
       cancelAnimationFrame(rafId);
       const score = run ? doubleScore(run) : 0;
+      const level = run ? run.level : 0;
+      /** v93: このプレイ開始時の自己ベスト（結果画面の「さいこう」に使う・つみつみと同じ） */
+      const bestBefore = await childStore.getCoins()
+        .then((snap) => Math.max(0, Math.round(Number(snap?.games?.bestByGame?.double) || 0)))
+        .catch(() => 0);
+      const isNewBest = score > bestBefore;
       const result = await childStore.finishGame({ gameId: 'double', score, playId, rng, lotteryChance });
       onChanged?.(result?.room ?? null);
       if (!view.isConnected) return;
@@ -3517,8 +3576,15 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         prefix: 'double',
         score,
         scoreText: `${formatNumber(score)}てん`,
+        infoText: level > 0
+          ? `${level}もん せいかいで 2の${level}じょう・${formatNumber(score)}びき になったよ`
+          : '0もん せいかい',
         result,
-        finale: finaleFor({ fanfareAt: 6, stageAt: 2 }),
+        best: Math.max(bestBefore, score),
+        isNewBest,
+        finale: isNewBest
+          ? ({ prizeFanfare }) => { if (!prizeFanfare) playSe('fanfare'); }
+          : finaleFor({ fanfareAt: 6, stageAt: 2 }),
         onAgain: guarded(() => {
           if (isNightRest(Date.now())) {
             toast(NIGHT_GAME_TEXT, { tone: 'info', duration: 2800 });

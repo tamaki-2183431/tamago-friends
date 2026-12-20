@@ -51,6 +51,8 @@ export function renderGameResult(view, {
   isNewBest = false,
   /** v66: スコアを大きく出す（つみつみのゲームオーバー用） */
   bigScore = false,
+  /** v93: スコアの下に出す補足（ばいばい: 2のn乗の説明） */
+  infoText = null,
   finale = null,
 } = {}) {
   clear(view);
@@ -168,6 +170,7 @@ export function renderGameResult(view, {
     perfectNode,
     el('p', { class: 'game-result__label', text: 'けっか' }),
     el('p', { class: `game-result__score${bigScore ? ' game-result__score--big' : ''}`, id: `${prefix}Score`, text: scoreText ?? String(score) }),
+    infoText ? el('p', { class: 'game-result__best', id: `${prefix}Info`, text: infoText }) : null,
     bestNode,
     coinNode,
     el('p', {

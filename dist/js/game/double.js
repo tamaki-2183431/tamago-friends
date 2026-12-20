@@ -4,7 +4,7 @@
  * - 選択肢は3つ: せいかい・まちがい2つ（問いの数をそのまま選ぶ 2^level と 3・2^level）
  * - 正解すると ペットの数（= 2^level）が ばい になる。まちがえ・時間切りで ハートを1つなくす
  * - カンストはなし（v92）: 正解し続けるかぎり level・ペットは どこまでも ばいになる
- * - スコア = 正解の問いの答え × コンボ（最大4）。画面・時間の扱いは ui 側
+ * - スコア = 最終的なペットの数（2のn乗）。こどもが計算で出した答えが そのまま 得点（v93）
  */
 
 /** level の問いを作る（選択肢は3つ・シャッフル付き・正解の場所も返す） */
@@ -48,9 +48,10 @@ export function answerDouble(run, choice) {
   if (correct) {
     run.combo += 1;
     run.bestCombo = Math.max(run.bestCombo, run.combo);
-    run.score += run.question.answer * Math.min(run.combo, 4);
     run.level += 1;
     run.pets = 2 ** run.level;
+    /** v93: スコア＝最後に出た答え＝ペットの数（2のn乗） */
+    run.score = run.pets;
     run.question = questionFor(run.level);
   } else {
     run.combo = 0;
