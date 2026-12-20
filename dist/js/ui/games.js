@@ -70,7 +70,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
-import { createDoubleRun, answerDouble, timeoutDouble, doubleScore } from '../game/double.js';
+import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber } from '../game/double.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -3577,7 +3577,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         score,
         scoreText: `${formatNumber(score)}てん`,
         infoText: level > 0
-          ? `${level}もん せいかいで 2の${level}じょう・${formatNumber(score)}びき になったよ`
+          ? `${level}もん せいかいで 2の${level}じょう・${formatKanjiNumber(score)}びき になったよ`
           : '0もん せいかい',
         result,
         best: Math.max(bestBefore, score),

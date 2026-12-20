@@ -75,3 +75,26 @@ export function timeoutDouble(run) {
 export function doubleScore(run) {
   return run.score;
 }
+
+/**
+ * v94: 大きな数を 万・億・兆・京 の単位付きで出す（結果画面の「nびき になったよ」用）。
+ * こどもは単位の大きな数字が大好き — 「115京2921兆5046億684万6976」で達成感を。
+ * 4けたごとに区切り、0 の位は飛ばす（1兆0001億 → 1兆1億）。1万未満は今までどおりの数字。
+ */
+const KANJI_UNITS = ['', '万', '億', '兆', '京'];
+export function formatKanjiNumber(value) {
+  const number = Math.floor(Math.max(0, Number(value) || 0));
+  if (number < 10000) return String(number);
+  const groups = [];
+  let rest = number;
+  while (rest > 0) {
+    groups.push(rest % 10000);
+    rest = Math.floor(rest / 10000);
+  }
+  let out = '';
+  for (let i = groups.length - 1; i >= 0; i -= 1) {
+    if (groups[i] === 0) continue;
+    out += `${groups[i]}${KANJI_UNITS[i] ?? ''}`;
+  }
+  return out || '0';
+}
