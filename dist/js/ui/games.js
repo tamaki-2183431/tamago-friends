@@ -3090,7 +3090,8 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
  * - 3択で正解すると、その瞬間に 画面のペットがぜんぶ 2ばい に分裂する（種はランダム）
  * - 1問あたり questionMs の制限時間。まちがえ・時間切りで ハートを1つなくす（hearts 個でおわり）
  * - 問題・得点は js/game/double.js（純ロジック）。効果音は sound.js（音源ファイル0・SEのみ）
- * - 描くペットは maxRenderPets まで（それ以上は「Nびき」の数字で見せる・性能対策）
+  * - ペットは全びき描く（v92）: fullSizePets までは 1匹ずつはっきり・それ以上は こんで
+  *   小さく。焼いたペットは静的レイヤー1回の drawImage で見せる（maxRenderPets は安全弁）
  * - ✕で中断しても その時点のスコアを正式に確定する（v89のつみつみと同じ二重確定ガード付き）
  */
 export async function openDoubleGame({ onChanged = null, onClose = null, onQuitAll = null, rng = Math.random, lotteryChance } = {}) {
@@ -3180,6 +3181,9 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     /* --- 画面（キャンバス）: ペットのふんいき・分裂・おいわい --- */
 
     const ctx = canvas.getContext('2d');
+    const staticLayer = document.createElement('canvas');
+    const sctx = staticLayer.getContext('2d');
+    let baked = 0;
     const spriteCache = new Map();
     const pets = [];
     const parts = [];
@@ -3207,6 +3211,19 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      staticLayer.width = canvas.width;
+      staticLayer.height = canvas.height;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      baked = 0;
+    }
+
+    /** しずかになったペットを静的レイヤーに焼く（毎フレームの drawImage を減らす・v92） */
+    function bakeMore(target) {
+      for (let index = baked; index < target && index < pets.length; index += 1) {
+        const pet = pets[index];
+        sctx.drawImage(pet.sprite, pet.tx - pet.size / 2, pet.ty - pet.size, pet.size, pet.size);
+      }
+      baked = Math.max(baked, Math.min(target, pets.length));
     }
 
     function homePosition() {
@@ -3224,12 +3241,17 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     function addPet({ from = null, at = null, grow = false } = {}) {
       if (pets.length >= config.maxRenderPets) return;
       const home = at ?? homePosition();
+      const count = pets.length + 1;
+      const crowd = count <= config.fullSizePets
+        ? 1
+        : Math.max(config.petMinPx / config.petPx, Math.sqrt(config.fullSizePets / count));
       pets.push({
         sprite: spriteFor(pickSpecies()),
         x: from ? from.x : home.x,
         y: from ? from.y : home.y,
         tx: home.x,
         ty: home.y,
+        size: config.petPx * crowd,
         phase: rng() * Math.PI * 2,
         speed: 0.7 + rng() * 0.9,
         born: grow && !rm ? performance.now() : 0,
@@ -3273,29 +3295,46 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       burst.classList.add('is-pop');
     }
 
-    /** 正解演出: いるペットがぜんぶ ばい に分裂する（描くぶんは上限まで・ぽんぽん音はどんどん上がる） */
+    /**
+     * 正解演出: いるペットがぜんぶ ばい に分裂する（v92・カンストなしの無限モード）。
+     * - fullSizePets までは 1匹ずつぽんぽん。それ以上は まとめて spawn して こんだ大群に
+     * - タイマーは最大96回にまとめ、音は ぽんぽん（最初の32ステップ・どんどん上がる）＋
+     *   大群のふえかた（doubleSwarm）。おいわいは 4レベルごと
+     */
     function splitAll() {
       const parents = pets.map((pet) => ({ x: pet.x, y: pet.y }));
       const budget = Math.max(0, config.maxRenderPets - pets.length);
       const spawnCount = Math.min(parents.length, budget);
       splitting = true;
       const nowMs = performance.now();
-      for (const pet of pets) pet.hopAt = nowMs;
-      for (let index = 0; index < spawnCount; index += 1) {
-        const src = parents[index % parents.length];
+      if (pets.length <= config.fullSizePets) {
+        for (const pet of pets) pet.hopAt = nowMs;
+      } else {
+        for (let index = baked; index < pets.length; index += 1) pets[index].hopAt = nowMs;
+      }
+      const steps = Math.max(1, Math.min(spawnCount, 96));
+      const per = Math.ceil(spawnCount / steps);
+      const stagger = Math.min(config.splitStaggerMs, Math.max(12, Math.round(1100 / steps)));
+      for (let step = 0; step < steps; step += 1) {
+        const src = parents[step % parents.length];
         later(() => {
           if (ended) return;
-          addPet({ from: { x: src.x + (rng() - 0.5) * 24, y: src.y - 8 }, grow: true });
-          addRing(src.x, src.y);
-          playSe('doublePop', index);
-        }, Math.round(index * config.splitStaggerMs));
+          for (let k = 0; k < per; k += 1) {
+            const base = parents[(step * per + k) % parents.length];
+            addPet({ from: { x: base.x + (rng() - 0.5) * 24, y: base.y - 8 }, grow: true });
+          }
+          if (step < 24) addRing(src.x, src.y);
+          if (step < 32) playSe('doublePop', step);
+          if (step === 32 && spawnCount > 32) playSe('doubleSwarm');
+        }, Math.round(step * stagger));
       }
       showBurst('ばい！');
-      if (run.level === 4 || run.level === 8 || run.level === 12) {
+      if (run.level > 0 && run.level % 4 === 0) {
         playSe('mergeBig');
         if (!rm) addConfetti(36);
       }
       later(() => {
+        if (pets.length > config.fullSizePets) bakeMore(Math.max(0, pets.length - 96));
         splitting = false;
       }, config.splitMs);
     }
@@ -3327,7 +3366,16 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         timerWrap.dataset.urgent = remain < 0.35 ? '1' : '0';
       }
       ctx.clearRect(0, 0, width, height);
-      for (const pet of pets) {
+      if (pets.length - baked > 160) bakeMore(pets.length - 96);
+      if (baked > 0) {
+        /* 焼いたペットは 1回の drawImage で見せる（静止画＋ふっと息づき・v92） */
+        const breathe = 1 + Math.sin(sec * 2.2) * 0.006;
+        const bw = width * breathe;
+        const bh = height * breathe;
+        ctx.drawImage(staticLayer, (width - bw) / 2, height - bh, bw, bh);
+      }
+      for (let index = baked; index < pets.length; index += 1) {
+        const pet = pets[index];
         const bob = Math.sin(sec * pet.speed * 2.2 + pet.phase) * 2.5;
         let scale = 1;
         if (pet.born) {
@@ -3341,7 +3389,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
           if (hopT < 1) hop = 14 * Math.sin(hopT * Math.PI);
           else pet.hopAt = 0;
         }
-        const drawSize = config.petPx * scale;
+        const drawSize = pet.size * scale;
         ctx.drawImage(pet.sprite, pet.x - drawSize / 2, pet.y - drawSize + bob - hop, drawSize, drawSize);
       }
       for (const part of parts) {

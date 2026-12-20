@@ -211,12 +211,20 @@ const SE = {
   mergeLift: () => {
     tone({ frequency: 260, duration: 0.35, type: 'sine', gain: 0.1, slideTo: 640 });
   },
-  /** ばいばいクイズ（v91）: 分裂のひとぽん（index に合わせて音が上がる） */
+  /** ばいばいクイズ（v92）: 分裂のひとぽん（index に合わせて 2オクターブまで どんどん上がる） */
   doublePop: (index = 0) => {
-    const step = Math.min(16, Math.max(0, Math.round(Number(index) || 0)));
-    const frequency = 523.25 * Math.pow(2, (step % 12) / 12);
+    const step = Math.min(24, Math.max(0, Math.round(Number(index) || 0)));
+    const frequency = 523.25 * Math.pow(2, (step % 12) / 12) * Math.pow(2, Math.floor(step / 12));
     tone({ frequency, duration: 0.09, type: 'triangle', gain: 0.16 });
     tone({ frequency: frequency * 2, duration: 0.07, gain: 0.07, delay: 0.03 });
+  },
+  /** ばいばいクイズ（v92）: 大群のふえかた（32匹超の分裂・グリスランドでわっと盛り上げる） */
+  doubleSwarm: () => {
+    const base = 392;
+    for (let index = 0; index < 6; index += 1) {
+      tone({ frequency: base * Math.pow(2, index / 6), duration: 0.12, type: 'triangle', gain: 0.09, delay: index * 0.05 });
+    }
+    tone({ frequency: base * 2, duration: 0.5, type: 'sine', gain: 0.06, slideTo: base * 4 });
   },
   /** ばいばいクイズ（v91）: 正解チャイム（ピンポンと上がる） */
   doubleOk: () => {
