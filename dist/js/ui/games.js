@@ -104,6 +104,7 @@ function mergeSpriteCanvas(petId) {
   return canvas;
 }
 import { arcadeFinale, renderGameResult } from './game-result.js';
+import { openPuzzleGame } from './puzzle.js';
 import { runCountdown } from './countdown.js';
 import { clear, el, formatNumber, guarded, mount, openSheet, toast } from './dom.js';
 import { lockGameZoom } from './game-zoom.js';
@@ -227,6 +228,7 @@ export async function openGamesSheet({ onChanged = null, rng = Math.random, lott
     else if (gameId === 'rhythm') void openRhythmGame(shared);
     else if (gameId === 'merge') void openMergeGame(shared);
     else if (gameId === 'double') void openDoubleGame(shared);
+    else if (gameId === 'puzzle') void openPuzzleGame(shared);
   };
 
   const readyCount = GAMES.filter((game) => game.ready === true).length;

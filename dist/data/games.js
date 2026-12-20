@@ -320,6 +320,19 @@ export const GAME_CONFIG = Object.freeze({
       { max: Number.POSITIVE_INFINITY, coins: 7 },
     ]),
   }),
+  /**
+   * 面積パズル（v96）。**時間制限なし・ゲームオーバーなし・不正解のペナルティなし**。
+   * スコア = かんせいした がかけの まいすう。finishGame は絵画が完成した1回だけ呼ぶ
+   * （ピースごとの正解では台帳を動かさず、c_room.puzzle に進行を保存する）。
+   */
+  puzzle: Object.freeze({
+    pieces: 12,
+    rewards: Object.freeze([
+      { max: 1, coins: 2 },
+      { max: 3, coins: 4 },
+      { max: Number.POSITIVE_INFINITY, coins: 6 },
+    ]),
+  }),
 });
 
 /**
@@ -374,6 +387,13 @@ export const GAMES = Object.freeze([
     name: 'ばいばい クイズ',
     blurb: '1たす1 から どんどん ばいに していこう',
     duration: 'あふれるまで',
+    ready: true,
+  },
+  {
+    id: 'puzzle',
+    name: 'めんせき パズル',
+    blurb: 'めんせきを といて ペットの がを あつめよう',
+    duration: 'じかんは ない',
     ready: true,
   },
 ]);

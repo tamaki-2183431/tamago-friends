@@ -10,6 +10,39 @@
 import { SHOP_ART } from '../../data/shop-set.js';
 import { OWNED_ART } from '../../data/owned-set.js';
 import { ROOM_PARTS } from '../../data/room-set.js';
+import { findSpecies } from '../../data/pets.js';
+import { drawPet } from './pet-sprite.js';
+
+/**
+ * 面積パズルの絵画（v96）: がぶち＋ペットの絵。
+ * item.painting.speciesId のペットを、既存のスプライト描画（drawPet）でそのまま描く。
+ */
+export function paintPaintingArt(canvas, item, { width, height, dpr = globalThis.devicePixelRatio || 1 } = {}) {
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#8a5a2b';
+  ctx.fillRect(0, 0, w, h);
+  const border = Math.max(3, Math.round(Math.min(w, h) * 0.09));
+  ctx.fillStyle = '#fff6e5';
+  ctx.fillRect(border, border, w - border * 2, h - border * 2);
+  const species = findSpecies(item.painting.speciesId);
+  if (species) {
+    const inner = Math.min(w, h) - border * 2;
+    const pet = document.createElement('canvas');
+    drawPet(pet, species, { size: inner });
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pet, Math.round((w - inner) / 2), Math.round((h - inner) / 2), inner, inner);
+  }
+  canvas.dataset.kind = item?.id ?? '';
+  return { width: w, height: h };
+}
 
 /** 部屋と同じ 1ドット = 2px */
 const S = 2;
@@ -46,6 +79,7 @@ function artOf(item) {
  * 等倍以上なら整数倍でくっきり、縮小なら 2px/ドットで描いた1枚を縮小する。
  */
 export function paintFurniture(canvas, item, { maxWidth = 44, maxHeight = 44, dpr = globalThis.devicePixelRatio || 1 } = {}) {
+  if (item?.painting) return paintPaintingArt(canvas, item, { width: maxWidth, height: maxHeight, dpr });
   const art = artOf(item);
   const dotsW = art?.dots?.w ?? 22;
   const dotsH = art?.dots?.h ?? 22;
