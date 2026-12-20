@@ -53,6 +53,12 @@ export function renderGameResult(view, {
   bigScore = false,
   /** v93: スコアの下に出す補足（ばいばい: 2のn乗の説明） */
   infoText = null,
+  /** v95: 得点の単位（ふつう「てん」・ばいばいはペットの数なので「ひき」） */
+  unit = 'てん',
+  /** v95: スコアの直下の補足行（ばいばい: 漢字単位のよみ「115京2921兆…びき」） */
+  scoreSub = null,
+  /** v95: さいこう記録バンドの中の補足行（ばいばい: 漢字単位のよみ） */
+  bestSub = null,
   finale = null,
 } = {}) {
   clear(view);
@@ -154,13 +160,14 @@ export function renderGameResult(view, {
   const bestNode = bestValue == null
     ? null
     : (isNewBest
-      ? el('div', { class: 'game-result__record', id: `${prefix}Record`, role: 'status', 'aria-label': `さいこう記録 ${formatNumber(score)}てん でた` }, [
+      ? el('div', { class: 'game-result__record', id: `${prefix}Record`, role: 'status', 'aria-label': `さいこう記録 ${formatNumber(score)}${unit} でた` }, [
         el('div', { class: 'game-result__record-band' }, [
           el('p', { class: 'game-result__record-title', text: 'さいこう記録 でた！' }),
-          el('p', { class: 'game-result__record-sub', text: `${formatNumber(score)}てん` }),
+          el('p', { class: 'game-result__record-sub', text: `${formatNumber(score)}${unit}` }),
+          bestSub ? el('p', { class: 'game-result__record-sub', text: bestSub }) : null,
         ]),
       ])
-      : el('p', { class: 'game-result__best', id: `${prefix}Best`, text: `さいこう ${formatNumber(bestValue)}てん` }));
+      : el('p', { class: 'game-result__best', id: `${prefix}Best`, text: `さいこう ${formatNumber(bestValue)}${unit}` }));
 
   mount(
     view,
@@ -170,6 +177,7 @@ export function renderGameResult(view, {
     perfectNode,
     el('p', { class: 'game-result__label', text: 'けっか' }),
     el('p', { class: `game-result__score${bigScore ? ' game-result__score--big' : ''}`, id: `${prefix}Score`, text: scoreText ?? String(score) }),
+    scoreSub ? el('p', { class: 'game-result__best', id: `${prefix}ScoreSub`, text: scoreSub }) : null,
     infoText ? el('p', { class: 'game-result__best', id: `${prefix}Info`, text: infoText }) : null,
     bestNode,
     coinNode,
