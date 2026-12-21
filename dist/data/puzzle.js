@@ -75,12 +75,12 @@ export function repeatedAdditionHint(x, y) {
 export function paintingItemFor(speciesId, speciesName) {
   return {
     id: `puzzle-${speciesId}`,
-    name: `${speciesName} の が`,
+    name: `${speciesName} の 絵`,
     category: 'decor',
     layer: 'wall',
     kind: 'painting',
-    w: 2,
-    h: 2,
+    w: 1,
+    h: 1,
     painting: { speciesId },
   };
 }

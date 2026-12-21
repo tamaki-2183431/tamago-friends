@@ -12,11 +12,10 @@
 import { findSpecies } from '../../data/pets.js';
 import { PIECES, BOARD_COLS, BOARD_ROWS, LEVEL2_AT } from '../../data/puzzle.js';
 import * as childStore from '../store/child.js';
-import { clear, el, openSheet, toast } from './dom.js';
+import { clear, el, mount, openSheet, toast } from './dom.js';
 import { lockGameZoom } from './game-zoom.js';
 import { playSe } from './sound.js';
 import { drawPet } from './pet-sprite.js';
-import { freeSpotFor } from '../game/furniture.js';
 import {
   buildQuestion,
   completePainting,
@@ -39,6 +38,7 @@ const PIECE_FILL = ['#9fd8f7', '#f8bcd0', '#c2e5a8', '#ffdd96', '#cdb8f2', '#a8e
 const BOARD_BG = '#f7eeda';
 const CELL = 48;
 const UNIT = 'cm²';
+const FIG_BG = '#fffdf5';
 
 /** SVG は createElementNS でしか正しく作れない（el は HTML 要素なのでここで包む） */
 function svgEl(tag, attrs = {}, children = []) {
@@ -483,13 +483,6 @@ export async function openPuzzleGame(shared) {
     const X = (x) => (x + M) * S;
     const Y = (y) => (y + M) * S;
 
-    for (const r of method.dashed ?? []) {
-      svg.append(svgEl('rect', {
-        x: X(r.x), y: Y(r.y), width: r.w * S, height: r.h * S,
-        fill: '#00000012', stroke: '#8a7a5e', 'stroke-width': 2, 'stroke-dasharray': '6 5',
-      }));
-      svg.append(edgeLabels(r, '#8a7a5e'));
-    }
     for (const r of method.rects ?? []) {
       const color = TERM_COLORS[r.color % TERM_COLORS.length];
       svg.append(svgEl('rect', {
@@ -497,6 +490,13 @@ export async function openPuzzleGame(shared) {
         fill: color, 'fill-opacity': 0.14, stroke: color, 'stroke-width': 3,
       }));
       svg.append(edgeLabels(r, color));
+    }
+    for (const r of method.dashed ?? []) {
+      svg.append(svgEl('rect', {
+        x: X(r.x), y: Y(r.y), width: r.w * S, height: r.h * S,
+        fill: FIG_BG, stroke: '#8a7a5e', 'stroke-width': 2, 'stroke-dasharray': '6 5',
+      }));
+      svg.append(edgeLabels(r, '#8a7a5e'));
     }
     if (q.kind === 'L' || q.kind === 'mu') {
       svg.append(svgEl('polygon', {
@@ -536,10 +536,6 @@ export async function openPuzzleGame(shared) {
       const patch = { puzzle: state };
       if (!roomNow.inventory.includes(itemId)) {
         patch.inventory = [...roomNow.inventory, itemId];
-        if (!roomNow.furniture.some((f) => f.itemId === itemId)) {
-          const spot = freeSpotFor(roomNow.furniture, itemId, { cols: (roomNow.screens ?? 1) * 12, rows: 8 });
-          if (spot) patch.furniture = [...roomNow.furniture, { itemId, col: spot.col, row: spot.row, layer: 'wall' }];
-        }
       }
       const nextRoom = await childStore.saveRoom(patch);
       shared.onChanged?.(nextRoom);
@@ -580,7 +576,7 @@ export async function openPuzzleGame(shared) {
       }));
     }
     actions.push(el('button', { class: 'btn btn--ghost', type: 'button', text: 'おわる', onclick: () => sheet.close() }));
-    view.append(
+    mount(view, 
       el('p', { class: 'puzzle__complete-title', text: '絵 かんせい！' }),
       frame,
       el('p', { class: 'puzzle__complete-note', text: `${species.name} の 絵が できたよ。もちものに はいったよ。かざりたい ときは へやで えらんでね` }),
