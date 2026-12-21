@@ -26,6 +26,7 @@ import {
   markWrong,
   nextSpeciesId,
   parallelogram,
+  puzzleOrder,
   questionArea,
   setMethod,
   setTransformDone,
