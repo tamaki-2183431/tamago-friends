@@ -7,7 +7,7 @@
  * - 不正解は ヒントが1段階 ひらくだけ（ペナルティなし・最大3段階・こたえは出さない）
  * - 平行四辺形は みぎの さんがっけいを ドラッグで動かして ちょうほうけいに変形してから計算
  * - 進行は c_room.puzzle に自動保存（閉じても続きから）
- * - 12ピースそろうと が かんせい → 絵画アイテムを付与して 壁に じどうで かざる
+ * - 12ピースそろうと 絵 かんせい → 絵画アイテムを もちものに たくわえる
  */
 import { findSpecies } from '../../data/pets.js';
 import { PIECES, BOARD_COLS, BOARD_ROWS, LEVEL2_AT } from '../../data/puzzle.js';
@@ -100,7 +100,7 @@ export async function openPuzzleGame(shared) {
   const view = el('div', { class: 'puzzle' });
   const sheet = openSheet({
     title: 'めんせき パズル',
-    description: 'めんせきを といて ペットの がを かんせいさせよう',
+    description: 'めんせきを といて ペットの 絵を かんせいさせよう',
     content: view,
     confirmClose: () => false,
     onClose: () => {
@@ -180,7 +180,7 @@ export async function openPuzzleGame(shared) {
     const oy = Math.round((BOARD_ROWS * CELL - sprite.height) / 2);
 
     view.append(
-      el('p', { class: 'puzzle__title', text: `${species.name} の が` }),
+      el('p', { class: 'puzzle__title', text: `${species.name} の 絵` }),
       el('p', { class: 'puzzle__progress', text: `${cur.solved.length} / ${PIECES.length} ピース かんせい` }),
       level >= 2
         ? el('p', { class: 'puzzle__level', text: 'レベル2！ みどりの ピースは へいこう4へんけいだよ' })
@@ -581,9 +581,9 @@ export async function openPuzzleGame(shared) {
     }
     actions.push(el('button', { class: 'btn btn--ghost', type: 'button', text: 'おわる', onclick: () => sheet.close() }));
     view.append(
-      el('p', { class: 'puzzle__complete-title', text: 'が かんせい！' }),
+      el('p', { class: 'puzzle__complete-title', text: '絵 かんせい！' }),
       frame,
-      el('p', { class: 'puzzle__complete-note', text: `${species.name} の がが できたよ。へやの かべに かざれるよ（もちものにも はいってるよ）` }),
+      el('p', { class: 'puzzle__complete-note', text: `${species.name} の 絵が できたよ。もちものに はいったよ。かざりたい ときは へやで えらんでね` }),
       coinText ? el('p', { class: 'puzzle__progress', text: coinText }) : null,
       levelUp ? el('p', { class: 'puzzle__levelup', text: 'あたらしい ずけいが とうじょう！ みどりの ピースは うごかして ちょうほうけいを つくろう！' }) : null,
       el('div', { class: 'puzzle__actions' }, actions),
@@ -593,8 +593,8 @@ export async function openPuzzleGame(shared) {
   function renderAllDone() {
     clear(view);
     view.append(
-      el('p', { class: 'puzzle__complete-title', text: 'ぜんぶの がが かんせい！' }),
-      el('p', { class: 'puzzle__complete-note', text: 'ペットの がを あつめてくれて ありがとう！' }),
+      el('p', { class: 'puzzle__complete-title', text: 'ぜんぶの 絵が かんせい！' }),
+      el('p', { class: 'puzzle__complete-note', text: 'ペットの 絵を あつめてくれて ありがとう！' }),
       el('div', { class: 'puzzle__actions' }, [
         el('button', { class: 'btn btn--primary', type: 'button', text: 'おわる', onclick: () => sheet.close() }),
       ]),

@@ -392,7 +392,7 @@ export const GAMES = Object.freeze([
   {
     id: 'puzzle',
     name: 'めんせき パズル',
-    blurb: 'めんせきを といて ペットの がを あつめよう',
+    blurb: 'めんせきを といて ペットの 絵を あつめよう',
     duration: 'じかんは ない',
     ready: true,
   },
