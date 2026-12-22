@@ -2,7 +2,7 @@
  * 面積パズル（v96）の**画面**。ロジックは js/game/puzzle.js（純粋・乱数なし）。
  *
  * - 盤面: 6×5 の 30こまに 12ピース。好きなピースから タップして挑戦
- * - 正解したピースだけ ペットの絵が あらわれる（未入手ペットは シルエットから）
+ * - 正解したピースだけ ペットの絵が あらわれる（未挑戦は 白い盤面にピースの線だけ・「？」などは出さない）
  * - 問題: 計算式の選択肢は すべて正しい。こたえは 3つの かずのボタンから えらぶ
  * - 不正解は ヒントが1段階 ひらくだけ（ペナルティなし・最大3段階・こたえは出さない）
  * - 平行四辺形は みぎの さんがっけいを ドラッグで動かして ちょうほうけいに変形してから計算
@@ -35,8 +35,7 @@ import {
 
 /** 式と辺の色対応（図形の辺・式の数字を同じ色にする） */
 const TERM_COLORS = ['#d95a5a', '#4a86d8', '#3f9e63'];
-const PIECE_FILL = ['#9fd8f7', '#f8bcd0', '#c2e5a8', '#ffdd96', '#cdb8f2', '#a8e2dc', '#f4c7a2', '#d8e8a8', '#b8caf4', '#f0bcd8', '#a8dcf4', '#e8d6a8'];
-const BOARD_BG = '#f7eeda';
+const BOARD_BG = '#fffdf5';
 const CELL = 48;
 const UNIT = 'cm²';
 const FIG_BG = '#fffdf5';
@@ -165,18 +164,6 @@ export async function openPuzzleGame(shared) {
     const level = levelForPaintingCount(state.paintings.length);
     const sprite = document.createElement('canvas');
     drawPet(sprite, species, { size: BOARD_ROWS * CELL });
-    // 未入手ペットは シルエット（正解するほど 姿が あらわれる）
-    let silhouette = null;
-    if (!ownedSet.has(species.id)) {
-      silhouette = document.createElement('canvas');
-      silhouette.width = sprite.width;
-      silhouette.height = sprite.height;
-      const sctx = silhouette.getContext('2d');
-      sctx.drawImage(sprite, 0, 0);
-      sctx.globalCompositeOperation = 'source-atop';
-      sctx.fillStyle = 'rgba(96, 84, 70, 0.45)';
-      sctx.fillRect(0, 0, silhouette.width, silhouette.height);
-    }
     const ox = Math.round((BOARD_COLS * CELL - sprite.width) / 2);
     const oy = Math.round((BOARD_ROWS * CELL - sprite.height) / 2);
 
@@ -217,17 +204,17 @@ export async function openPuzzleGame(shared) {
       const sx = minX * CELL - ox;
       const sy = minY * CELL - oy;
       if (solved) cctx.drawImage(sprite, sx, sy, w, h, 0, 0, w, h);
-      else if (silhouette) cctx.drawImage(silhouette, sx, sy, w, h, 0, 0, w, h);
       else {
+        // v101: 未挑戦のピースは盤面と同じ白。中の絵もシルエットも見せない
         cctx.fillStyle = BOARD_BG;
         cctx.fillRect(0, 0, w, h);
       }
       cctx.restore();
 
       if (!solved) {
+        // v101: 「？」は出さない。白い盤面にピースの線（切り線）だけ描く
         const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, class: 'puzzle__piece-svg' }, [
-          svgEl('polygon', { points: cellOutline(piece.cells, CELL), fill: PIECE_FILL[piece.id % PIECE_FILL.length], stroke: '#8a7a5e', 'stroke-width': 2, 'stroke-dasharray': '5 4' }),
-          svgEl('text', { x: w / 2, y: h / 2 + 6, 'text-anchor': 'middle', class: 'puzzle__piece-text', text: '？' }),
+          svgEl('polygon', { points: cellOutline(piece.cells, CELL), fill: 'none', stroke: '#8a7a5e', 'stroke-width': 2 }),
         ]);
         node.append(cv, svg);
       } else {
