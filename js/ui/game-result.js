@@ -12,7 +12,8 @@
 import { findShopItem } from '../../data/shop.js';
 import { paintFurniture, paintSurfaceSwatch } from './furniture-art.js';
 import { drawHatThumb } from './pet-accessory.js';
-import { el, clear, formatNumber, formatKanjiNumber, mount } from './dom.js';
+import { el, clear, formatNumber, mount } from './dom.js';
+import { formatKanjiNumber } from '../game/double.js';
 import { playSe } from './sound.js';
 
 /** パーフェクトの紙吹雪の枚数（装飾・操作は邪魔しない） */
