@@ -27,9 +27,9 @@ export function paintPaintingArt(canvas, item, { width, height, dpr = globalThis
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#8a5a2b';
+  ctx.fillStyle = '#f0c968';
   ctx.fillRect(0, 0, w, h);
-  const border = Math.max(3, Math.round(Math.min(w, h) * 0.09));
+  const border = Math.max(2, Math.round(Math.min(w, h) * 0.05));
   ctx.fillStyle = '#fff6e5';
   ctx.fillRect(border, border, w - border * 2, h - border * 2);
   const species = findSpecies(item.painting.speciesId);

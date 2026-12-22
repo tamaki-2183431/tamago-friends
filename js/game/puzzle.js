@@ -237,6 +237,23 @@ export function buildQuestion(paintingIndex, pieceIndex, level) {
   };
 }
 
+/**
+ * 3択のこたえ（正解＋ひっかけ2つ）。**乱数なし**: 絵画とピースの順番で正解の位置と
+ * ひっかけをきめる（保存して再開しても同じ選択肢）。ひっかけは ±1・±2 の「おしい」かず。
+ */
+export function answerChoices(area, paintingIndex, pieceIndex) {
+  const candidates = [area + 1, area - 1, area + 2, area - 2, area + 3, area - 3];
+  const wrong = [];
+  for (const c of candidates) {
+    if (c > 0 && c !== area && !wrong.includes(c)) wrong.push(c);
+    if (wrong.length === 2) break;
+  }
+  const choices = [area, ...wrong];
+  const slot = ((paintingIndex + pieceIndex) % choices.length + choices.length) % choices.length;
+  [choices[0], choices[slot]] = [choices[slot], choices[0]];
+  return choices;
+}
+
 /** 絵画1枚ぶんの12問（ピース番号順） */
 export function questionsForPainting(paintingIndex, level) {
   return planFor(level).map((_, pieceIndex) => buildQuestion(paintingIndex, pieceIndex, level));

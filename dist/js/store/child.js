@@ -847,7 +847,13 @@ export async function setLampState(itemId, { lit, lightWindow } = {}, { now = Da
 export async function storeItem(itemId) {
   const room = await getRoom();
   const result = removeFurniture(room.furniture, itemId);
-  const next = await saveRoom({ furniture: result.furniture });
+  const patch = { furniture: result.furniture };
+  // 旧版（v97以前）で壁に直接置かれた絵画など、所持リストに無いまま置かれている物の救済:
+  // かたづけたら必ず所持へ戻す（無いと持ち物から消えてしまう）
+  if (findShopItem(itemId) && !room.inventory.includes(itemId)) {
+    patch.inventory = [...room.inventory, itemId];
+  }
+  const next = await saveRoom(patch);
   return { ok: true, room: next };
 }
 

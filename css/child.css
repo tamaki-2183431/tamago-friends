@@ -6319,9 +6319,9 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 .puzzle__transform-svg { max-width: 340px; }
 .puzzle__methods { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .puzzle__expr { font-size: 24px; min-height: 32px; letter-spacing: 1px; }
-.puzzle__answer-row { display: flex; align-items: center; gap: 8px; }
-.puzzle__input { width: 120px; font-size: 22px; text-align: center; padding: 8px; border-radius: 10px; border: 2px solid #d9c49a; }
-.puzzle__unit { font-size: 18px; font-weight: 700; color: #6b5a3e; }
+.puzzle__choices { display: flex; gap: 10px; justify-content: center; }
+.puzzle__choice { min-width: 72px; font-size: 24px; font-weight: 700; padding: 10px 14px; border-radius: 12px; background: #fff; border: 2px solid #d9c49a; color: #4a3f2e; }
+.puzzle__choice:active { transform: translateY(1px); }
 .puzzle__message { font-size: 15px; color: #b0563c; min-height: 20px; text-align: center; }
 .puzzle__hints { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 340px; }
 .puzzle__hint { font-size: 14px; color: #4a6a8a; background: #eef4fb; border-radius: 8px; padding: 7px 10px; }

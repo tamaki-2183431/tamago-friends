@@ -3,7 +3,7 @@
  *
  * - 盤面: 6×5 の 30こまに 12ピース。好きなピースから タップして挑戦
  * - 正解したピースだけ ペットの絵が あらわれる（未入手ペットは シルエットから）
- * - 問題: 計算式の選択肢は すべて正しい。数値を じぶんで入力して こたえあわせ
+ * - 問題: 計算式の選択肢は すべて正しい。こたえは 3つの かずのボタンから えらぶ
  * - 不正解は ヒントが1段階 ひらくだけ（ペナルティなし・最大3段階・こたえは出さない）
  * - 平行四辺形は みぎの さんがっけいを ドラッグで動かして ちょうほうけいに変形してから計算
  * - 進行は c_room.puzzle に自動保存（閉じても続きから）
@@ -17,6 +17,7 @@ import { lockGameZoom } from './game-zoom.js';
 import { playSe } from './sound.js';
 import { drawPet } from './pet-sprite.js';
 import {
+  answerChoices,
   buildQuestion,
   completePainting,
   createPuzzleState,
@@ -367,10 +368,15 @@ export async function openPuzzleGame(shared) {
     const methodBox = el('div', { class: 'puzzle__methods' });
     const exprBox = el('p', { class: 'puzzle__expr' });
     const hintBox = el('div', { class: 'puzzle__hints' });
-    const input = el('input', {
-      class: 'puzzle__input', type: 'text', inputmode: 'numeric', pattern: '[0-9]*',
-      autocomplete: 'off', 'aria-label': 'こたえの かずを いれる',
-    });
+    const choicesBox = el('div', { class: 'puzzle__choices', role: 'group', 'aria-label': 'こたえを えらぶ' });
+    function drawChoices() {
+      choicesBox.replaceChildren(...answerChoices(area, paintingIndex, pieceIndex).map((value) => el('button', {
+        class: 'btn puzzle__choice',
+        type: 'button',
+        text: String(value),
+        onclick: () => check(value),
+      })));
+    }
 
     function drawFigure() {
       figureBox.replaceChildren(figureSvg(q, method));
@@ -417,14 +423,8 @@ export async function openPuzzleGame(shared) {
       if (stage === 0 && q.methods.length > 1) kids.push(el('p', { class: 'puzzle__hint-label', text: 'まちがえても だいじょうぶ。ヒントが ひらくよ' }));
       hintBox.replaceChildren(...kids);
     }
-    function check() {
-      const raw = input.value.trim();
-      const value = Number(raw);
-      if (raw === '' || !Number.isFinite(value)) {
-        msg.textContent = 'こたえの かずを いれてね';
-        return;
-      }
-      if (Math.round(value) === area) {
+    function check(value) {
+      if (value === area) {
         playSe('fanfare');
         state = solvePiece(state, pieceIndex);
         void save().then(() => {
@@ -443,17 +443,14 @@ export async function openPuzzleGame(shared) {
     drawFigure();
     drawExpr();
     drawMethods();
+    drawChoices();
     drawHints();
     view.append(
       el('p', { class: 'puzzle__question-label', text: q.kind === 'tr' ? 'ちょうほうけいの めんせきは いくつ？' : 'この ずけいの めんせきは いくつ？' }),
       figureBox,
       methodBox,
       exprBox,
-      el('div', { class: 'puzzle__answer-row' }, [
-        input,
-        el('span', { class: 'puzzle__unit', text: UNIT }),
-        el('button', { class: 'btn btn--primary', type: 'button', text: 'こたえあわせ', onclick: check }),
-      ]),
+      choicesBox,
       msg,
       hintBox,
       el('div', { class: 'puzzle__actions' }, [
