@@ -3577,11 +3577,10 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       renderGameResult(view, {
         prefix: 'double',
         score,
-        scoreText: `${formatNumber(score)}ひき`,
-        /** v95: アラビア数字の下に漢字単位のよみを併記（こどもが単位の大きさで達成感を感じる） */
-        scoreSub: `${formatKanjiNumber(score)}ひき`,
+        /** v100: スコアは漢字単位の1行だけ（数字だけの表記は重複なので出さない） */
+        scoreText: `${formatKanjiNumber(score)}ひき`,
         unit: 'ひき',
-        bestSub: `${formatKanjiNumber(score)}ひき`,
+        bestKanji: true,
         infoText: level > 0
           ? `${level}もん せいかいで 2の${level}じょうひき になったよ`
           : '0もん せいかい',

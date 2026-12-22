@@ -12,7 +12,7 @@
 import { findShopItem } from '../../data/shop.js';
 import { paintFurniture, paintSurfaceSwatch } from './furniture-art.js';
 import { drawHatThumb } from './pet-accessory.js';
-import { el, clear, formatNumber, mount } from './dom.js';
+import { el, clear, formatNumber, formatKanjiNumber, mount } from './dom.js';
 import { playSe } from './sound.js';
 
 /** パーフェクトの紙吹雪の枚数（装飾・操作は邪魔しない） */
@@ -59,6 +59,8 @@ export function renderGameResult(view, {
   scoreSub = null,
   /** v95: さいこう記録バンドの中の補足行（ばいばい: 漢字単位のよみ） */
   bestSub = null,
+  /** v100: さいこう記録も漢字単位で出す（ばいばい: 大きい数はアラビア数字だけだと読めない） */
+  bestKanji = false,
   finale = null,
 } = {}) {
   clear(view);
@@ -157,17 +159,19 @@ export function renderGameResult(view, {
 
   /** v66: 自己ベスト表示（更新時は金色のバンドでお祝い・紙吹雪は confettiNode で降る） */
   const bestValue = Number.isFinite(Number(best)) ? Math.max(0, Math.round(Number(best))) : null;
+  /** v100: ばいばいは大きい数も漢字単位で出す（数字だけの表記は重複なので出さない） */
+  const fmt = bestKanji ? formatKanjiNumber : formatNumber;
   const bestNode = bestValue == null
     ? null
     : (isNewBest
-      ? el('div', { class: 'game-result__record', id: `${prefix}Record`, role: 'status', 'aria-label': `さいこう記録 ${formatNumber(score)}${unit} でた` }, [
+      ? el('div', { class: 'game-result__record', id: `${prefix}Record`, role: 'status', 'aria-label': `さいこう記録 ${fmt(score)}${unit} でた` }, [
         el('div', { class: 'game-result__record-band' }, [
           el('p', { class: 'game-result__record-title', text: 'さいこう記録 でた！' }),
-          el('p', { class: 'game-result__record-sub', text: `${formatNumber(score)}${unit}` }),
+          el('p', { class: 'game-result__record-sub', text: `${fmt(score)}${unit}` }),
           bestSub ? el('p', { class: 'game-result__record-sub', text: bestSub }) : null,
         ]),
       ])
-      : el('p', { class: 'game-result__best', id: `${prefix}Best`, text: `さいこう ${formatNumber(bestValue)}${unit}` }));
+      : el('p', { class: 'game-result__best', id: `${prefix}Best`, text: `さいこう ${fmt(bestValue)}${unit}` }));
 
   mount(
     view,
