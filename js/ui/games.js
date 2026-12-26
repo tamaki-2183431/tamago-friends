@@ -70,7 +70,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
-import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor } from '../game/double.js';
+import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor, DOUBLE_MILESTONES } from '../game/double.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -3547,7 +3547,9 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         /** v103: 桁到達演出（100/1000/1万/1億/1兆/1京・ゲームは止めない） */
         const milestone = milestoneFor(pets, claimedMilestones);
         if (milestone) {
-          claimedMilestones.push(milestone.value);
+          for (const item of DOUBLE_MILESTONES) {
+            if (item.value <= milestone.value && !claimedMilestones.includes(item.value)) claimedMilestones.push(item.value);
+          }
           showMilestonePop(`${formatKanjiNumber(milestone.value)}びき たんじょう！`, milestone.se);
         }
         /** v103: プレイ中のしんきろく演出 */
