@@ -6367,3 +6367,9 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   white-space: nowrap;
 }
 
+/* v103: 結果のすうじを大きく（こどもでも よみやすい・--big は既存のまま） */
+.game-result__score:not(.game-result__score--big) {
+  font-size: calc(15px * 1.4);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
