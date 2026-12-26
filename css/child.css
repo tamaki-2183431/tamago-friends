@@ -6331,3 +6331,45 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 .puzzle__complete-frame { background: #fff6e5; border: 6px solid #8a5a2b; border-radius: 8px; padding: 8px; }
 .puzzle__complete-note { font-size: 14px; color: #6b5a3e; text-align: center; max-width: 320px; }
 .puzzle__levelup { font-size: 15px; font-weight: 700; color: #b07a2b; background: #fdf3dd; border-radius: 10px; padding: 10px; max-width: 320px; text-align: center; }
+
+
+/* v103: ばいばいクイズ 桁到達・しんきろく演出 */
+.double__milestone {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%) scale(0.4);
+  margin: 0;
+  padding: 0.3em 0.75em;
+  border-radius: 999px;
+  background: rgba(255, 253, 245, 0.94);
+  border: 3px solid #f0c968;
+  color: #6b5327;
+  font-size: clamp(20px, 6vw, 30px);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.double__milestone.is-pop {
+  animation: doubleMilestonePop 1.4s ease-out forwards;
+}
+@keyframes doubleMilestonePop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  30% { transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+}
+/* v103: 桁が長くなってもゲーム上部の数字が折り返さない */
+.arcade__bar .arcade__stat {
+  white-space: nowrap;
+}
+
+/* v103: 結果のすうじを大きく（こどもでも よみやすい） */
+.game-result__label {
+  font-size: clamp(26px, 8vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}

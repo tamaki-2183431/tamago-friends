@@ -98,3 +98,31 @@ export function formatKanjiNumber(value) {
   }
   return out || '0';
 }
+
+/** v103: ゲーム画面の表示用（1万以上は漢字単位で折り返さない。1万未満はカンマ付き） */
+export function formatGameCount(value) {
+  const number = Math.floor(Math.max(0, Number(value) || 0));
+  if (number >= 10000) return formatKanjiNumber(number);
+  return number.toLocaleString('ja-JP');
+}
+
+/** v103: ばいばいクイズの桁到達演出リスト（小さい順） */
+export const DOUBLE_MILESTONES = [
+  { value: 100, se: 'ms100' },
+  { value: 1000, se: 'ms1000' },
+  { value: 10000, se: 'ms1man' },
+  { value: 100000000, se: 'ms1oku' },
+  { value: 1000000000000, se: 'ms1chou' },
+  { value: 10000000000000000, se: 'ms1kei' },
+];
+
+/** v103: pets匹 が到達した、まだ発表していない最大のマイルストーン。なければ null */
+export function milestoneFor(pets, claimed) {
+  const count = Math.max(0, Math.floor(Number(pets) || 0));
+  const seen = Array.isArray(claimed) ? claimed : [];
+  let hit = null;
+  for (const item of DOUBLE_MILESTONES) {
+    if (count >= item.value && !seen.includes(item.value)) hit = item;
+  }
+  return hit;
+}

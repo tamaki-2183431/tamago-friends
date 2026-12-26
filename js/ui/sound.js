@@ -259,6 +259,58 @@ const SE = {
       });
     }
   },
+  /** ばいばいクイズ（v103）: 桁到達ごとの専用音（100 → 1京 でだんだん豪華に） */
+  ms100: () => {
+    [659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.1, type: 'triangle', gain: 0.09, delay: index * 0.07 });
+    });
+  },
+  ms1000: () => {
+    [587.33, 783.99, 987.77, 1318.51].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.1, type: 'triangle', gain: 0.09, delay: index * 0.065 });
+    });
+    tone({ frequency: 1975.5, duration: 0.3, type: 'sine', gain: 0.04, delay: 0.28 });
+  },
+  ms1man: () => {
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.09, delay: index * 0.07 });
+    });
+    tone({ frequency: 1567.98, duration: 0.4, type: 'sine', gain: 0.045, delay: 0.4 });
+  },
+  ms1oku: () => {
+    [523.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.085, delay: index * 0.06 });
+    });
+    tone({ frequency: 2637, duration: 0.5, type: 'sine', gain: 0.04, delay: 0.42 });
+  },
+  ms1chou: () => {
+    [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.11, type: 'triangle', gain: 0.08, delay: index * 0.055 });
+    });
+    [1046.5, 1318.51, 1567.98].forEach((frequency) => {
+      tone({ frequency, duration: 0.7, type: 'triangle', gain: 0.04, delay: 0.42 });
+    });
+    tone({ frequency: 3135.96, duration: 0.5, type: 'sine', gain: 0.035, delay: 0.46 });
+  },
+  ms1kei: () => {
+    [523.25, 783.99, 1046.5, 1318.51, 1567.98, 2093, 2637, 3135.96].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.1, type: 'triangle', gain: 0.075, delay: index * 0.05 });
+    });
+    [1046.5, 1318.51, 2093].forEach((frequency) => {
+      tone({ frequency, duration: 1.1, type: 'triangle', gain: 0.045, delay: 0.48 });
+    });
+    tone({ frequency: 4186, duration: 0.6, type: 'sine', gain: 0.03, delay: 0.52 });
+    tone({ frequency: 261.63, duration: 1, type: 'sine', gain: 0.05, slideTo: 523.25, delay: 0.48 });
+  },
+  /** ばいばいクイズ（v103）: プレイ中のしんきろく音（キラキラ上がってポーン） */
+  newRecord: () => {
+    [783.99, 987.77, 1174.66, 1567.98].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.09, type: 'sine', gain: 0.07, delay: index * 0.06 });
+    });
+    tone({ frequency: 2093, duration: 0.6, type: 'triangle', gain: 0.07, delay: 0.28 });
+    tone({ frequency: 2637, duration: 0.5, type: 'sine', gain: 0.04, delay: 0.34 });
+  },
+
 };
 
 export function playSe(name, ...args) {

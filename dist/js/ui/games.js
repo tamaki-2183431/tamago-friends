@@ -70,7 +70,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
-import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber } from '../game/double.js';
+import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor } from '../game/double.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -3163,8 +3163,22 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     const heartLabel = el('p', { class: 'double__hearts', id: 'doubleHearts', text: '' });
     const countLabel = el('p', { class: 'double__count', id: 'doubleCount', text: '' });
     const burst = el('p', { class: 'double__burst', text: '' });
+    /** v103: 桁到達・しんきろく演出（ゲームは止めない） */
+    const milestonePop = el('p', { class: 'double__milestone', text: '' });
+    let claimedMilestones = [];
+    let bestBaseline = 0;
+    let recordChecked = false;
+    let recordShown = false;
+
+    function showMilestonePop(text, seName) {
+      milestonePop.textContent = text;
+      milestonePop.classList.remove('is-pop');
+      void milestonePop.offsetWidth;
+      milestonePop.classList.add('is-pop');
+      if (seName) playSe(seName);
+    }
     const canvas = el('canvas', { class: 'double__canvas' });
-    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst]);
+    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst, milestonePop]);
     const timerBar = el('span', { class: 'double__timer-bar' });
     const timerWrap = el('div', { class: 'double__timer' }, [timerBar]);
     const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '—' });
@@ -3523,11 +3537,24 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       if (result.correct) {
         playSe('doubleOk');
         splitAll();
-        petLabel.textContent = `${formatNumber(2 ** run.level)}びき`;
+        const pets = 2 ** run.level;
+        const scoreNow = doubleScore(run);
+        petLabel.textContent = `${formatGameCount(pets)}びき`;
         countLabel.textContent = `2の${run.level}じょう`;
-        scoreLabel.textContent = `${formatNumber(doubleScore(run))}てん`;
+        scoreLabel.textContent = `${formatGameCount(scoreNow)}てん`;
         help.textContent = 'せいかい！ ぺっとが ふえたよ';
         help.dataset.tone = 'ok';
+        /** v103: 桁到達演出（100/1000/1万/1億/1兆/1京・ゲームは止めない） */
+        const milestone = milestoneFor(pets, claimedMilestones);
+        if (milestone) {
+          claimedMilestones.push(milestone.value);
+          showMilestonePop(`${formatKanjiNumber(milestone.value)}びき たんじょう！`, milestone.se);
+        }
+        /** v103: プレイ中のしんきろく演出 */
+        if (recordChecked && !recordShown && bestBaseline > 0 && scoreNow > bestBaseline) {
+          recordShown = true;
+          showMilestonePop('しんきろく！', 'newRecord');
+        }
       } else {
         playSe('miss');
         updateHearts();
@@ -3618,6 +3645,17 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         if (ended) return;
         run = createDoubleRun({ config, rng, now: Date.now() });
         petLabel.textContent = '1びき';
+        /** v103: 演出のリセット＋しんきろく判定用ベストの取得 */
+        claimedMilestones = [];
+        recordShown = false;
+        recordChecked = false;
+        bestBaseline = 0;
+        childStore.getCoins()
+          .then((snap) => {
+            bestBaseline = Math.max(0, Math.round(Number(snap?.games?.bestByGame?.double) || 0));
+            recordChecked = true;
+          })
+          .catch(() => { recordChecked = false; });
         renderQuestion();
       },
     });
