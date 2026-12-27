@@ -3176,10 +3176,8 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       milestonePop.classList.add('is-pop');
       if (seName) playSe(seName);
     }
-    /** v108: 式はペットフィールドの上に重ねて表示（スペースを有効活用） */
-    const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '—' });
     const canvas = el('canvas', { class: 'double__canvas' });
-    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst, milestonePop, questionLabel]);
+    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst, milestonePop]);
     const timerBar = el('span', { class: 'double__timer-bar' });
     const timerWrap = el('div', { class: 'double__timer' }, [timerBar]);
     const choiceWrap = el('div', { class: 'double__choices', id: 'doubleChoices' });
@@ -3189,6 +3187,8 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       el('div', { class: 'arcade__bar' }, [petLabel, heartLabel]),
       field,
       timerWrap,
+      /** v109: 式はタイマーとボタンの間に大きく表示（ペットのラベルと重ならない） */
+      questionLabel,
       choiceWrap,
       help,
     );

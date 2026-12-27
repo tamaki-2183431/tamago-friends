@@ -6174,7 +6174,7 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 
 .double__field {
   position: relative;
-  height: clamp(200px, 34vh, 280px);
+  height: clamp(160px, 26vh, 220px);
   border-radius: var(--radius-sm);
   background: linear-gradient(180deg, #eef4ff 0%, #fdf6ec 100%);
   border: 1.5px solid var(--line);
@@ -6247,38 +6247,33 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 }
 
 .double__question {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
   margin: 0;
-  padding: 8px 16px;
+  padding: 8px 14px;
   background: rgba(255, 255, 255, 0.94);
   border: 2px solid #d8d2ea;
   border-radius: 999px;
-  font-size: 17px;
+  font-size: clamp(20px, 6vw, 26px);
   font-weight: 700;
   color: #3a3352;
+  text-align: center;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(58, 51, 82, 0.18);
-  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(58, 51, 82, 0.12);
 }
 
 .double__choices {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .double-choice {
   width: 100%;
-  padding: 12px 16px;
+  padding: 12px 14px;
   border: 2px solid #d8d2ea;
   border-radius: 14px;
   background: #ffffff;
   color: #3a3352;
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 700;
   text-align: center;
   white-space: normal;
@@ -6394,9 +6389,9 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   font-weight: 700;
 }
 .double__question.is-long {
-  font-size: 15px;
+  font-size: clamp(15px, 4.6vw, 19px);
 }
 /* v108: 省略しない縦並びボタンに変更 */
 .double-choice.is-long {
-  font-size: 16px;
+  font-size: 18px;
 }
