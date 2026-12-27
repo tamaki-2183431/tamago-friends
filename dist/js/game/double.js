@@ -150,12 +150,12 @@ export function milestoneFor(pets, claimed) {
  * - image は アプリのルートからの 相対パス（ui 側が import.meta.url で解決する）
  */
 export const DOUBLE_WORLDS = [
-  { id: 'golden', name: 'おうごん世界', threshold: 10n ** 12n, image: 'assets/worlds/01_cho_golden.webp' },
-  { id: 'sky', name: 'てんくう世界', threshold: 10n ** 16n, image: 'assets/worlds/02_kei_sky.webp' },
-  { id: 'aurora', name: 'オーロラ世界', threshold: 10n ** 20n, image: 'assets/worlds/03_gai_aurora.webp' },
-  { id: 'cosmos', name: 'うちゅう世界', threshold: 10n ** 48n, image: 'assets/worlds/04_goku_cosmos.webp' },
-  { id: 'dimension', name: 'いじげん世界', threshold: 10n ** 64n, image: 'assets/worlds/05_fukashigi_dimension.webp' },
-  { id: 'creation', name: 'そうせ世界', threshold: 10n ** 68n, image: 'assets/worlds/06_muryoutaisuu_creation.webp' },
+  { id: 'golden', name: 'おうごん世界', threshold: 10n ** 12n, image: 'assets/worlds/01_cho_golden.jpg' },
+  { id: 'sky', name: 'てんくう世界', threshold: 10n ** 16n, image: 'assets/worlds/02_kei_sky.jpg' },
+  { id: 'aurora', name: 'オーロラ世界', threshold: 10n ** 20n, image: 'assets/worlds/03_gai_aurora.jpg' },
+  { id: 'cosmos', name: 'うちゅう世界', threshold: 10n ** 48n, image: 'assets/worlds/04_goku_cosmos.jpg' },
+  { id: 'dimension', name: 'いじげん世界', threshold: 10n ** 64n, image: 'assets/worlds/05_fukashigi_dimension.jpg' },
+  { id: 'creation', name: 'そうせ世界', threshold: 10n ** 68n, image: 'assets/worlds/06_muryoutaisuu_creation.jpg' },
 ];
 
 /** level（ペット=2^level）から いま いる世界の番号。どこにも届いていなければ -1（現行背景のまま） */

@@ -6506,7 +6506,10 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 }
 .double__world-bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 0;
   background-size: cover;
   background-position: center;
@@ -6520,7 +6523,10 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 }
 .double__world-scrim {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.55) 100%);
   pointer-events: none;
@@ -6535,7 +6541,10 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 /* 切替演出レイヤー（到達の瞬間だけ 内容の上に ぱっと 出て消える・操作は妨げない） */
 .double__world-fx {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 5;
   overflow: hidden;
   pointer-events: none;
