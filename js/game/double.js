@@ -81,16 +81,15 @@ export function doubleScore(run) {
  * こどもは単位の大きな数字が大好き — 「115京2921兆5046億684万6976」で達成感を。
  * 4けたごとに区切り、0 の位は飛ばす（1兆0001億 → 1兆1億）。1万未満は今までどおりの数字。
  */
-const KANJI_UNITS = ['', '万', '億', '兆', '京', '垓', '秭', '穣', '溝', '澗', '正', '載', '極', '恒河沙', '阿僧祇', '那由他', '不可思議', '無量大数'];
+const KANJI_UNITS = ['', '万', '億', '兆', '京'];
 export function formatKanjiNumber(value) {
   const number = Math.floor(Math.max(0, Number(value) || 0));
   if (number < 10000) return String(number);
-  /** v107: BigInt で4けた区切りにする（大きい数も桁ぐずれしない。ゲームのペット数は2の累乗で常に正確） */
   const groups = [];
-  let rest = BigInt(number);
-  while (rest > 0n) {
-    groups.push(Number(rest % 10000n));
-    rest /= 10000n;
+  let rest = number;
+  while (rest > 0) {
+    groups.push(rest % 10000);
+    rest = Math.floor(rest / 10000);
   }
   let out = '';
   for (let i = groups.length - 1; i >= 0; i -= 1) {
@@ -98,46 +97,4 @@ export function formatKanjiNumber(value) {
     out += `${groups[i]}${KANJI_UNITS[i] ?? ''}`;
   }
   return out || '0';
-}
-
-/** v103: ゲーム画面の表示用（1万以上は漢字単位で折り返さない。1万未満はカンマ付き） */
-export function formatGameCount(value) {
-  const number = Math.floor(Math.max(0, Number(value) || 0));
-  if (number >= 10000) return formatKanjiNumber(number);
-  return number.toLocaleString('ja-JP');
-}
-
-/** v107: 桁の単位ごとの到達演出リスト（十〜無量大数の20種・小さい順。label は floating point で崩れない正しい表記） */
-export const DOUBLE_MILESTONES = [
-  { value: 10, label: '10', se: 'ms10' },
-  { value: 100, label: '100', se: 'ms100' },
-  { value: 1000, label: '1000', se: 'ms1000' },
-  { value: 1e4, label: '1万', se: 'ms1man' },
-  { value: 1e8, label: '1億', se: 'ms1oku' },
-  { value: 1e12, label: '1兆', se: 'ms1chou' },
-  { value: 1e16, label: '1京', se: 'ms1kei' },
-  { value: 1e20, label: '1垓', se: 'ms1gai' },
-  { value: 1e24, label: '1秭', se: 'ms1jo' },
-  { value: 1e28, label: '1穣', se: 'ms1jou' },
-  { value: 1e32, label: '1溝', se: 'ms1kou' },
-  { value: 1e36, label: '1澗', se: 'ms1kan' },
-  { value: 1e40, label: '1正', se: 'ms1sei' },
-  { value: 1e44, label: '1載', se: 'ms1sai' },
-  { value: 1e48, label: '1極', se: 'ms1goku' },
-  { value: 1e52, label: '1恒河沙', se: 'ms1gousha' },
-  { value: 1e56, label: '1阿僧祇', se: 'ms1asougi' },
-  { value: 1e60, label: '1那由他', se: 'ms1nayuta' },
-  { value: 1e64, label: '1不可思議', se: 'ms1fukashigi' },
-  { value: 1e68, label: '1無量大数', se: 'ms1muryou' },
-];
-
-/** v103: pets匹 が到達した、まだ発表していない最大のマイルストーン。なければ null */
-export function milestoneFor(pets, claimed) {
-  const count = Math.max(0, Math.floor(Number(pets) || 0));
-  const seen = Array.isArray(claimed) ? claimed : [];
-  let hit = null;
-  for (const item of DOUBLE_MILESTONES) {
-    if (count >= item.value && !seen.includes(item.value)) hit = item;
-  }
-  return hit;
 }
