@@ -337,11 +337,15 @@ const SE = {
     tone({ frequency: 698.46, duration: 0.105, type: 'sine', gain: 0.024, delay: 0.015, slideTo: null });
     tone({ frequency: 1396.92, duration: 0.18, type: 'sine', gain: 0.024, delay: 0.305, slideTo: null });
   },
+  /** ばいばいクイズ（v116）: 1万の到達音（JSON調整の16種と同じ作り: 旋律＋きらきら＋べース） */
   ms1man: () => {
-    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.085 });
-    });
-    tone({ frequency: 261.63, duration: 0.5, type: 'sine', gain: 0.05 });
+    tone({ frequency: 523.25, duration: 0.12, type: 'triangle', gain: 0.078 });
+    tone({ frequency: 659.25, duration: 0.12, type: 'triangle', gain: 0.078, delay: 0.085 });
+    tone({ frequency: 783.99, duration: 0.12, type: 'triangle', gain: 0.078, delay: 0.17 });
+    tone({ frequency: 1046.5, duration: 0.35, type: 'triangle', gain: 0.078, delay: 0.255 });
+    tone({ frequency: 1046.5, duration: 0.142, type: 'sine', gain: 0.025, delay: 0.015 });
+    tone({ frequency: 2093, duration: 0.18, type: 'sine', gain: 0.024, delay: 0.27 });
+    tone({ frequency: 261.63, duration: 0.5, type: 'triangle', gain: 0.05, delay: 0.255 });
   },
   /** ばいばいクイズ（v115）: 桁到達音（確定版JSON・3音） */
   ms1oku: () => {
@@ -349,22 +353,36 @@ const SE = {
     tone({ frequency: 554.37, duration: 0.105, type: 'triangle', gain: 0.076, delay: 0.078, slideTo: null });
     tone({ frequency: 739.99, duration: 0.225, type: 'triangle', gain: 0.076, delay: 0.156, slideTo: null });
   },
+  /** ばいばいクイズ（v116）: 1兆の到達音（同上） */
   ms1chou: () => {
-    [523.25, 587.33, 659.25, 783.99, 880].forEach((frequency, index) => {
-      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.075, delay: index * 0.075 });
+    [523.25, 587.33, 659.25, 783.99].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.078, delay: index * 0.08 });
     });
+    tone({ frequency: 880, duration: 0.12, type: 'triangle', gain: 0.078, delay: 0.32 });
+    tone({ frequency: 1046.5, duration: 0.4, type: 'triangle', gain: 0.078, delay: 0.42 });
+    tone({ frequency: 1046.5, duration: 0.142, type: 'sine', gain: 0.025, delay: 0.015 });
+    tone({ frequency: 2093, duration: 0.18, type: 'sine', gain: 0.024, delay: 0.435 });
+    tone({ frequency: 329.63, duration: 0.6, type: 'sine', gain: 0.045, delay: 0.42 });
   },
+  /** ばいばいクイズ（v116）: 1京の到達音（同上） */
   ms1kei: () => {
-    [440, 523.25, 659.25, 783.99, 880].forEach((frequency, index) => {
-      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.08 });
+    [440, 554.37, 659.25, 880].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.078, delay: index * 0.082 });
     });
-    tone({ frequency: 880, duration: 0.7, type: 'sine', gain: 0.045, delay: 0.44 });
+    tone({ frequency: 1108.73, duration: 0.4, type: 'triangle', gain: 0.078, delay: 0.36 });
+    tone({ frequency: 880, duration: 0.142, type: 'sine', gain: 0.024, delay: 0.015 });
+    tone({ frequency: 1760, duration: 0.18, type: 'sine', gain: 0.024, delay: 0.375 });
+    tone({ frequency: 220, duration: 0.55, type: 'triangle', gain: 0.05, delay: 0.36 });
   },
+  /** ばいばいクイズ（v116）: 1垓の到達音（同上） */
   ms1gai: () => {
-    [523.25, 659.25, 783.99, 880, 1046.5].forEach((frequency, index) => {
-      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.075 });
+    [659.25, 783.99, 987.77, 1174.66].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.078, delay: index * 0.08 });
     });
-    tone({ frequency: 1046.5, duration: 0.8, type: 'sine', gain: 0.04, delay: 0.46 });
+    tone({ frequency: 1567.98, duration: 0.45, type: 'triangle', gain: 0.078, delay: 0.34 });
+    tone({ frequency: 1318.51, duration: 0.142, type: 'sine', gain: 0.024, delay: 0.02 });
+    tone({ frequency: 2637.02, duration: 0.18, type: 'sine', gain: 0.022, delay: 0.36 });
+    tone({ frequency: 196, duration: 0.6, type: 'triangle', gain: 0.05, delay: 0.34 });
   },
   /** ばいばいクイズ（v115）: 桁到達音（確定版JSON・6音） */
   ms1jo: () => {

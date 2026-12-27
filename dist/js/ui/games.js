@@ -3182,8 +3182,9 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     let recordChecked = false;
     let recordShown = false;
 
-    function showMilestonePop(text, seName) {
+    function showMilestonePop(text, seName, big = false) {
       milestonePop.textContent = text;
+      milestonePop.classList.toggle('is-big', Boolean(big));
       milestonePop.classList.remove('is-pop');
       void milestonePop.offsetWidth;
       milestonePop.classList.add('is-pop');
@@ -3312,6 +3313,11 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       }
     }
 
+    /** v116: おいわいの画面フラッシュ（1万びき以降・全体を金色にぱっと照らす） */
+    function addFlash() {
+      parts.push({ type: 'flash', t: 0, life: 0.55 });
+    }
+
     function updateHearts() {
       const hearts = run ? run.hearts : config.hearts;
       heartLabel.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, config.hearts - hearts));
@@ -3341,6 +3347,8 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       splitting = true;
       const nowMs = performance.now();
       const baseCount = pets.length;
+      /** v116: 1万びき（2の14じょう）以降は 演出をグレードアップ */
+      const big = run.level >= 14;
       const gridMode = baseCount + spawnCount > config.fullSizePets;
       let cells = null;
       let cellSize = config.petPx;
@@ -3380,6 +3388,12 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         sctx.clearRect(0, 0, width, height);
         baked = 0;
         bakeMore(baseCount);
+        /** v116: 中央から なみのように ぴょんぴょん ねじる（距離で発火をずらす） */
+        if (big && !rm) {
+          for (const pet of pets) {
+            pet.hopAt = nowMs + Math.hypot(pet.x - width / 2, pet.y - height / 2) * 1.1;
+          }
+        }
       } else {
         for (const pet of pets) pet.hopAt = nowMs;
       }
@@ -3401,7 +3415,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
               addPet({ from: { x: src.x + (rng() - 0.5) * 24, y: src.y - 8 }, grow: true });
             }
           }
-          if (step < 24) {
+          if (step < 24 || (big && step < 48)) {
             const at = cells
               ? cells[(baseCount + step * per) % cells.length]
               : parents[step % parents.length];
@@ -3412,6 +3426,13 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         }, Math.round(step * stagger));
       }
       showBurst('ばい！');
+      /** v116: 1万びき以降は ぱっと照らす＋おいわいを3波に */
+      if (big && !rm) {
+        addFlash();
+        addConfetti(48);
+        later(() => { if (!ended) { addConfetti(36); addFlash(); } }, Math.round(config.splitMs * 0.45));
+        later(() => { if (!ended) addConfetti(36); }, Math.round(config.splitMs * 0.8));
+      }
       if (run.level > 0 && run.level % 4 === 0) {
         playSe('mergeBig');
         if (!rm) addConfetti(36);
@@ -3469,15 +3490,19 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         let hop = 0;
         if (pet.hopAt) {
           const hopT = (ts - pet.hopAt) / 380;
-          if (hopT < 1) hop = 14 * Math.sin(hopT * Math.PI);
-          else pet.hopAt = 0;
+          if (hopT >= 1) pet.hopAt = 0;
+          else if (hopT >= 0) hop = 14 * Math.sin(hopT * Math.PI);
         }
         const drawSize = pet.size * scale;
         ctx.drawImage(pet.sprite, pet.x - drawSize / 2, pet.y - drawSize + bob - hop, drawSize, drawSize);
       }
       for (const part of parts) {
         const alpha = Math.max(0, 1 - part.t / part.life);
-        if (part.type === 'ring') {
+        if (part.type === 'flash') {
+          const peak = Math.sin(Math.min(1, part.t / part.life) * Math.PI);
+          ctx.fillStyle = `rgba(255, 224, 130, ${(peak * 0.28).toFixed(3)})`;
+          ctx.fillRect(0, 0, width, height);
+        } else if (part.type === 'ring') {
           ctx.beginPath();
           ctx.strokeStyle = `rgba(124, 92, 240, ${(alpha * 0.6).toFixed(3)})`;
           ctx.lineWidth = 3;
@@ -3571,7 +3596,12 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
           for (const item of DOUBLE_MILESTONES) {
             if (item.value <= milestone.value && !claimedMilestones.includes(item.value)) claimedMilestones.push(item.value);
           }
-          showMilestonePop(`${milestone.label ?? formatKanjiNumber(milestone.value)}びき たんじょう！`, milestone.se);
+          showMilestonePop(`${milestone.label ?? formatKanjiNumber(milestone.value)}びき たんじょう！`, milestone.se, milestone.value >= 10000);
+          /** v116: 1万びき以降の桁到達は おいわいを大きく */
+          if (milestone.value >= 10000 && !rm) {
+            addConfetti(60);
+            addFlash();
+          }
         }
         /** v103: プレイ中のしんきろく演出 */
         if (recordChecked && !recordShown && bestBaseline > 0 && scoreNow > bestBaseline) {
