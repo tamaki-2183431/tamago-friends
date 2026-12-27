@@ -1,0 +1,19 @@
+{
+  "name": "tamago-friends",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "たまごフレンズ — 子どものテスト点数でたまごを孵化させる家族専用PWA（Phase 1・サーバーなし）",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e/run-e2e.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "build": "node tools/build-dist.mjs",
+    "deploy": "node tools/build-dist.mjs && npx wrangler pages deploy dist --project-name tamago-friends --branch=main"
+  },
+  "devDependencies": {
+    "playwright": "^1.64.1"
+  }
+}

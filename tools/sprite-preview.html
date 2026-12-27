@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>たまごフレンズ ドット絵プレビュー（開発用）</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    padding: 18px 20px 24px;
+    background: #fffdf8;
+    color: #3a2b3f;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  h1 { font-size: 15px; margin: 0 0 4px; letter-spacing: .02em; }
+  p.lead { font-size: 11px; color: #7a6a80; margin: 0 0 14px; }
+  table { border-collapse: separate; border-spacing: 0; }
+  th, td { padding: 6px 10px; text-align: center; vertical-align: middle; }
+  thead th { font-size: 10px; color: #7a6a80; font-weight: 700; }
+  tbody th { text-align: left; font-size: 12px; white-space: nowrap; }
+  tbody th small { display: block; font-size: 9.5px; color: #8a7a90; font-weight: 500; }
+  tr + tr td, tr + tr th { border-top: 1px dashed #efe3e8; }
+  .cell-132 canvas { width: 132px; height: 132px; image-rendering: pixelated; }
+  .cell-36 { background: #fffaf0; }
+  .cell-36 canvas { width: 36px; height: 36px; image-rendering: pixelated; }
+  .card {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 8px; border-radius: 12px; background: #fff; border: 1px solid #f0e2e8;
+  }
+  .card span { font-size: 9px; color: #7a6a80; }
+  .swatches { display: flex; gap: 3px; justify-content: center; }
+  .swatches i { width: 10px; height: 10px; border-radius: 3px; display: block; border: 1px solid rgba(0,0,0,.08); }
+</style>
+</head>
+<body>
+<h1>たまごフレンズ ドット絵プレビュー（開発用・デプロイ対象外）</h1>
+<p class="lead">左から ベビー / こども / おとな。各段階 132px（詳細）と 44px 指定＝実効 36px（カード）。24×24 グリッド・整数倍。</p>
+<table id="sheet">
+  <thead>
+    <tr id="head-row"><th></th></tr>
+  </thead>
+  <tbody id="body-rows"></tbody>
+</table>
+<script type="module">
+import { SPECIES } from '../data/pets.js';
+import { PET_DESIGNS } from '../data/pet-designs.js';
+import { drawPet } from '../js/ui/pet-sprite.js';
+
+const CANDIDATES = SPECIES.map((row) => row.id);
+const STAGES = [['baby', 'ベビー'], ['child', 'こども'], ['adult', 'おとな']];
+
+const head = document.getElementById('head-row');
+for (const [, label] of STAGES) {
+  for (const size of ['132px', '36px']) {
+    const th = document.createElement('th');
+    th.textContent = `${label} ${size}`;
+    head.append(th);
+  }
+}
+
+const body = document.getElementById('body-rows');
+for (const id of CANDIDATES) {
+  const species = SPECIES.find((row) => row.id === id);
+  const design = PET_DESIGNS[id];
+  const tr = document.createElement('tr');
+  const th = document.createElement('th');
+  th.innerHTML = `${species.name}<small>${id} / ${design.motif} / ${design.shape} / 目${design.face.eye}・口${design.face.mouth}</small>`;
+  tr.append(th);
+  for (const [stage] of STAGES) {
+    for (const size of [132, 44]) {
+      const td = document.createElement('td');
+      td.className = size === 44 ? 'cell-36' : 'cell-132';
+      if (size === 44) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const canvas = document.createElement('canvas');
+        drawPet(canvas, species, { expression: 'normal', size: 44, stage });
+        card.append(canvas);
+        const name = document.createElement('span');
+        name.textContent = species.name;
+        card.append(name);
+        td.append(card);
+      } else {
+        const canvas = document.createElement('canvas');
+        drawPet(canvas, species, { expression: 'normal', size, stage });
+        td.append(canvas);
+      }
+      tr.append(td);
+    }
+  }
+  const swatchTd = document.createElement('td');
+  body.append(tr);
+
+  const swatchRow = document.createElement('tr');
+  const swatchHead = document.createElement('th');
+  swatchHead.innerHTML = '<small>パレット</small>';
+  swatchRow.append(swatchHead);
+  const palette = design.palette;
+  const colors = [palette.ink, palette.body, palette.highlight, palette.accent, palette.cheek];
+  for (let i = 0; i < 6; i += 1) {
+    const td = document.createElement('td');
+    const wrap = document.createElement('div');
+    wrap.className = 'swatches';
+    for (const color of colors) {
+      const dot = document.createElement('i');
+      dot.style.background = color;
+      wrap.append(dot);
+    }
+    td.append(wrap);
+    swatchRow.append(td);
+  }
+  body.append(swatchRow);
+}
+window.__ready = true;
+</script>
+</body>
+</html>

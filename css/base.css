@@ -785,3 +785,31 @@ body.has-sheet {
 .recovery-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px;font-size:11.5px}
 .recovery-flow__step{padding:4px 9px;border-radius:8px;background:#fdf3e3;border:1px solid #f0dfc2;font-weight:700;color:#8a5a2b}
 .recovery-flow__arrow{color:#c9a97d}
+
+/* v110: シートが画面より高いときは本文をスクロール（ばいばい・つみつみで「あそぶ」が画面外に出る見切れ対策） */
+.sheet {
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+.sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet__head,
+.sheet__foot {
+  flex: 0 0 auto;
+}
+.sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+}
+.sheet__foot {
+  position: sticky;
+  bottom: 0;
+  background: inherit;
+}

@@ -11,6 +11,7 @@
 import { GLASS, ROOM_DOTS, ROOM_PARTS } from '../../data/room-set.js';
 import { SHOP_ART } from '../../data/shop-set.js';
 import { OWNED_ART } from '../../data/owned-set.js';
+import { paintPaintingArt } from './furniture-art.js';
 
 /** 家具の点データ（ショップ商品＋所持品）。ID は重複しない */
 const ITEM_ART = Object.freeze({ ...SHOP_ART, ...OWNED_ART });
@@ -248,6 +249,8 @@ export function paintRoomBackground(canvas, {
  * どちらも無ければ false（ベクターのフォールバックは無い）。
  */
 export function paintItemArt(canvas, item, { cellWidth, cellHeight }) {
+  // 面積パズルの絵画（v96）: がぶち＋ペットの絵（家具アートと同じ入口で描ける）
+  if (item?.painting) return paintPaintingArt(canvas, item, { width: cellWidth, height: cellHeight });
   const part = item?.part ? ROOM_PARTS[item.part] : null;
   const art = item?.art ? ITEM_ART[item.art] : null;
   if (!part && !art) return false;

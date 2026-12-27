@@ -6174,7 +6174,7 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 
 .double__field {
   position: relative;
-  height: clamp(200px, 34vh, 280px);
+  height: clamp(160px, 26vh, 220px);
   border-radius: var(--radius-sm);
   background: linear-gradient(180deg, #eef4ff 0%, #fdf6ec 100%);
   border: 1.5px solid var(--line);
@@ -6247,29 +6247,38 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 }
 
 .double__question {
-  margin: 2px 0 0;
+  margin: 0;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid #d8d2ea;
+  border-radius: 999px;
+  font-size: clamp(20px, 6vw, 26px);
+  font-weight: 700;
+  color: #3a3352;
   text-align: center;
-  font-size: 30px;
-  font-weight: 900;
-  color: var(--ink);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(58, 51, 82, 0.12);
 }
 
 .double__choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .double-choice {
-  min-height: var(--tap);
-  padding: 12px 8px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  font: inherit;
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--ink);
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #d8d2ea;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #3a3352;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
 .double-choice:disabled {
@@ -6300,4 +6309,151 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   font-size: 15px;
   letter-spacing: 2px;
   white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ 面積パズル（v96） */
+.puzzle { display: flex; flex-direction: column; gap: 10px; align-items: center; padding-bottom: 12px; }
+.puzzle__title { font-size: 20px; font-weight: 700; color: #6b5a3e; }
+.puzzle__progress { font-size: 16px; font-weight: 700; color: #6b5a3e; }
+.puzzle__level, .puzzle__hint-label { font-size: 13px; color: #8a7a5e; }
+.puzzle__board { position: relative; width: 288px; height: 240px; background: #fffdf5; border-radius: 12px; box-shadow: inset 0 0 0 3px #d9c49a; overflow: hidden; }
+.puzzle__piece { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.puzzle__piece canvas, .puzzle__piece-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.puzzle__piece canvas { image-rendering: pixelated; }
+.puzzle__piece-svg { pointer-events: none; }
+.puzzle__question-label { font-size: 18px; font-weight: 700; color: #6b5a3e; }
+.puzzle__figure { width: 100%; max-width: 330px; background: #fffdf5; border: 2px solid #e2d4b4; border-radius: 12px; padding: 8px; box-sizing: border-box; }
+.puzzle__figure-svg, .puzzle__transform-svg { display: block; width: 100%; height: auto; }
+.puzzle__transform-svg { max-width: 340px; }
+.puzzle__methods { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.puzzle__expr { font-size: 24px; min-height: 32px; letter-spacing: 1px; }
+.puzzle__choices { display: flex; gap: 10px; justify-content: center; }
+.puzzle__choice { min-width: 72px; font-size: 24px; font-weight: 700; padding: 10px 14px; border-radius: 12px; background: #fff; border: 2px solid #d9c49a; color: #4a3f2e; }
+.puzzle__choice:active { transform: translateY(1px); }
+.puzzle__message { font-size: 15px; color: #b0563c; min-height: 20px; text-align: center; }
+.puzzle__hints { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 340px; }
+.puzzle__hint { font-size: 14px; color: #4a6a8a; background: #eef4fb; border-radius: 8px; padding: 7px 10px; }
+.puzzle__actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.puzzle__transform-done { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.puzzle__dims { font-size: 20px; font-weight: 700; color: #3f9e63; }
+.puzzle__complete-title { font-size: 26px; font-weight: 700; color: #d98a2b; }
+.puzzle__complete-frame { background: #fff6e5; border: 6px solid #8a5a2b; border-radius: 8px; padding: 8px; }
+.puzzle__complete-note { font-size: 14px; color: #6b5a3e; text-align: center; max-width: 320px; }
+.puzzle__levelup { font-size: 15px; font-weight: 700; color: #b07a2b; background: #fdf3dd; border-radius: 10px; padding: 10px; max-width: 320px; text-align: center; }
+
+
+/* v103: ばいばいクイズ 桁到達・しんきろく演出 */
+.double__milestone {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%) scale(0.4);
+  margin: 0;
+  padding: 0.3em 0.75em;
+  border-radius: 999px;
+  background: rgba(255, 253, 245, 0.94);
+  border: 3px solid #f0c968;
+  color: #6b5327;
+  font-size: clamp(20px, 6vw, 30px);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.double__milestone.is-pop {
+  animation: doubleMilestonePop 1.4s ease-out forwards;
+}
+@keyframes doubleMilestonePop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  30% { transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+}
+/* v103: 桁が長くなってもゲーム上部の数字が折り返さない */
+.arcade__bar .arcade__stat {
+  white-space: nowrap;
+}
+
+/* v103: 結果のすうじを大きく（こどもでも よみやすい・--big は既存のまま） */
+.game-result__score:not(.game-result__score--big) {
+  font-size: calc(15px * 1.4);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* v107: ばいばいクイズ すうじまわりの整理 */
+#doublePets {
+  font-size: clamp(16px, 4.6vw, 22px);
+  font-weight: 700;
+}
+.double__question.is-long {
+  font-size: clamp(15px, 4.6vw, 19px);
+}
+/* v108: 省略しない縦並びボタンに変更 */
+.double-choice.is-long {
+  font-size: 18px;
+}
+
+/* v110: シートが画面より高いときは本文をスクロール（ばいばい・つみつみで「あそぶ」が画面外に出る見切れ対策） */
+.sheet {
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+.sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet__head,
+.sheet__foot {
+  flex: 0 0 auto;
+}
+.sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+}
+.sheet__foot {
+  position: sticky;
+  bottom: 0;
+  background: inherit;
+}
+
+/* v111: ゲームシート内でもスクロールできるように（v110の続き）。
+   .game-zoom-lock の touch-action: none だと本文が縦スクロールできず、
+   内容の高いシート（ばいばいクイズ）で「あそぶ」が押せないままになる。
+   pan-y は 縦スクロールのみ許可し、ピンチズーム・ダブルタップズーム・横スクロールは引き続き止める。
+   2本指の touchmove は game-zoom.js 側でも preventDefault するので iOS PWA の漏れも従来どおり塞ぐ。 */
+.game-zoom-lock {
+  touch-action: pan-y;
+}
+.game-zoom-lock .sheet__body {
+  touch-action: pan-y;
+}
+
+/* v112: ばいばいクイズのシート内容を圧縮して、スクロールしなくても画面に収まるようにする
+   （つみつみと同じ状態。端末が古いCSSの間も「あそぶ」まで届くように・フィールドを低く・余白を詰める） */
+.double {
+  gap: 8px;
+}
+.double__field {
+  height: clamp(140px, 22vh, 190px);
+}
+.double__question {
+  padding: 6px 12px;
+}
+.double-choice {
+  padding: 10px 14px;
+}
+
+/* v113: countdown レイヤー（position:absolute）の基準をゲーム画面内に限定する。
+   .double に position がないとシート全体・オーバーレイ基準になり、
+   端末によってはゲーム本体が見えなくなるため。 */
+.double {
+  position: relative;
 }

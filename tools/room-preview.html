@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>部屋セット プレビュー（開発用）</title>
+<style>
+  body { margin: 0; background: #ffffff; }
+  canvas { display: block; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<script type="module">
+  import { paintRoomBackground, paintItemArt, paintClockHands, ART_WIDTH, ART_HEIGHT, CLOCK } from '../js/ui/room-art.js';
+  import { FURNITURE } from '../data/room.js';
+  import { findShopItem } from '../data/shop.js';
+
+  const TILE = 44;
+
+  /** 背景＋家具＋時計の針を1枚に合成する（画素比較用） */
+  const LIGHT = {
+    morning: { color: '#FFCBB0', opacity: 0.1, lamp: 0.25 },
+    day: { color: null, opacity: 0, lamp: 0 },
+    evening: { color: '#FF9152', opacity: 0.16, lamp: 0.7 },
+    night: { color: '#1F2A57', opacity: 0.45, lamp: 1 },
+  };
+  const WEATHER_TINT = {
+    sunny: null,
+    cloudy: { color: '#94A5BC', opacity: 0.1 },
+    rain: { color: '#5F7189', opacity: 0.18 },
+    snow: { color: '#E9F3FF', opacity: 0.14 },
+  };
+
+  /** CSS の照明オーバーレイ（時間帯 → 天気 → ランプ）を canvas に同じ順で重ねる */
+  function applyLighting(ctx, { period, weather, screens }) {
+    const width = 528 * screens;
+    const glass = { x: 186, y: 10, w: 156, h: 100 };
+    const paintTint = (color, opacity) => {
+      if (!color || !opacity) return;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = color;
+      for (let screen = 0; screen < screens; screen += 1) {
+        const dx = screen * 528;
+        ctx.fillRect(dx, 0, glass.x, 352);
+        ctx.fillRect(dx + glass.x + glass.w, 0, 528 - (glass.x + glass.w), 352);
+        ctx.fillRect(dx + glass.x, glass.y + glass.h, glass.w, 352 - (glass.y + glass.h));
+      }
+      ctx.restore();
+    };
+    const light = LIGHT[period] ?? LIGHT.day;
+    const tint = WEATHER_TINT[weather] ?? null;
+    paintTint(light.color, light.opacity);
+    if (tint) paintTint(tint.color, tint.opacity);
+    if (light.lamp > 0) {
+      const cx = 238;
+      const cy = 148;
+      const radius = 84;
+      ctx.save();
+      ctx.globalAlpha = light.lamp;
+      ctx.globalCompositeOperation = 'screen';
+      const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      gradient.addColorStop(0, 'rgba(255,217,138,0.55)');
+      gradient.addColorStop(0.38, 'rgba(255,217,138,0.26)');
+      gradient.addColorStop(0.72, 'rgba(255,217,138,0)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  window.__render = ({ period = 'day', weather = 'sunny', screens = 1, clockNow = null, furniture = null, wallpaper = null, floor = null, lighting = false } = {}) => {
+    const canvas = document.getElementById('bg');
+    canvas.width = ART_WIDTH * screens;
+    canvas.height = ART_HEIGHT;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const bg = document.createElement('canvas');
+    paintRoomBackground(bg, { period, weather, screens, wallpaper: findShopItem(wallpaper), floor: findShopItem(floor) });
+    ctx.drawImage(bg, 0, 0);
+
+    const placements = furniture ?? FURNITURE.map((item) => ({ itemId: item.id, col: item.col, row: item.row, layer: item.layer }));
+    for (const entry of placements) {
+      const item = findShopItem(entry.itemId);
+      if (!item) continue;
+      const art = document.createElement('canvas');
+      const w = item.w * TILE;
+      const h = item.h * TILE;
+      if (!paintItemArt(art, item, { cellWidth: w, cellHeight: h })) continue;
+      ctx.drawImage(art, entry.col * TILE, entry.row * TILE);
+      if (item.clock) {
+        const hands = document.createElement('canvas');
+        paintClockHands(hands, clockNow ?? Date.now());
+        const [ox, oy] = item.partOffset ?? [0, 0];
+        ctx.drawImage(hands, entry.col * TILE + ox * 2, entry.row * TILE + oy * 2);
+      }
+    }
+    if (lighting) applyLighting(ctx, { period, weather, screens });
+    return canvas.toDataURL('image/png');
+  };
+
+  /** 初期配置（--placed の比較で「置いた状態」を作るのに使う） */
+  window.__baseFurniture = FURNITURE.map((item) => ({ itemId: item.id, col: item.col, row: item.row, layer: item.layer }));
+
+  window.__ready = true;
+</script>
+</body>
+</html>

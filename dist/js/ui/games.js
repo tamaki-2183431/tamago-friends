@@ -70,7 +70,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
-import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber } from '../game/double.js';
+import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor, DOUBLE_MILESTONES } from '../game/double.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -104,6 +104,7 @@ function mergeSpriteCanvas(petId) {
   return canvas;
 }
 import { arcadeFinale, renderGameResult } from './game-result.js';
+import { openPuzzleGame } from './puzzle.js';
 import { runCountdown } from './countdown.js';
 import { clear, el, formatNumber, guarded, mount, openSheet, toast } from './dom.js';
 import { lockGameZoom } from './game-zoom.js';
@@ -227,6 +228,7 @@ export async function openGamesSheet({ onChanged = null, rng = Math.random, lott
     else if (gameId === 'rhythm') void openRhythmGame(shared);
     else if (gameId === 'merge') void openMergeGame(shared);
     else if (gameId === 'double') void openDoubleGame(shared);
+    else if (gameId === 'puzzle') void openPuzzleGame(shared);
   };
 
   const readyCount = GAMES.filter((game) => game.ready === true).length;
@@ -1859,6 +1861,8 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, howtoBtn]), field);
 
     function setupCanvas() {
+      /** v113: canvas が作れない端末でもゲームを続けられるように */
+      if (!ctx || !sctx) return;
       const rect = field.getBoundingClientRect();
       width = Math.max(120, Math.round(rect.width) || 300);
       height = Math.max(240, Math.round(rect.height) || 420);
@@ -3135,7 +3139,18 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     },
   });
 
+  /** v113: 端末固有のエラーでシートが空のまま固まらないようにする。エラーは保護者に見える形で通知 */
   function play() {
+    try {
+      playInner();
+    } catch (error) {
+      console.error(error);
+      toast(`ばいばいクイズでエラー: ${error?.message ?? error}`, { duration: 15000 });
+      help.textContent = 'エラーが でたよ。もういちど あそぶをおしてください';
+    }
+  }
+
+  function playInner() {
     stop();
     countdown?.cancel();
     countdown = null;
@@ -3157,22 +3172,37 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     };
 
     const petLabel = el('p', { class: 'arcade__stat', id: 'doublePets', text: '1びき' });
-    const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'doubleScore', text: '0てん' });
     const heartLabel = el('p', { class: 'double__hearts', id: 'doubleHearts', text: '' });
     const countLabel = el('p', { class: 'double__count', id: 'doubleCount', text: '' });
     const burst = el('p', { class: 'double__burst', text: '' });
+    /** v103: 桁到達・しんきろく演出（ゲームは止めない） */
+    const milestonePop = el('p', { class: 'double__milestone', text: '' });
+    let claimedMilestones = [];
+    let bestBaseline = 0;
+    let recordChecked = false;
+    let recordShown = false;
+
+    function showMilestonePop(text, seName) {
+      milestonePop.textContent = text;
+      milestonePop.classList.remove('is-pop');
+      void milestonePop.offsetWidth;
+      milestonePop.classList.add('is-pop');
+      if (seName) playSe(seName);
+    }
+    /** v114: v109で mount() に渡すだけ の宣言が抜けていた（ばいばいクイズが起動即落ちする根本原因）。 */
+    const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '' });
     const canvas = el('canvas', { class: 'double__canvas' });
-    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst]);
+    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst, milestonePop]);
     const timerBar = el('span', { class: 'double__timer-bar' });
     const timerWrap = el('div', { class: 'double__timer' }, [timerBar]);
-    const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '—' });
     const choiceWrap = el('div', { class: 'double__choices', id: 'doubleChoices' });
     const help = el('p', { class: 'arcade__help muted small', id: 'doubleHelp', text: '' });
 
     mount(view,
-      el('div', { class: 'arcade__bar' }, [petLabel, scoreLabel, heartLabel]),
+      el('div', { class: 'arcade__bar' }, [petLabel, heartLabel]),
       field,
       timerWrap,
+      /** v109: 式はタイマーとボタンの間に大きく表示（ペットのラベルと重ならない） */
       questionLabel,
       choiceWrap,
       help,
@@ -3470,18 +3500,26 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
 
     function renderQuestion() {
       const question = run.question;
-      questionLabel.textContent = `${formatNumber(question.a)} + ${formatNumber(question.b)} = ？`;
+      /** v108: 式を「◯ ×2 =？」に簡略化して読みやすく */
+      const questionText = `${formatGameCount(question.a)} ×2 = ？`;
+      questionLabel.textContent = questionText;
+      questionLabel.classList.toggle('is-long', questionText.length >= 14);
       run.deadline = Date.now() + config.questionMs;
       questionActive = true;
       timerBar.style.transform = 'scaleX(1)';
       timerWrap.dataset.urgent = '0';
       clear(choiceWrap);
-      choiceNodes = question.choices.map((value) => el('button', {
-        class: 'double-choice',
-        type: 'button',
-        text: formatNumber(value),
-        onclick: guarded(() => choose(value)),
-      }));
+      choiceNodes = question.choices.map((value) => {
+        const label = formatGameCount(value);
+        const node = el('button', {
+          class: 'double-choice',
+          type: 'button',
+          text: label,
+          onclick: guarded(() => choose(value)),
+        });
+        if (label.length >= 8) node.classList.add('is-long');
+        return node;
+      });
       for (const node of choiceNodes) choiceWrap.append(node);
       help.textContent = 'こたえを えらんでね';
       help.dataset.tone = '';
@@ -3521,11 +3559,25 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       if (result.correct) {
         playSe('doubleOk');
         splitAll();
-        petLabel.textContent = `${formatNumber(2 ** run.level)}びき`;
+        const pets = 2 ** run.level;
+        const scoreNow = doubleScore(run);
+        petLabel.textContent = `${formatGameCount(pets)}びき`;
         countLabel.textContent = `2の${run.level}じょう`;
-        scoreLabel.textContent = `${formatNumber(doubleScore(run))}てん`;
         help.textContent = 'せいかい！ ぺっとが ふえたよ';
         help.dataset.tone = 'ok';
+        /** v103: 桁到達演出（100/1000/1万/1億/1兆/1京・ゲームは止めない） */
+        const milestone = milestoneFor(pets, claimedMilestones);
+        if (milestone) {
+          for (const item of DOUBLE_MILESTONES) {
+            if (item.value <= milestone.value && !claimedMilestones.includes(item.value)) claimedMilestones.push(item.value);
+          }
+          showMilestonePop(`${milestone.label ?? formatKanjiNumber(milestone.value)}びき たんじょう！`, milestone.se);
+        }
+        /** v103: プレイ中のしんきろく演出 */
+        if (recordChecked && !recordShown && bestBaseline > 0 && scoreNow > bestBaseline) {
+          recordShown = true;
+          showMilestonePop('しんきろく！', 'newRecord');
+        }
       } else {
         playSe('miss');
         updateHearts();
@@ -3575,11 +3627,10 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       renderGameResult(view, {
         prefix: 'double',
         score,
-        scoreText: `${formatNumber(score)}ひき`,
-        /** v95: アラビア数字の下に漢字単位のよみを併記（こどもが単位の大きさで達成感を感じる） */
-        scoreSub: `${formatKanjiNumber(score)}ひき`,
+        /** v100: スコアは漢字単位の1行だけ（数字だけの表記は重複なので出さない） */
+        scoreText: `${formatKanjiNumber(score)}ひき`,
         unit: 'ひき',
-        bestSub: `${formatKanjiNumber(score)}ひき`,
+        bestKanji: true,
         infoText: level > 0
           ? `${level}もん せいかいで 2の${level}じょうひき になったよ`
           : '0もん せいかい',
@@ -3617,6 +3668,17 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         if (ended) return;
         run = createDoubleRun({ config, rng, now: Date.now() });
         petLabel.textContent = '1びき';
+        /** v103: 演出のリセット＋しんきろく判定用ベストの取得 */
+        claimedMilestones = [];
+        recordShown = false;
+        recordChecked = false;
+        bestBaseline = 0;
+        childStore.getCoins()
+          .then((snap) => {
+            bestBaseline = Math.max(0, Math.round(Number(snap?.games?.bestByGame?.double) || 0));
+            recordChecked = true;
+          })
+          .catch(() => { recordChecked = false; });
         renderQuestion();
       },
     });

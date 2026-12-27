@@ -45,10 +45,14 @@ export const DEFAULT_ITEM_IDS = Object.freeze(['hajimari-rug', 'bed-1', 'desk-1'
 export const UNPLACED_ITEM_IDS = Object.freeze(['gohanbachi', 'ball']);
 
 import { ALL_ITEMS, INITIAL_ITEMS, OWNED_ITEMS, SHOP_ITEMS } from './shop-catalog.js';
+import { PAINTING_ITEMS } from './puzzle.js';
 
 export { SHOP_ITEMS, INITIAL_ITEMS, OWNED_ITEMS, ALL_ITEMS };
 
-const BY_ID = new Map(ALL_ITEMS.map((item) => [item.id, item]));
+/** カタログ + 面積パズルの絵画（がかけは商品ではないのでショップには並ばない） */
+const CATALOG = [...ALL_ITEMS, ...PAINTING_ITEMS];
+
+const BY_ID = new Map(CATALOG.map((item) => [item.id, item]));
 
 export function findShopItem(itemId) {
   return BY_ID.get(itemId) ?? null;
@@ -69,11 +73,11 @@ export const FLOOR_ITEMS = Object.freeze(SHOP_ITEMS.filter((item) => item.surfac
 export const DEFAULT_WALLPAPER = 'wall-default';
 export const DEFAULT_FLOOR = 'floor-default';
 
-/** 家具として部屋に置ける商品か（surface / accessory は置かない・絵が無いものも置かない） */
+/** 家具として部屋に置ける商品か（surface / accessory は置かない・絵が無いものも置かない。がかけは描けるので置ける） */
 export function isPlaceable(item) {
   if (!item) return false;
   if (item.layer !== LAYERS.FLOOR && item.layer !== LAYERS.WALL && item.layer !== LAYERS.RUG) return false;
-  return Boolean(item.art || item.part);
+  return Boolean(item.art || item.part || item.painting);
 }
 
 /** カテゴリの表示名 */

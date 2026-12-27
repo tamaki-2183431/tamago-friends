@@ -259,6 +259,125 @@ const SE = {
       });
     }
   },
+  /** ばいばいクイズ（v107）: 桁の単位ごとの専用メロディ（十〜無量大数の20種。まろやかな三角波・正弦波のみで、単位が上がるほど旋律が長くなる） */
+  ms10: () => {
+    tone({ frequency: 523.25, duration: 0.12, type: 'triangle', gain: 0.07 });
+    tone({ frequency: 659.25, duration: 0.16, type: 'triangle', gain: 0.07, delay: 0.09 });
+  },
+  ms100: () => {
+    [523.25, 659.25, 783.99].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.07, delay: index * 0.08 });
+    });
+  },
+  ms1000: () => {
+    [392, 523.25, 659.25].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.07, delay: index * 0.09 });
+    });
+  },
+  ms1man: () => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.085 });
+    });
+    tone({ frequency: 261.63, duration: 0.5, type: 'sine', gain: 0.05 });
+  },
+  ms1oku: () => {
+    [659.25, 783.99, 1046.5, 880].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.085 });
+    });
+    tone({ frequency: 329.63, duration: 0.55, type: 'sine', gain: 0.05, delay: 0.08 });
+  },
+  ms1chou: () => {
+    [523.25, 587.33, 659.25, 783.99, 880].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.075, delay: index * 0.075 });
+    });
+  },
+  ms1kei: () => {
+    [440, 523.25, 659.25, 783.99, 880].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.08 });
+    });
+    tone({ frequency: 880, duration: 0.7, type: 'sine', gain: 0.045, delay: 0.44 });
+  },
+  ms1gai: () => {
+    [523.25, 659.25, 783.99, 880, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.075 });
+    });
+    tone({ frequency: 1046.5, duration: 0.8, type: 'sine', gain: 0.04, delay: 0.46 });
+  },
+  ms1jo: () => {
+    [523.25, 659.25, 523.25, 783.99, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.075, delay: index * 0.08 });
+    });
+  },
+  ms1jou: () => {
+    [587.33, 783.99, 880, 1046.5, 1174.66].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.075, delay: index * 0.075 });
+    });
+    tone({ frequency: 293.66, duration: 0.6, type: 'sine', gain: 0.045 });
+  },
+  ms1kou: () => {
+    [659.25, 587.33, 523.25, 659.25, 783.99].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.075, delay: index * 0.08 });
+    });
+  },
+  ms1kan: () => {
+    [392, 440, 523.25, 587.33, 659.25].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.08 });
+    });
+  },
+  ms1sei: () => {
+    [523.25, 659.25, 587.33, 783.99].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.13, type: 'triangle', gain: 0.075, delay: index * 0.085 });
+    });
+    tone({ frequency: 392, duration: 0.55, type: 'sine', gain: 0.045 });
+  },
+  ms1sai: () => {
+    [783.99, 880, 1046.5, 1174.66, 1318.51].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.07, delay: index * 0.07 });
+    });
+  },
+  ms1goku: () => {
+    tone({ frequency: 523.25, duration: 0.18, type: 'triangle', gain: 0.08 });
+    tone({ frequency: 783.99, duration: 0.22, type: 'triangle', gain: 0.08, delay: 0.14 });
+    tone({ frequency: 1046.5, duration: 0.9, type: 'sine', gain: 0.05, delay: 0.3 });
+  },
+  ms1gousha: () => {
+    [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.11, type: 'triangle', gain: 0.07, delay: index * 0.07 });
+    });
+  },
+  ms1asougi: () => {
+    [1046.5, 880, 783.99, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.07, delay: index * 0.08 });
+    });
+  },
+  ms1nayuta: () => {
+    [659.25, 783.99, 880, 1046.5, 1174.66, 1318.51].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.07, delay: index * 0.075 });
+    });
+    tone({ frequency: 329.63, duration: 0.7, type: 'sine', gain: 0.045 });
+  },
+  ms1fukashigi: () => {
+    [440, 523.25, 659.25, 880, 1046.5].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.14, type: 'triangle', gain: 0.075, delay: index * 0.09 });
+    });
+    tone({ frequency: 1760, duration: 0.7, type: 'sine', gain: 0.035, delay: 0.5 });
+  },
+  ms1muryou: () => {
+    [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.12, type: 'triangle', gain: 0.07, delay: index * 0.08 });
+    });
+    tone({ frequency: 261.63, duration: 1.2, type: 'sine', gain: 0.05 });
+    tone({ frequency: 2093, duration: 0.9, type: 'sine', gain: 0.035, delay: 0.72 });
+  },
+  /** ばいばいクイズ（v103）: プレイ中のしんきろく音（キラキラ上がってポーン） */
+  newRecord: () => {
+    [783.99, 987.77, 1174.66, 1567.98].forEach((frequency, index) => {
+      tone({ frequency, duration: 0.09, type: 'sine', gain: 0.07, delay: index * 0.06 });
+    });
+    tone({ frequency: 2093, duration: 0.6, type: 'triangle', gain: 0.07, delay: 0.28 });
+    tone({ frequency: 2637, duration: 0.5, type: 'sine', gain: 0.04, delay: 0.34 });
+  },
+
 };
 
 export function playSe(name, ...args) {

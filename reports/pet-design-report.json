@@ -1,0 +1,2949 @@
+{
+  "generatedAt": "2026-10-26T16:26:47.236Z",
+  "source": "designs-20.md（第3弾・確定版）",
+  "sprite": {
+    "size": 24,
+    "stageHeights": {
+      "baby": 14,
+      "child": 16,
+      "adult": 17
+    },
+    "headRows": 10,
+    "bodyRows": {
+      "baby": 4,
+      "child": 6,
+      "adult": 7
+    },
+    "headTop": {
+      "baby": 8,
+      "child": 6,
+      "adult": 5
+    },
+    "footRow": 21
+  },
+  "checks": {
+    "speciesCount": true,
+    "gridIsDesignSource": true,
+    "idsAndNamesUnchanged": true,
+    "height141617": true,
+    "headRows10": true,
+    "headTop865": true,
+    "bodyRows467": true,
+    "footRow21": true,
+    "rows2223Empty": true,
+    "accessoryTopInside": true,
+    "mirrorSymmetry": true,
+    "oddWidth": true,
+    "rightEyeNoHoles": true,
+    "eyesFiveKinds": true,
+    "mouthsFourKinds": true,
+    "eyeMouthCombos20": true,
+    "shapes8Max4": true,
+    "distinct60Grids": true,
+    "all190PairsDistinct": true,
+    "minPairSilhouette": 4,
+    "minStageDiff": 14,
+    "sameShapeHue": [
+      "inu-usagi"
+    ],
+    "pastelOutlineOk": true,
+    "expressionAsymmetry": {
+      "happy": 0,
+      "good": 0,
+      "tired": 0,
+      "bad": 0,
+      "sleep": 60
+    }
+  },
+  "counts": {
+    "species": 20,
+    "pairs": 190,
+    "shapes": {
+      "S1": 2,
+      "S7": 3,
+      "S8": 2,
+      "S4": 4,
+      "S6": 2,
+      "S3": 2,
+      "S5": 3,
+      "S2": 2
+    },
+    "eyes": [
+      "A",
+      "C",
+      "E",
+      "B",
+      "D"
+    ],
+    "mouths": [
+      1,
+      3,
+      2,
+      4
+    ]
+  },
+  "closestPairs": [
+    {
+      "a": "poko",
+      "b": "shiro",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 4,
+        "child": 4,
+        "adult": 8
+      },
+      "grayscaleDiff": {
+        "baby": 0.023,
+        "child": 0.027,
+        "adult": 0.033
+      },
+      "minAdultSilhouette": 4
+    },
+    {
+      "a": "poko",
+      "b": "kuri",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 4,
+        "child": 8,
+        "adult": 12
+      },
+      "grayscaleDiff": {
+        "baby": 0.101,
+        "child": 0.116,
+        "adult": 0.127
+      },
+      "minAdultSilhouette": 4
+    },
+    {
+      "a": "poko",
+      "b": "tori",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 4,
+        "child": 12,
+        "adult": 16
+      },
+      "grayscaleDiff": {
+        "baby": 0.082,
+        "child": 0.095,
+        "adult": 0.104
+      },
+      "minAdultSilhouette": 4
+    },
+    {
+      "a": "shiro",
+      "b": "kuri",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 4,
+        "child": 8,
+        "adult": 12
+      },
+      "grayscaleDiff": {
+        "baby": 0.095,
+        "child": 0.107,
+        "adult": 0.122
+      },
+      "minAdultSilhouette": 4
+    },
+    {
+      "a": "hane",
+      "b": "hoshi",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 4,
+        "child": 4,
+        "adult": 8
+      },
+      "grayscaleDiff": {
+        "baby": 0.054,
+        "child": 0.06,
+        "adult": 0.071
+      },
+      "minAdultSilhouette": 4
+    },
+    {
+      "a": "shiro",
+      "b": "hoshi",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 8,
+        "child": 8,
+        "adult": 8
+      },
+      "grayscaleDiff": {
+        "baby": 0.092,
+        "child": 0.105,
+        "adult": 0.11
+      },
+      "minAdultSilhouette": 8
+    },
+    {
+      "a": "shiro",
+      "b": "tori",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 8,
+        "child": 16,
+        "adult": 24
+      },
+      "grayscaleDiff": {
+        "baby": 0.07,
+        "child": 0.084,
+        "adult": 0.094
+      },
+      "minAdultSilhouette": 8
+    },
+    {
+      "a": "kuri",
+      "b": "hane",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 8,
+        "child": 12,
+        "adult": 12
+      },
+      "grayscaleDiff": {
+        "baby": 0.062,
+        "child": 0.074,
+        "adult": 0.08
+      },
+      "minAdultSilhouette": 8
+    },
+    {
+      "a": "kuri",
+      "b": "tori",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 8,
+        "child": 16,
+        "adult": 24
+      },
+      "grayscaleDiff": {
+        "baby": 0.053,
+        "child": 0.066,
+        "adult": 0.08
+      },
+      "minAdultSilhouette": 8
+    },
+    {
+      "a": "mizu",
+      "b": "kumo",
+      "sameShape": true,
+      "silhouetteDiff": {
+        "baby": 8,
+        "child": 20,
+        "adult": 28
+      },
+      "grayscaleDiff": {
+        "baby": 0.035,
+        "child": 0.056,
+        "adult": 0.067
+      },
+      "minAdultSilhouette": 8
+    },
+    {
+      "a": "hoshi",
+      "b": "usagi",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 8,
+        "child": 8,
+        "adult": 8
+      },
+      "grayscaleDiff": {
+        "baby": 0.095,
+        "child": 0.104,
+        "adult": 0.109
+      },
+      "minAdultSilhouette": 8
+    },
+    {
+      "a": "poko",
+      "b": "hane",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 12,
+        "child": 16,
+        "adult": 20
+      },
+      "grayscaleDiff": {
+        "baby": 0.083,
+        "child": 0.093,
+        "adult": 0.105
+      },
+      "minAdultSilhouette": 12
+    }
+  ],
+  "closestGrayscalePairs": [
+    {
+      "a": "poko",
+      "b": "shiro",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 4,
+        "child": 4,
+        "adult": 8
+      },
+      "grayscaleDiff": {
+        "baby": 0.023,
+        "child": 0.027,
+        "adult": 0.033
+      },
+      "minAdultSilhouette": 4
+    },
+    {
+      "a": "tono",
+      "b": "suna",
+      "sameShape": true,
+      "silhouetteDiff": {
+        "baby": 16,
+        "child": 20,
+        "adult": 20
+      },
+      "grayscaleDiff": {
+        "baby": 0.032,
+        "child": 0.036,
+        "adult": 0.038
+      },
+      "minAdultSilhouette": 16
+    },
+    {
+      "a": "kuri",
+      "b": "hoshi",
+      "sameShape": true,
+      "silhouetteDiff": {
+        "baby": 12,
+        "child": 16,
+        "adult": 20
+      },
+      "grayscaleDiff": {
+        "baby": 0.033,
+        "child": 0.04,
+        "adult": 0.051
+      },
+      "minAdultSilhouette": 12
+    },
+    {
+      "a": "mizu",
+      "b": "kumo",
+      "sameShape": true,
+      "silhouetteDiff": {
+        "baby": 8,
+        "child": 20,
+        "adult": 28
+      },
+      "grayscaleDiff": {
+        "baby": 0.035,
+        "child": 0.056,
+        "adult": 0.067
+      },
+      "minAdultSilhouette": 8
+    },
+    {
+      "a": "poko",
+      "b": "usagi",
+      "sameShape": false,
+      "silhouetteDiff": {
+        "baby": 20,
+        "child": 20,
+        "adult": 24
+      },
+      "grayscaleDiff": {
+        "baby": 0.037,
+        "child": 0.039,
+        "adult": 0.044
+      },
+      "minAdultSilhouette": 20
+    },
+    {
+      "a": "muni",
+      "b": "kaze",
+      "sameShape": true,
+      "silhouetteDiff": {
+        "baby": 20,
+        "child": 28,
+        "adult": 34
+      },
+      "grayscaleDiff": {
+        "baby": 0.043,
+        "child": 0.056,
+        "adult": 0.064
+      },
+      "minAdultSilhouette": 20
+    },
+    {
+      "a": "shiro",
+      "b": "usagi",
+      "sameShape": true,
+      "silhouetteDiff": {
+        "baby": 16,
+        "child": 16,
+        "adult": 16
+      },
+      "grayscaleDiff": {
+        "baby": 0.044,
+        "child": 0.049,
+        "adult": 0.052
+      },
+      "minAdultSilhouette": 16
+    },
+    {
+      "a": "hane",
+      "b": "tori",
+      "sameShape": true,
+      "silhouetteDiff": {
+        "baby": 16,
+        "child": 24,
+        "adult": 32
+      },
+      "grayscaleDiff": {
+        "baby": 0.044,
+        "child": 0.053,
+        "adult": 0.062
+      },
+      "minAdultSilhouette": 16
+    }
+  ],
+  "sameShapeHues": [
+    {
+      "shape": "S4",
+      "a": "shiro",
+      "b": "neko",
+      "hueDiff": 32,
+      "lightnessDiff": 0.13
+    },
+    {
+      "shape": "S4",
+      "a": "inu",
+      "b": "usagi",
+      "hueDiff": 1,
+      "lightnessDiff": 0.14
+    },
+    {
+      "shape": "S7",
+      "a": "poko",
+      "b": "momiji",
+      "hueDiff": 35,
+      "lightnessDiff": 0.05
+    },
+    {
+      "shape": "S8",
+      "a": "muni",
+      "b": "kaze",
+      "hueDiff": 21,
+      "lightnessDiff": 0.02
+    }
+  ],
+  "species": [
+    {
+      "id": "mochi",
+      "name": "モチモチ",
+      "personality": "laidback",
+      "motif": "おもち",
+      "kind": "食べ物",
+      "shape": "S1",
+      "shapeLabel": "まる（真円）",
+      "eye": "A",
+      "eyeLabel": "丸",
+      "mouth": 1,
+      "mouthLabel": "ω",
+      "palette": {
+        "ink": "#A2576B",
+        "body": "#FFD3DE",
+        "highlight": "#FFF2F6",
+        "accent": "#FFE9B0",
+        "cheek": "#F58AA5"
+      },
+      "bodyColor": {
+        "hex": "#FFD3DE",
+        "h": 345,
+        "s": 1,
+        "l": 0.91
+      },
+      "outlineContrastOnCard": 4.91,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 12,
+          "eyeLeft": 6,
+          "eyeRight": 14,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 17,
+          "accessory": null,
+          "fill": 242,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 10,
+          "eyeLeft": 6,
+          "eyeRight": 14,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 15,
+          "accessory": null,
+          "fill": 264,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 9,
+          "eyeLeft": 6,
+          "eyeRight": 14,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 280,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 58,
+        "childAdult": 24
+      }
+    },
+    {
+      "id": "poko",
+      "name": "ポコ",
+      "personality": "bright",
+      "motif": "たまごの殻",
+      "kind": "食べ物",
+      "shape": "S7",
+      "shapeLabel": "葉（ギザ輪郭）",
+      "eye": "A",
+      "eyeLabel": "丸",
+      "mouth": 3,
+      "mouthLabel": "直線",
+      "palette": {
+        "ink": "#A8783F",
+        "body": "#FFF6C6",
+        "highlight": "#FFFAE8",
+        "accent": "#FFC55C",
+        "cheek": "#FFB99A"
+      },
+      "bodyColor": {
+        "hex": "#FFF6C6",
+        "h": 51,
+        "s": 1,
+        "l": 0.89
+      },
+      "outlineContrastOnCard": 3.72,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 7,
+            "height": 1
+          },
+          "fill": 194,
+          "topRow": 7,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 4,
+            "height": 2
+          },
+          "fill": 216,
+          "topRow": 4,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 2,
+            "height": 3
+          },
+          "fill": 230,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 62,
+        "childAdult": 38
+      }
+    },
+    {
+      "id": "muni",
+      "name": "ムニ",
+      "personality": "cool",
+      "motif": "ぷるぷるゼリー",
+      "kind": "食べ物",
+      "shape": "S8",
+      "shapeLabel": "ぷる（波打ち）",
+      "eye": "C",
+      "eyeLabel": "たれ",
+      "mouth": 2,
+      "mouthLabel": "開き笑い",
+      "palette": {
+        "ink": "#5C8A92",
+        "body": "#C8F0F4",
+        "highlight": "#EDFBFD",
+        "accent": "#7FD8E0",
+        "cheek": "#FFA9C4"
+      },
+      "bodyColor": {
+        "hex": "#C8F0F4",
+        "h": 185,
+        "s": 0.67,
+        "l": 0.87
+      },
+      "outlineContrastOnCard": 3.67,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 5,
+            "height": 3
+          },
+          "fill": 238,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 2,
+            "height": 4
+          },
+          "fill": 274,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 0,
+            "height": 5
+          },
+          "fill": 302,
+          "topRow": 0,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 72,
+        "childAdult": 40
+      }
+    },
+    {
+      "id": "shiro",
+      "name": "シロ",
+      "personality": "clingy",
+      "motif": "シロクマ",
+      "kind": "動物",
+      "shape": "S4",
+      "shapeLabel": "耳",
+      "eye": "A",
+      "eyeLabel": "丸",
+      "mouth": 4,
+      "mouthLabel": "へ",
+      "palette": {
+        "ink": "#7C8794",
+        "body": "#EDEFF2",
+        "highlight": "#FBFCFD",
+        "accent": "#FF8FA0",
+        "cheek": "#FFC2CC"
+      },
+      "bodyColor": {
+        "hex": "#EDEFF2",
+        "h": 216,
+        "s": 0.16,
+        "l": 0.94
+      },
+      "outlineContrastOnCard": 3.51,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 7,
+            "height": 1
+          },
+          "fill": 198,
+          "topRow": 7,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 4,
+            "height": 2
+          },
+          "fill": 220,
+          "topRow": 4,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 2,
+            "height": 3
+          },
+          "fill": 238,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 62,
+        "childAdult": 34
+      }
+    },
+    {
+      "id": "kuri",
+      "name": "クリ",
+      "personality": "bright",
+      "motif": "栗",
+      "kind": "食べ物",
+      "shape": "S6",
+      "shapeLabel": "冠",
+      "eye": "E",
+      "eyeLabel": "きらきら",
+      "mouth": 2,
+      "mouthLabel": "開き笑い",
+      "palette": {
+        "ink": "#8A5A32",
+        "body": "#F2C79B",
+        "highlight": "#FFE4C6",
+        "accent": "#7A4A28",
+        "cheek": "#FF9E86"
+      },
+      "bodyColor": {
+        "hex": "#F2C79B",
+        "h": 30,
+        "s": 0.77,
+        "l": 0.78
+      },
+      "outlineContrastOnCard": 5.62,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 7,
+            "height": 1
+          },
+          "fill": 198,
+          "topRow": 7,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 4,
+            "height": 2
+          },
+          "fill": 220,
+          "topRow": 4,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 2,
+            "height": 3
+          },
+          "fill": 238,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 62,
+        "childAdult": 34
+      }
+    },
+    {
+      "id": "mizu",
+      "name": "ミズ",
+      "personality": "laidback",
+      "motif": "水",
+      "kind": "自然",
+      "shape": "S3",
+      "shapeLabel": "しずく",
+      "eye": "C",
+      "eyeLabel": "たれ",
+      "mouth": 1,
+      "mouthLabel": "ω",
+      "palette": {
+        "ink": "#4A7FA8",
+        "body": "#BEE4FB",
+        "highlight": "#E8F6FF",
+        "accent": "#6FC3F0",
+        "cheek": "#FFA9C4"
+      },
+      "bodyColor": {
+        "hex": "#BEE4FB",
+        "h": 203,
+        "s": 0.88,
+        "l": 0.86
+      },
+      "outlineContrastOnCard": 4.13,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 7,
+            "height": 1
+          },
+          "fill": 182,
+          "topRow": 7,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 4,
+            "height": 2
+          },
+          "fill": 214,
+          "topRow": 4,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 2,
+            "height": 3
+          },
+          "fill": 236,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 40,
+        "childAdult": 30
+      }
+    },
+    {
+      "id": "hane",
+      "name": "ハネ",
+      "personality": "bright",
+      "motif": "羽",
+      "kind": "自然",
+      "shape": "S5",
+      "shapeLabel": "翼",
+      "eye": "B",
+      "eyeLabel": "ほそ長",
+      "mouth": 1,
+      "mouthLabel": "ω",
+      "palette": {
+        "ink": "#7A5A80",
+        "body": "#EFD8F2",
+        "highlight": "#FBF0FC",
+        "accent": "#FFC9E0",
+        "cheek": "#FFA9C4"
+      },
+      "bodyColor": {
+        "hex": "#EFD8F2",
+        "h": 293,
+        "s": 0.5,
+        "l": 0.9
+      },
+      "outlineContrastOnCard": 5.6,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 12,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 6,
+            "height": 2
+          },
+          "fill": 206,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 10,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 3,
+            "height": 3
+          },
+          "fill": 228,
+          "topRow": 3,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 9,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 1,
+            "height": 4
+          },
+          "fill": 246,
+          "topRow": 1,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 62,
+        "childAdult": 42
+      }
+    },
+    {
+      "id": "mame",
+      "name": "マメ",
+      "personality": "clingy",
+      "motif": "豆",
+      "kind": "食べ物",
+      "shape": "S1",
+      "shapeLabel": "まる（真円）",
+      "eye": "E",
+      "eyeLabel": "きらきら",
+      "mouth": 3,
+      "mouthLabel": "直線",
+      "palette": {
+        "ink": "#5E7A3C",
+        "body": "#DDF0B5",
+        "highlight": "#F2FADF",
+        "accent": "#9ECF5A",
+        "cheek": "#FFB0A0"
+      },
+      "bodyColor": {
+        "hex": "#DDF0B5",
+        "h": 79,
+        "s": 0.66,
+        "l": 0.83
+      },
+      "outlineContrastOnCard": 4.67,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 12,
+          "eyeLeft": 6,
+          "eyeRight": 14,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 7,
+            "height": 1
+          },
+          "fill": 202,
+          "topRow": 7,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 10,
+          "eyeLeft": 6,
+          "eyeRight": 14,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 4,
+            "height": 2
+          },
+          "fill": 228,
+          "topRow": 4,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 9,
+          "eyeLeft": 6,
+          "eyeRight": 14,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 2,
+            "height": 3
+          },
+          "fill": 248,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 54,
+        "childAdult": 28
+      }
+    },
+    {
+      "id": "tono",
+      "name": "トノ",
+      "personality": "cool",
+      "motif": "ロボット",
+      "kind": "ロボット",
+      "shape": "S2",
+      "shapeLabel": "箱（角型）",
+      "eye": "D",
+      "eyeLabel": "LED",
+      "mouth": 3,
+      "mouthLabel": "直線",
+      "palette": {
+        "ink": "#6B6A84",
+        "body": "#D8DEEA",
+        "highlight": "#F4F7FD",
+        "accent": "#FFD166",
+        "cheek": "#FF9AA8"
+      },
+      "bodyColor": {
+        "hex": "#D8DEEA",
+        "h": 220,
+        "s": 0.3,
+        "l": 0.88
+      },
+      "outlineContrastOnCard": 5.02,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 3,
+          "mouthTop": 16,
+          "accessory": {
+            "top": 4,
+            "height": 4
+          },
+          "fill": 196,
+          "topRow": 4,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 3,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 1,
+            "height": 5
+          },
+          "fill": 230,
+          "topRow": 1,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 3,
+          "mouthTop": 13,
+          "accessory": {
+            "top": 0,
+            "height": 5
+          },
+          "fill": 246,
+          "topRow": 0,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 38,
+        "childAdult": 16
+      }
+    },
+    {
+      "id": "suna",
+      "name": "スナ",
+      "personality": "laidback",
+      "motif": "砂",
+      "kind": "自然",
+      "shape": "S2",
+      "shapeLabel": "箱（角型）",
+      "eye": "D",
+      "eyeLabel": "LED",
+      "mouth": 4,
+      "mouthLabel": "へ",
+      "palette": {
+        "ink": "#96794E",
+        "body": "#EFDCC0",
+        "highlight": "#FBF1E2",
+        "accent": "#D9B47A",
+        "cheek": "#FFAE96"
+      },
+      "bodyColor": {
+        "hex": "#EFDCC0",
+        "h": 36,
+        "s": 0.59,
+        "l": 0.85
+      },
+      "outlineContrastOnCard": 3.93,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 4,
+          "mouthTop": 16,
+          "accessory": null,
+          "fill": 180,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 4,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 210,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 4,
+          "mouthTop": 13,
+          "accessory": null,
+          "fill": 226,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 34,
+        "childAdult": 16
+      }
+    },
+    {
+      "id": "hoshi",
+      "name": "ホシ",
+      "personality": "bright",
+      "motif": "宇宙生物",
+      "kind": "宇宙",
+      "shape": "S6",
+      "shapeLabel": "冠",
+      "eye": "E",
+      "eyeLabel": "きらきら",
+      "mouth": 1,
+      "mouthLabel": "ω",
+      "palette": {
+        "ink": "#5C6BB8",
+        "body": "#C2D0FF",
+        "highlight": "#F1F5FF",
+        "accent": "#FFE07A",
+        "cheek": "#FFAFC7"
+      },
+      "bodyColor": {
+        "hex": "#C2D0FF",
+        "h": 226,
+        "s": 1,
+        "l": 0.88
+      },
+      "outlineContrastOnCard": 4.75,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 6,
+            "height": 2
+          },
+          "fill": 206,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 3,
+            "height": 3
+          },
+          "fill": 228,
+          "topRow": 3,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 1,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 1,
+            "height": 4
+          },
+          "fill": 246,
+          "topRow": 1,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 62,
+        "childAdult": 34
+      }
+    },
+    {
+      "id": "kumo",
+      "name": "クモ",
+      "personality": "cool",
+      "motif": "おばけ",
+      "kind": "妖怪",
+      "shape": "S3",
+      "shapeLabel": "しずく",
+      "eye": "C",
+      "eyeLabel": "たれ",
+      "mouth": 4,
+      "mouthLabel": "へ",
+      "palette": {
+        "ink": "#7B6A9C",
+        "body": "#DCCBFA",
+        "highlight": "#F6F0FF",
+        "accent": "#B9A3E8",
+        "cheek": "#FFAFC7"
+      },
+      "bodyColor": {
+        "hex": "#DCCBFA",
+        "h": 262,
+        "s": 0.82,
+        "l": 0.89
+      },
+      "outlineContrastOnCard": 4.6,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 17,
+          "accessory": null,
+          "fill": 174,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 15,
+          "accessory": null,
+          "fill": 202,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 216,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 28,
+        "childAdult": 14
+      }
+    },
+    {
+      "id": "momiji",
+      "name": "モミジ",
+      "personality": "clingy",
+      "motif": "紅葉",
+      "kind": "自然",
+      "shape": "S7",
+      "shapeLabel": "葉（ギザ輪郭）",
+      "eye": "B",
+      "eyeLabel": "ほそ長",
+      "mouth": 3,
+      "mouthLabel": "直線",
+      "palette": {
+        "ink": "#A0442E",
+        "body": "#FFC2AC",
+        "highlight": "#FFE4DA",
+        "accent": "#E8543C",
+        "cheek": "#FF9E8A"
+      },
+      "bodyColor": {
+        "hex": "#FFC2AC",
+        "h": 16,
+        "s": 1,
+        "l": 0.84
+      },
+      "outlineContrastOnCard": 6.01,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 12,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 17,
+          "accessory": null,
+          "fill": 214,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 10,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 15,
+          "accessory": null,
+          "fill": 228,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 9,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 238,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 86,
+        "childAdult": 42
+      }
+    },
+    {
+      "id": "yuki",
+      "name": "ユキ",
+      "personality": "laidback",
+      "motif": "雪の結晶",
+      "kind": "自然",
+      "shape": "S7",
+      "shapeLabel": "葉（ギザ輪郭）",
+      "eye": "D",
+      "eyeLabel": "LED",
+      "mouth": 1,
+      "mouthLabel": "ω",
+      "palette": {
+        "ink": "#5B82A8",
+        "body": "#D8EEFF",
+        "highlight": "#F2FAFF",
+        "accent": "#8FD0F5",
+        "cheek": "#FFAFC7"
+      },
+      "bodyColor": {
+        "hex": "#D8EEFF",
+        "h": 206,
+        "s": 1,
+        "l": 0.92
+      },
+      "outlineContrastOnCard": 3.88,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 1,
+          "mouthTop": 16,
+          "accessory": null,
+          "fill": 176,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 1,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 190,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 1,
+          "mouthTop": 13,
+          "accessory": null,
+          "fill": 200,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 74,
+        "childAdult": 42
+      }
+    },
+    {
+      "id": "kaze",
+      "name": "カゼ",
+      "personality": "bright",
+      "motif": "風",
+      "kind": "精霊",
+      "shape": "S8",
+      "shapeLabel": "ぷる（波打ち）",
+      "eye": "C",
+      "eyeLabel": "たれ",
+      "mouth": 3,
+      "mouthLabel": "直線",
+      "palette": {
+        "ink": "#3F7E70",
+        "body": "#C2EEE2",
+        "highlight": "#E8FBF6",
+        "accent": "#6FD3BC",
+        "cheek": "#FFAFC7"
+      },
+      "bodyColor": {
+        "hex": "#C2EEE2",
+        "h": 164,
+        "s": 0.56,
+        "l": 0.85
+      },
+      "outlineContrastOnCard": 4.56,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 17,
+          "accessory": null,
+          "fill": 226,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 15,
+          "accessory": null,
+          "fill": 262,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "C",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 3,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 284,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 64,
+        "childAdult": 30
+      }
+    },
+    {
+      "id": "tori",
+      "name": "トリ",
+      "personality": "bright",
+      "motif": "鳥（ルリ）",
+      "kind": "動物",
+      "shape": "S5",
+      "shapeLabel": "翼",
+      "eye": "B",
+      "eyeLabel": "ほそ長",
+      "mouth": 4,
+      "mouthLabel": "へ",
+      "palette": {
+        "ink": "#3F5E8A",
+        "body": "#CFD8F5",
+        "highlight": "#EEF2FE",
+        "accent": "#FFB347",
+        "cheek": "#FF9E86"
+      },
+      "bodyColor": {
+        "hex": "#CFD8F5",
+        "h": 226,
+        "s": 0.66,
+        "l": 0.89
+      },
+      "outlineContrastOnCard": 6.35,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 12,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 17,
+          "accessory": null,
+          "fill": 190,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 10,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 15,
+          "accessory": null,
+          "fill": 204,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 9,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 214,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 54,
+        "childAdult": 26
+      }
+    },
+    {
+      "id": "neko",
+      "name": "ネコ",
+      "personality": "cool",
+      "motif": "猫",
+      "kind": "動物",
+      "shape": "S4",
+      "shapeLabel": "耳",
+      "eye": "D",
+      "eyeLabel": "LED",
+      "mouth": 2,
+      "mouthLabel": "開き笑い",
+      "palette": {
+        "ink": "#4A4658",
+        "body": "#C7C4DA",
+        "highlight": "#EDECF4",
+        "accent": "#FF8FA0",
+        "cheek": "#FFA9C4"
+      },
+      "bodyColor": {
+        "hex": "#C7C4DA",
+        "h": 248,
+        "s": 0.23,
+        "l": 0.81
+      },
+      "outlineContrastOnCard": 8.74,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 2,
+          "mouthTop": 16,
+          "accessory": {
+            "top": 7,
+            "height": 1
+          },
+          "fill": 222,
+          "topRow": 7,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 2,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 4,
+            "height": 2
+          },
+          "fill": 240,
+          "topRow": 4,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "D",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 3,
+          "mouth": 2,
+          "mouthTop": 13,
+          "accessory": {
+            "top": 2,
+            "height": 3
+          },
+          "fill": 266,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 90,
+        "childAdult": 42
+      }
+    },
+    {
+      "id": "inu",
+      "name": "イヌ",
+      "personality": "clingy",
+      "motif": "犬",
+      "kind": "動物",
+      "shape": "S4",
+      "shapeLabel": "耳",
+      "eye": "E",
+      "eyeLabel": "きらきら",
+      "mouth": 4,
+      "mouthLabel": "へ",
+      "palette": {
+        "ink": "#7A5533",
+        "body": "#EBCDB2",
+        "highlight": "#FAE9DA",
+        "accent": "#C98A4B",
+        "cheek": "#FF9E86"
+      },
+      "bodyColor": {
+        "hex": "#EBCDB2",
+        "h": 28,
+        "s": 0.59,
+        "l": 0.81
+      },
+      "outlineContrastOnCard": 6.36,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 17,
+          "accessory": null,
+          "fill": 236,
+          "topRow": 8,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 15,
+          "accessory": null,
+          "fill": 258,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "E",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 4,
+          "mouthTop": 14,
+          "accessory": null,
+          "fill": 276,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 102,
+        "childAdult": 46
+      }
+    },
+    {
+      "id": "usagi",
+      "name": "ウサギ",
+      "personality": "clingy",
+      "motif": "ウサギ",
+      "kind": "動物",
+      "shape": "S4",
+      "shapeLabel": "耳",
+      "eye": "A",
+      "eyeLabel": "丸",
+      "mouth": 2,
+      "mouthLabel": "開き笑い",
+      "palette": {
+        "ink": "#8A6A55",
+        "body": "#FFF2E6",
+        "highlight": "#FFF6EA",
+        "accent": "#EFC9A6",
+        "cheek": "#FFB3A3"
+      },
+      "bodyColor": {
+        "hex": "#FFF2E6",
+        "h": 29,
+        "s": 1,
+        "l": 0.95
+      },
+      "outlineContrastOnCard": 4.72,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 12,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 5,
+            "height": 3
+          },
+          "fill": 214,
+          "topRow": 5,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 10,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 2,
+            "height": 4
+          },
+          "fill": 236,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "A",
+          "eyeTop": 9,
+          "eyeLeft": 7,
+          "eyeRight": 13,
+          "eyeWidth": 4,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 0,
+            "height": 5
+          },
+          "fill": 254,
+          "topRow": 0,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 62,
+        "childAdult": 34
+      }
+    },
+    {
+      "id": "ryu",
+      "name": "リュウ",
+      "personality": "cool",
+      "motif": "ドラゴン",
+      "kind": "ドラゴン",
+      "shape": "S5",
+      "shapeLabel": "翼",
+      "eye": "B",
+      "eyeLabel": "ほそ長",
+      "mouth": 2,
+      "mouthLabel": "開き笑い",
+      "palette": {
+        "ink": "#3E6B5C",
+        "body": "#B7EDCB",
+        "highlight": "#EAFBF1",
+        "accent": "#FFC94D",
+        "cheek": "#FF9FB4"
+      },
+      "bodyColor": {
+        "hex": "#B7EDCB",
+        "h": 142,
+        "s": 0.6,
+        "l": 0.82
+      },
+      "outlineContrastOnCard": 5.83,
+      "stages": {
+        "baby": {
+          "height": 14,
+          "headTop": 8,
+          "headRows": 10,
+          "bodyTop": 18,
+          "bodyRows": 4,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 12,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 17,
+          "accessory": {
+            "top": 6,
+            "height": 2
+          },
+          "fill": 230,
+          "topRow": 6,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "child": {
+          "height": 16,
+          "headTop": 6,
+          "headRows": 10,
+          "bodyTop": 16,
+          "bodyRows": 6,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 10,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 15,
+          "accessory": {
+            "top": 3,
+            "height": 3
+          },
+          "fill": 252,
+          "topRow": 3,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        },
+        "adult": {
+          "height": 17,
+          "headTop": 5,
+          "headRows": 10,
+          "bodyTop": 15,
+          "bodyRows": 7,
+          "footRow": 21,
+          "eye": "B",
+          "eyeTop": 9,
+          "eyeLeft": 8,
+          "eyeRight": 13,
+          "eyeWidth": 3,
+          "eyeHeight": 4,
+          "mouth": 2,
+          "mouthTop": 14,
+          "accessory": {
+            "top": 2,
+            "height": 3
+          },
+          "fill": 262,
+          "topRow": 2,
+          "asym": 0,
+          "oddRows": 0,
+          "rightEyeHoles": 0,
+          "exprAsym": {
+            "happy": 0,
+            "good": 0,
+            "tired": 0,
+            "bad": 0,
+            "sleep": 1
+          }
+        }
+      },
+      "stageDiff": {
+        "babyChild": 90,
+        "childAdult": 42
+      }
+    }
+  ]
+}

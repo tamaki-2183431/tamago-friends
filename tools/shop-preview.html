@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>ショップ商品 プレビュー（開発用）</title>
+<style>
+  body { margin: 0; background: #fff; font-family: system-ui, sans-serif; }
+  canvas { display: block; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="sheet"></canvas>
+<script type="module">
+  import { SHOP_ITEMS, INITIAL_ITEMS } from '../data/shop.js';
+  import { SHOP_ART } from '../data/shop-set.js';
+  import { paintItemArt, paintTile } from '../js/ui/room-art.js';
+  import { drawHatThumb } from '../js/ui/pet-accessory.js';
+
+  const TILE = 44;
+  const PAD = 10;
+  const COLS = 6;
+
+  /** 実寸（部屋と同じ 1マス=44px）で全商品を並べた1枚 */
+  window.__render = () => {
+    const products = SHOP_ITEMS.filter((item) => item.category !== 'hat');
+    const rows = Math.ceil(products.length / COLS);
+    const cellW = 4 * TILE + PAD;
+    const cellH = 2 * TILE + PAD + 16;
+    const canvas = document.getElementById('sheet');
+    canvas.width = COLS * cellW + PAD;
+    canvas.height = rows * cellH + PAD;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#fdf7e9';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = '#4b3d52';
+
+    products.forEach((item, index) => {
+      const col = index % COLS;
+      const row = Math.floor(index / COLS);
+      const x = PAD + col * cellW;
+      const y = PAD + row * cellH;
+      ctx.strokeStyle = '#e6dcf0';
+      ctx.strokeRect(x + 0.5, y + 0.5, 4 * TILE, 2 * TILE);
+      const cellWpx = (item.tile ? 1 : item.w) * TILE;
+      const cellHpx = (item.tile ? 1 : item.h) * TILE;
+      const art = document.createElement('canvas');
+      if (item.tile) {
+        art.width = cellWpx;
+        art.height = cellHpx;
+        paintTile(art.getContext('2d'), SHOP_ART[item.tile], {});
+        ctx.drawImage(art, x, y);
+      } else if (paintItemArt(art, item, { cellWidth: cellWpx, cellHeight: cellHpx })) {
+        ctx.drawImage(art, x, y);
+      }
+      ctx.fillText(`${item.name} (${item.w}×${item.h})`, x, y + 2 * TILE + 12);
+    });
+    return canvas.toDataURL('image/png');
+  };
+
+  /** 帽子6点（3段階）と初期家具をまとめた1枚 */
+  window.__renderHats = () => {
+    const hats = SHOP_ITEMS.filter((item) => item.category === 'hat');
+    const stages = ['baby', 'child', 'adult'];
+    const cell = 64;
+    const canvas = document.getElementById('sheet');
+    canvas.width = hats.length * cell + PAD;
+    canvas.height = stages.length * (cell + 14) + PAD;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fdf7e9';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = '#4b3d52';
+    hats.forEach((hat, index) => {
+      stages.forEach((stage, row) => {
+        const x = PAD + index * cell;
+        const y = PAD + row * (cell + 14);
+        const art = document.createElement('canvas');
+        drawHatThumb(art, hat, { size: cell - 8 });
+        ctx.drawImage(art, x, y);
+        if (row === 0) ctx.fillText(hat.name, x, y + cell + 10);
+      });
+    });
+    return canvas.toDataURL('image/png');
+  };
+
+  /** 初期家具（部屋セットの部品）6点 */
+  window.__renderInitial = () => {
+    const cell = 3 * 44;
+    const canvas = document.getElementById('sheet');
+    canvas.width = INITIAL_ITEMS.length * (cell + PAD) + PAD;
+    canvas.height = 2 * 44 + 30;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fdf7e9';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = '#4b3d52';
+    INITIAL_ITEMS.forEach((item, index) => {
+      const art = document.createElement('canvas');
+      const x = PAD + index * (cell + PAD);
+      if (paintItemArt(art, item, { cellWidth: item.w * TILE, cellHeight: item.h * TILE })) ctx.drawImage(art, x, 6);
+      ctx.fillText(`${item.name}`, x, 2 * 44 + 22);
+    });
+    return canvas.toDataURL('image/png');
+  };
+
+  window.__ready = true;
+</script>
+</body>
+</html>

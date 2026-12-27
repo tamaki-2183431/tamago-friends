@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>たまごフレンズ コンタクトシート（開発用）</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    padding: 16px 18px 18px;
+    background: #fffaf0;
+    color: #3a2b3f;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  h1 { font-size: 13px; margin: 0 0 3px; letter-spacing: .02em; }
+  p.lead { font-size: 10.5px; color: #7a6a80; margin: 0 0 10px; }
+  .panels { display: inline-flex; gap: 26px; align-items: flex-start; }
+  .panel.gray { filter: grayscale(1); }
+  .panel__title { font-size: 10.5px; color: #7a6a80; font-weight: 700; margin: 0 0 8px; letter-spacing: .04em; }
+  .grid { display: flex; flex-wrap: wrap; gap: 10px 14px; flex: none; }
+  .block { background: #fff; border: 1px solid #f0e2e8; border-radius: 10px; padding: 5px 7px 6px; }
+  .block__name { font-size: 10px; font-weight: 700; margin: 0 0 2px; white-space: nowrap; }
+  .block__name small { font-weight: 500; color: #8a7a90; font-size: 8.5px; margin-left: 3px; }
+  .block__row { display: flex; gap: 4px; }
+  .block canvas { display: block; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<h1 id="title">たまごフレンズ コンタクトシート（開発用・デプロイ対象外）</h1>
+<p class="lead" id="lead"></p>
+<div id="sheets" class="panels"></div>
+<script type="module">
+import { SPECIES } from '../data/pets.js';
+import { drawPet } from '../js/ui/pet-sprite.js';
+
+const params = new URLSearchParams(location.search);
+const size = Number(params.get('size') ?? 44);
+const perRow = Number(params.get('perRow') ?? 4);
+const grayMode = params.get('gray') ?? '0'; // 0 / 1 / both
+const STAGES = ['baby', 'child', 'adult'];
+
+const sample = document.createElement('canvas');
+drawPet(sample, SPECIES[0], { expression: 'normal', size, stage: 'baby' });
+const cssWidth = Math.round(parseFloat(sample.style.width));
+document.getElementById('title').textContent =
+  `たまごフレンズ コンタクトシート — 20種 × 3段階（指定 ${size}px / 実効 ${cssWidth} CSS px${grayMode === 'both' ? '・右はグレースケール' : grayMode === '1' ? '・グレースケール' : ''}）`;
+document.getElementById('lead').textContent =
+  '各ブロックは左から ベビー / こども / おとな。24×24 グリッドを整数倍で描画（NEAREST・画像補間なし）。';
+
+function renderPanel(host, { grayscale, caption }) {
+  const panel = document.createElement('div');
+  panel.className = `panel${grayscale ? ' gray' : ''}`;
+  if (caption) {
+    const title = document.createElement('p');
+    title.className = 'panel__title';
+    title.textContent = caption;
+    panel.append(title);
+  }
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  const blockWidth = 3 * cssWidth + 24;
+  grid.style.width = `${perRow * blockWidth + (perRow - 1) * 14}px`;
+  for (const species of SPECIES) {
+    const block = document.createElement('div');
+    block.className = 'block';
+    const name = document.createElement('p');
+    name.className = 'block__name';
+    name.innerHTML = `${species.name}<small>${species.id}</small>`;
+    block.append(name);
+    const row = document.createElement('div');
+    row.className = 'block__row';
+    for (const stage of STAGES) {
+      const canvas = document.createElement('canvas');
+      drawPet(canvas, species, { expression: 'normal', size, stage });
+      row.append(canvas);
+    }
+    block.append(row);
+    grid.append(block);
+  }
+  panel.append(grid);
+  host.append(panel);
+}
+
+const host = document.getElementById('sheets');
+if (grayMode === 'both') {
+  renderPanel(host, { grayscale: false, caption: `カラー（${cssWidth} CSS px）` });
+  renderPanel(host, { grayscale: true, caption: `グレースケール（${cssWidth} CSS px）` });
+} else {
+  renderPanel(host, { grayscale: grayMode === '1', caption: '' });
+}
+window.__ready = true;
+</script>
+</body>
+</html>
