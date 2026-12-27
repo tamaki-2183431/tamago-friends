@@ -6423,3 +6423,15 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   bottom: 0;
   background: inherit;
 }
+
+/* v111: ゲームシート内でもスクロールできるように（v110の続き）。
+   .game-zoom-lock の touch-action: none だと本文が縦スクロールできず、
+   内容の高いシート（ばいばいクイズ）で「あそぶ」が押せないままになる。
+   pan-y は 縦スクロールのみ許可し、ピンチズーム・ダブルタップズーム・横スクロールは引き続き止める。
+   2本指の touchmove は game-zoom.js 側でも preventDefault するので iOS PWA の漏れも従来どおり塞ぐ。 */
+.game-zoom-lock {
+  touch-action: pan-y;
+}
+.game-zoom-lock .sheet__body {
+  touch-action: pan-y;
+}
