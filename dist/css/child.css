@@ -6450,3 +6450,10 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 .double-choice {
   padding: 10px 14px;
 }
+
+/* v113: countdown レイヤー（position:absolute）の基準をゲーム画面内に限定する。
+   .double に position がないとシート全体・オーバーレイ基準になり、
+   端末によってはゲーム本体が見えなくなるため。 */
+.double {
+  position: relative;
+}

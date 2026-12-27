@@ -1861,6 +1861,8 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
     mount(view, el('div', { class: 'arcade__bar' }, [scoreLabel, howtoBtn]), field);
 
     function setupCanvas() {
+      /** v113: canvas が作れない端末でもゲームを続けられるように */
+      if (!ctx || !sctx) return;
       const rect = field.getBoundingClientRect();
       width = Math.max(120, Math.round(rect.width) || 300);
       height = Math.max(240, Math.round(rect.height) || 420);
@@ -3137,7 +3139,18 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     },
   });
 
+  /** v113: 端末固有のエラーでシートが空のまま固まらないようにする。エラーは保護者に見える形で通知 */
   function play() {
+    try {
+      playInner();
+    } catch (error) {
+      console.error(error);
+      toast(`ばいばいクイズでエラー: ${error?.message ?? error}`, { duration: 15000 });
+      help.textContent = 'エラーが でたよ。もういちど あそぶをおしてください';
+    }
+  }
+
+  function playInner() {
     stop();
     countdown?.cancel();
     countdown = null;
