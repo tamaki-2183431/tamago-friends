@@ -6247,29 +6247,43 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 }
 
 .double__question {
-  margin: 2px 0 0;
-  text-align: center;
-  font-size: 30px;
-  font-weight: 900;
-  color: var(--ink);
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  margin: 0;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid #d8d2ea;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #3a3352;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(58, 51, 82, 0.18);
+  pointer-events: none;
 }
 
 .double__choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 
 .double-choice {
-  min-height: var(--tap);
-  padding: 12px 8px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  font: inherit;
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--ink);
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #d8d2ea;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #3a3352;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
 .double-choice:disabled {
@@ -6380,13 +6394,9 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   font-weight: 700;
 }
 .double__question.is-long {
-  font-size: clamp(14px, 4vw, 19px);
+  font-size: 15px;
 }
-.double-choice {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+/* v108: 省略しない縦並びボタンに変更 */
 .double-choice.is-long {
-  font-size: clamp(12px, 3.4vw, 16px);
+  font-size: 16px;
 }

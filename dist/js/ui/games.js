@@ -3176,11 +3176,12 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       milestonePop.classList.add('is-pop');
       if (seName) playSe(seName);
     }
+    /** v108: 式はペットフィールドの上に重ねて表示（スペースを有効活用） */
+    const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '—' });
     const canvas = el('canvas', { class: 'double__canvas' });
-    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst, milestonePop]);
+    const field = el('div', { class: 'double__field', id: 'doubleField' }, [canvas, countLabel, burst, milestonePop, questionLabel]);
     const timerBar = el('span', { class: 'double__timer-bar' });
     const timerWrap = el('div', { class: 'double__timer' }, [timerBar]);
-    const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '—' });
     const choiceWrap = el('div', { class: 'double__choices', id: 'doubleChoices' });
     const help = el('p', { class: 'arcade__help muted small', id: 'doubleHelp', text: '' });
 
@@ -3188,7 +3189,6 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       el('div', { class: 'arcade__bar' }, [petLabel, heartLabel]),
       field,
       timerWrap,
-      questionLabel,
       choiceWrap,
       help,
     );
@@ -3485,9 +3485,10 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
 
     function renderQuestion() {
       const question = run.question;
-      const questionText = `${formatGameCount(question.a)} + ${formatGameCount(question.b)} = ？`;
+      /** v108: 式を「◯ ×2 =？」に簡略化して読みやすく */
+      const questionText = `${formatGameCount(question.a)} ×2 = ？`;
       questionLabel.textContent = questionText;
-      questionLabel.classList.toggle('is-long', questionText.length >= 16);
+      questionLabel.classList.toggle('is-long', questionText.length >= 14);
       run.deadline = Date.now() + config.questionMs;
       questionActive = true;
       timerBar.style.transform = 'scaleX(1)';
