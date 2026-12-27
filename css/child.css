@@ -6395,3 +6395,31 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 .double-choice.is-long {
   font-size: 18px;
 }
+
+/* v110: シートが画面より高いときは本文をスクロール（ばいばい・つみつみで「あそぶ」が画面外に出る見切れ対策） */
+.sheet {
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+.sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet__head,
+.sheet__foot {
+  flex: 0 0 auto;
+}
+.sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: inherit;
+}
+.sheet__foot {
+  position: sticky;
+  bottom: 0;
+  background: inherit;
+}
