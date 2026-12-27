@@ -6524,6 +6524,13 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   z-index: 1;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.55) 100%);
   pointer-events: none;
+  /* v118 修正: 世界に未到達の間は ベールを出さない（v117では 現行背景のままでも
+     スクリーン全体に白い半透明の膜がかかり ゲーム画面が薄く見える不具合だった） */
+  opacity: 0;
+  transition: opacity 1100ms ease;
+}
+.sheet--world .double__world-scrim {
+  opacity: 1;
 }
 /* 切替演出レイヤー（到達の瞬間だけ 内容の上に ぱっと 出て消える・操作は妨げない） */
 .double__world-fx {
