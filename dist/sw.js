@@ -10,7 +10,7 @@
  * - **guide.html は precache しない**（約380KB の単体HTML。ゲームを起動するだけの端末に
  *   常時ぶら下げる価値がない）。オフラインでは SPA シェルの代わりに返さない＝素直に失敗させる。
  */
-const VERSION = 'v116';
+const VERSION = 'v117';
 const CACHE = `tamago-friends-${VERSION}`;
 
 /** あそびかたガイド（v41）。precache しないので、オフラインではシェルを返さず失敗させる対象 */
@@ -99,6 +99,13 @@ const ASSETS = [
   './data/shop.js',
   './data/rewards.js',
   './assets/fonts/zen-maru-gothic-900-splash.woff2',
+  /** v117: ばいばいクイズの世界変化 背景画像6枚（合计約120KB・事前読み込みで初回到達も待たせない） */
+  './assets/worlds/01_cho_golden.webp',
+  './assets/worlds/02_kei_sky.webp',
+  './assets/worlds/03_gai_aurora.webp',
+  './assets/worlds/04_goku_cosmos.webp',
+  './assets/worlds/05_fukashigi_dimension.webp',
+  './assets/worlds/06_muryoutaisuu_creation.webp',
   './vendor/qrcode.js',
   './vendor/jsQR.js',
   './icons/icon-192.png',

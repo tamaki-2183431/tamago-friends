@@ -141,3 +141,31 @@ export function milestoneFor(pets, claimed) {
   }
   return hit;
 }
+
+/**
+ * v117: 世界変化。ペットの数が 大きなけたに届くと モーダル内の世界が入れかわる。
+ * - 1兆=おうごん世界 → 1京=てんくう世界 → 1垓=オーロラ世界 → 1極=うちゅう世界
+ *   → 1不可思議=いじげん世界 → 1無量大数=そうせ世界
+ * - 判定は BigInt（2^level を正確に比べる。2の53じょうを超えても桁がぐずれない）
+ * - image は アプリのルートからの 相対パス（ui 側が import.meta.url で解決する）
+ */
+export const DOUBLE_WORLDS = [
+  { id: 'golden', name: 'おうごん世界', threshold: 10n ** 12n, image: 'assets/worlds/01_cho_golden.webp' },
+  { id: 'sky', name: 'てんくう世界', threshold: 10n ** 16n, image: 'assets/worlds/02_kei_sky.webp' },
+  { id: 'aurora', name: 'オーロラ世界', threshold: 10n ** 20n, image: 'assets/worlds/03_gai_aurora.webp' },
+  { id: 'cosmos', name: 'うちゅう世界', threshold: 10n ** 48n, image: 'assets/worlds/04_goku_cosmos.webp' },
+  { id: 'dimension', name: 'いじげん世界', threshold: 10n ** 64n, image: 'assets/worlds/05_fukashigi_dimension.webp' },
+  { id: 'creation', name: 'そうせ世界', threshold: 10n ** 68n, image: 'assets/worlds/06_muryoutaisuu_creation.webp' },
+];
+
+/** level（ペット=2^level）から いま いる世界の番号。どこにも届いていなければ -1（現行背景のまま） */
+export function worldIndexForLevel(level) {
+  const safeLevel = Math.floor(Number(level));
+  if (!Number.isFinite(safeLevel) || safeLevel < 0) return -1;
+  const pets = 2n ** BigInt(safeLevel);
+  let hit = -1;
+  for (let index = 0; index < DOUBLE_WORLDS.length; index += 1) {
+    if (pets >= DOUBLE_WORLDS[index].threshold) hit = index;
+  }
+  return hit;
+}

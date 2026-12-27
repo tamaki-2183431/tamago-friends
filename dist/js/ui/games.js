@@ -70,7 +70,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
-import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor, DOUBLE_MILESTONES } from '../game/double.js';
+import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor, DOUBLE_MILESTONES, DOUBLE_WORLDS, worldIndexForLevel } from '../game/double.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -3098,6 +3098,10 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
   *   小さく。焼いたペットは静的レイヤー1回の drawImage で見せる（maxRenderPets は安全弁）
  * - ✕で中断しても その時点のスコアを正式に確定する（v89のつみつみと同じ二重確定ガード付き）
  */
+
+/** v117: 世界画像を読み込み済みか（アプリ全体で1回だけ読めばよい） */
+let worldImagesPreloaded = false;
+
 export async function openDoubleGame({ onChanged = null, onClose = null, onQuitAll = null, rng = Math.random, lotteryChance } = {}) {
   const config = GAME_CONFIG.double;
   const view = el('div', { class: 'double' });
@@ -3139,6 +3143,29 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     },
   });
 
+  /* v117: 世界変化（1兆=おうごん / 1京=てんくう / 1垓=オーロラ / 1極=うちゅう / 1不可思議=いじげん / 1無量大数=そうせ）。
+     背景画像は シート（モーダル内部全体）に敷く。openSheet は同期的に DOM を組むので ここで取れる。
+     2枚の層でクロスフェードし、切替の瞬間だけ 世界ごとの演出レイヤーが ぱっと 上に出る（操作は妨げない） */
+  const worldPanel = view.closest('.sheet');
+  const worldBack = el('div', { class: 'double__world-bg', 'aria-hidden': 'true' });
+  const worldFront = el('div', { class: 'double__world-bg', 'aria-hidden': 'true' });
+  const worldScrim = el('div', { class: 'double__world-scrim', 'aria-hidden': 'true' });
+  const worldFx = el('div', { class: 'double__world-fx', 'aria-hidden': 'true' });
+  let worldFrontNode = worldFront;
+  let worldBackNode = worldBack;
+  if (worldPanel) worldPanel.prepend(worldBack, worldFront, worldScrim, worldFx);
+
+  const worldImageUrl = (world) => new URL(`../../${world.image}`, import.meta.url).href;
+
+  /* 世界画像の事前読み込み（起動中で1回だけ。大きなけたに届いた瞬間に読み込み待ちを出さない） */
+  if (!worldImagesPreloaded) {
+    worldImagesPreloaded = true;
+    for (const world of DOUBLE_WORLDS) {
+      const image = new Image();
+      image.src = worldImageUrl(world);
+    }
+  }
+
   /** v113: 端末固有のエラーでシートが空のまま固まらないようにする。エラーは保護者に見える形で通知 */
   function play() {
     try {
@@ -3164,6 +3191,8 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     let locked = true;
     let run = null;
     let questionActive = false;
+    /** v117: いま いる世界（-1 は どの世界にも届いていない＝現行背景のまま） */
+    let worldIndex = -1;
 
     commitActiveRun = () => {
       if (ended || !run || !(run.score > 0)) return;
@@ -3190,6 +3219,47 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       milestonePop.classList.add('is-pop');
       if (seName) playSe(seName);
     }
+    /** v117: ゲーム開始時は 現行背景に戻す（前のプレイの世界を引きずらない） */
+    function resetWorld() {
+      worldIndex = -1;
+      if (!worldPanel) return;
+      worldPanel.classList.remove('sheet--world');
+      delete worldPanel.dataset.world;
+      for (const node of [worldBack, worldFront]) {
+        node.classList.remove('is-show');
+        node.style.backgroundImage = '';
+      }
+      worldFrontNode = worldFront;
+      worldBackNode = worldBack;
+      worldFx.className = 'double__world-fx';
+    }
+
+    /** v117: 新しい世界へ入れかえる。2枚の背景をクロスフェード＋世界ごとの切替演出（ゲームは止めない） */
+    function enterWorld(index) {
+      const world = DOUBLE_WORLDS[index];
+      if (!world || !worldPanel) return;
+      worldPanel.classList.add('sheet--world');
+      worldPanel.dataset.world = world.id;
+      const showing = worldFrontNode;
+      showing.style.backgroundImage = `url("${worldImageUrl(world)}")`;
+      showing.classList.add('is-show');
+      worldFrontNode = worldBackNode;
+      worldBackNode = showing;
+      if (!rm) {
+        worldFx.className = 'double__world-fx';
+        void worldFx.offsetWidth;
+        worldFx.classList.add(`is-${world.id}`);
+        /* 桁到達ポップ（「1兆びき たんじょう！」）の山を ひと呼吸 おいてから 世界のなまえを出す */
+        later(() => {
+          if (ended) return;
+          worldPop.textContent = `せかいが ${world.name}に！`;
+          worldPop.classList.remove('is-pop');
+          void worldPop.offsetWidth;
+          worldPop.classList.add('is-pop');
+        }, 950);
+      }
+    }
+
     /** v114: v109で mount() に渡すだけ の宣言が抜けていた（ばいばいクイズが起動即落ちする根本原因）。 */
     const questionLabel = el('p', { class: 'double__question', id: 'doubleQuestion', text: '' });
     const canvas = el('canvas', { class: 'double__canvas' });
@@ -3198,6 +3268,8 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     const timerWrap = el('div', { class: 'double__timer' }, [timerBar]);
     const choiceWrap = el('div', { class: 'double__choices', id: 'doubleChoices' });
     const help = el('p', { class: 'arcade__help muted small', id: 'doubleHelp', text: '' });
+    /** v117: 「せかいが かわった！」のポップ（桁到達ポップとは別の要素。かけあわない） */
+    const worldPop = el('p', { class: 'double__world-pop', text: '' });
 
     mount(view,
       el('div', { class: 'arcade__bar' }, [petLabel, heartLabel]),
@@ -3207,6 +3279,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       questionLabel,
       choiceWrap,
       help,
+      worldPop,
     );
 
     /* --- 画面（キャンバス）: ペットのふんいき・分裂・おいわい --- */
@@ -3603,6 +3676,12 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
             addFlash();
           }
         }
+        /** v117: 世界変化（1兆・1京・1垓・1極・1不可思議・1無量大数で モーダルの世界が入れかわる） */
+        const reached = worldIndexForLevel(run.level);
+        if (reached > worldIndex) {
+          worldIndex = reached;
+          enterWorld(reached);
+        }
         /** v103: プレイ中のしんきろく演出 */
         if (recordChecked && !recordShown && bestBaseline > 0 && scoreNow > bestBaseline) {
           recordShown = true;
@@ -3685,6 +3764,8 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     }
 
     // フィールドをはかって、最初の1匹を ぽとっと 落としてくる
+    /** v117: ゲーム開始時は 現行背景に戻す */
+    resetWorld();
     setupCanvas();
     addPet({ from: { x: width / 2, y: -20 }, at: { x: width / 2, y: height * 0.62 }, grow: true });
     updateHearts();

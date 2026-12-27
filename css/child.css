@@ -6487,3 +6487,268 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   82% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); }
 }
+
+/* ------------------------------------------------------------ v117: ばいばいクイズ 世界変化
+   1兆=おうごん世界 / 1京=てんくう世界 / 1垓=オーロラ世界 / 1極=うちゅう世界 /
+   1不可思議=いじげん世界 / 1無量大数=そうせ世界。背景画像はシート（モーダル内部全体）に敷き、
+   明るいベールを1枚はさんで 問題文・ボタン・ライフの見やすさは従来どおり。
+   ペットの増殖エリア（.double__field）は現行仕様のまま。 */
+
+.sheet--world .sheet__head,
+.sheet--world .sheet__desc,
+.sheet--world .sheet__body,
+.sheet--world .sheet__foot {
+  position: relative;
+  z-index: 2;
+}
+.sheet--world .sheet__head {
+  background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+}
+.double__world-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 1100ms ease;
+  pointer-events: none;
+}
+.double__world-bg.is-show {
+  opacity: 1;
+}
+.double__world-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.55) 100%);
+  pointer-events: none;
+}
+/* 切替演出レイヤー（到達の瞬間だけ 内容の上に ぱっと 出て消える・操作は妨げない） */
+.double__world-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.double__world-fx::before,
+.double__world-fx::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+/* おうごん世界: 中央から黄金の光が こぼれ、きらめきの ひかりが かける */
+.double__world-fx.is-golden::before {
+  inset: -20%;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 219, 112, 0.95) 0%, rgba(255, 202, 84, 0.5) 34%, rgba(255, 202, 84, 0) 68%);
+  animation: worldGoldenGlow 3s ease-out forwards;
+}
+.double__world-fx.is-golden::after {
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  width: 55%;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 238, 176, 0.85) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: worldSweep 1.7s ease-out forwards;
+}
+@keyframes worldGoldenGlow {
+  0% { opacity: 0; transform: scale(0.4); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes worldSweep {
+  0% { opacity: 0; transform: translateX(-130%) skewX(-18deg); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(230%) skewX(-18deg); }
+}
+
+/* てんくう世界: 雲が 流れて あたらしい空が ひろがる */
+.double__world-fx.is-sky::before {
+  left: -35%;
+  top: 8%;
+  width: 80%;
+  height: 30%;
+  border-radius: 999px;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%) 0% 60% / 62% 70% no-repeat,
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%) 58% 20% / 48% 62% no-repeat;
+  animation: worldClouds 3.4s linear forwards;
+}
+.double__world-fx.is-sky::after {
+  inset: 0;
+  background: linear-gradient(180deg, rgba(126, 196, 248, 0.85) 0%, rgba(184, 226, 252, 0.4) 45%, rgba(255, 255, 255, 0) 80%);
+  animation: worldSkyOpen 2.8s ease-out forwards;
+}
+@keyframes worldClouds {
+  0% { opacity: 0; transform: translateX(-40%); }
+  20% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(110%); }
+}
+@keyframes worldSkyOpen {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* オーロラ世界: 七色の リボンが 2本 ひろがる */
+.double__world-fx.is-aurora::before {
+  left: -25%;
+  top: 10%;
+  width: 150%;
+  height: 44%;
+  border-radius: 50%;
+  background: linear-gradient(100deg, rgba(126, 249, 255, 0) 0%, rgba(126, 249, 255, 0.75) 22%, rgba(167, 139, 250, 0.7) 45%, rgba(255, 153, 204, 0.7) 68%, rgba(126, 249, 172, 0.75) 86%, rgba(126, 249, 172, 0) 100%);
+  animation: worldAuroraA 3.4s ease-in-out forwards;
+}
+.double__world-fx.is-aurora::after {
+  left: -25%;
+  top: 34%;
+  width: 150%;
+  height: 40%;
+  border-radius: 50%;
+  background: linear-gradient(80deg, rgba(255, 214, 130, 0) 0%, rgba(255, 214, 130, 0.6) 26%, rgba(126, 200, 249, 0.65) 52%, rgba(255, 153, 153, 0.6) 76%, rgba(255, 153, 153, 0) 100%);
+  animation: worldAuroraB 3.4s ease-in-out forwards;
+  animation-delay: 0.25s;
+}
+@keyframes worldAuroraA {
+  0% { opacity: 0; transform: skewY(-7deg) translateY(34%); }
+  28% { opacity: 0.95; }
+  100% { opacity: 0; transform: skewY(-7deg) translateY(-26%); }
+}
+@keyframes worldAuroraB {
+  0% { opacity: 0; transform: skewY(6deg) translateY(30%); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: skewY(6deg) translateY(-30%); }
+}
+
+/* うちゅう世界: ほしが きらめいて 銀河が うずを まく */
+.double__world-fx.is-cosmos::before {
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.5px, rgba(255, 255, 255, 0) 2.5px),
+    radial-gradient(circle, rgba(255, 226, 140, 0.95) 0 1.5px, rgba(255, 226, 140, 0) 2.5px),
+    radial-gradient(circle, rgba(196, 214, 255, 0.9) 0 1.2px, rgba(196, 214, 255, 0) 2.2px);
+  background-size: 52px 52px, 74px 74px, 38px 38px;
+  background-position: 0 0, 24px 33px, 12px 9px;
+  animation: worldStars 3.2s ease-out forwards;
+}
+.double__world-fx.is-cosmos::after {
+  left: 50%;
+  top: 42%;
+  width: 240px;
+  height: 240px;
+  margin: -120px 0 0 -120px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(158, 148, 255, 0) 0deg, rgba(158, 148, 255, 0.55) 80deg, rgba(255, 255, 255, 0.4) 140deg, rgba(158, 148, 255, 0) 220deg, rgba(158, 148, 255, 0) 360deg);
+  animation: worldGalaxy 2.8s ease-out forwards;
+}
+@keyframes worldStars {
+  0% { opacity: 0; transform: scale(1.12) rotate(0.004turn); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1) rotate(-0.003turn); }
+}
+@keyframes worldGalaxy {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  30% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(1.7) rotate(160deg); }
+}
+
+/* いじげん世界: 幻想的な 光の 波紋が だんだん ひろがる */
+.double__world-fx.is-dimension::before,
+.double__world-fx.is-dimension::after {
+  left: 50%;
+  top: 40%;
+  width: 34vmin;
+  height: 34vmin;
+  margin: -17vmin 0 0 -17vmin;
+  border-radius: 50%;
+  border: 3px solid rgba(216, 178, 255, 0.9);
+  box-shadow: 0 0 26px rgba(216, 178, 255, 0.55), inset 0 0 26px rgba(216, 178, 255, 0.4);
+  animation: worldRipple 2.8s ease-out forwards;
+}
+.double__world-fx.is-dimension::after {
+  border-color: rgba(150, 226, 255, 0.85);
+  box-shadow: 0 0 26px rgba(150, 226, 255, 0.55), inset 0 0 26px rgba(150, 226, 255, 0.4);
+  animation-delay: 0.45s;
+}
+@keyframes worldRipple {
+  0% { opacity: 0; transform: scale(0.25); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+/* そうせ世界: まっしろな ひかりから 光の うず（こんげんの は）が うまれる（さいこうけたに ふさわしい） */
+.double__world-fx.is-creation::before {
+  inset: -25%;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 1) 0%, rgba(255, 245, 205, 0.95) 30%, rgba(255, 236, 160, 0.35) 55%, rgba(255, 236, 160, 0) 75%);
+  animation: worldGenesis 3.6s ease-out forwards;
+}
+.double__world-fx.is-creation::after {
+  inset: -40%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 240, 190, 0.4) 0deg 6deg, rgba(255, 240, 190, 0) 6deg 15deg);
+  animation: worldRays 3.6s ease-out forwards;
+}
+@keyframes worldGenesis {
+  0% { opacity: 0; transform: scale(0.3); }
+  16% { opacity: 1; }
+  62% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes worldRays {
+  0% { opacity: 0; transform: rotate(0deg) scale(0.7); }
+  24% { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(36deg) scale(1.25); }
+}
+
+/* 世界ごとに ボタンのふちを ほんのり そえる（ボタンは白のまま・見やすさと 操作性は維持） */
+.sheet--world[data-world='golden'] .double-choice { border-color: #d9a13f; }
+.sheet--world[data-world='sky'] .double-choice { border-color: #6fa8dc; }
+.sheet--world[data-world='aurora'] .double-choice { border-color: #58b89b; }
+.sheet--world[data-world='cosmos'] .double-choice { border-color: #7a6fc9; }
+.sheet--world[data-world='dimension'] .double-choice { border-color: #b06fc9; }
+.sheet--world[data-world='creation'] .double-choice { border-color: #d98f2b; }
+
+/* 「せかいが かわった！」ポップ（暗い袋なので どの世界の上でも よめる） */
+.double__world-pop {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translate(-50%, -50%) scale(0.4);
+  margin: 0;
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  background: rgba(38, 30, 70, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+  font-size: clamp(17px, 5vw, 24px);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+.double__world-pop.is-pop {
+  animation: doubleWorldPop 2.6s ease-out forwards;
+}
+@keyframes doubleWorldPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  26% { transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+/* ふだんどき設定では 切替演出は動かさず 背景だけ すぐ入れかわる */
+@media (prefers-reduced-motion: reduce) {
+  .double__world-fx::before,
+  .double__world-fx::after {
+    animation: none !important;
+  }
+  .double__world-bg {
+    transition: none;
+  }
+}

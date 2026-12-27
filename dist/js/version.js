@@ -9,8 +9,8 @@
  *   とは独立。統合しない。
  */
 
-export const APP_VERSION = 'v116';
-export const BUILD_DATE = '2026-12-20';
+export const APP_VERSION = 'v117';
+export const BUILD_DATE = '2026-12-27';
 
 /** 子ども画面「せってい」の最下部に出す1行 */
 export const CHILD_VERSION_LABEL = `ばーじょん ${APP_VERSION}`;
