@@ -3579,7 +3579,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
           showMilestonePop('しんきろく！', 'newRecord');
         }
       } else {
-        playSe('miss');
+        playSe('doubleMiss');
         updateHearts();
         help.textContent = `こたえは ${formatNumber(shown.answer)} だよ`;
         help.dataset.tone = 'wrong';
@@ -3598,7 +3598,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       questionActive = false;
       disableChoices();
       markAnswer(shown, null, false);
-      playSe('miss');
+      playSe('doubleMiss');
       updateHearts();
       help.textContent = `じかんぎれ… こたえは ${formatNumber(shown.answer)} だよ`;
       help.dataset.tone = 'wrong';
