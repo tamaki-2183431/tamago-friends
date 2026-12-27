@@ -6435,3 +6435,18 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
 .game-zoom-lock .sheet__body {
   touch-action: pan-y;
 }
+
+/* v112: ばいばいクイズのシート内容を圧縮して、スクロールしなくても画面に収まるようにする
+   （つみつみと同じ状態。端末が古いCSSの間も「あそぶ」まで届くように・フィールドを低く・余白を詰める） */
+.double {
+  gap: 8px;
+}
+.double__field {
+  height: clamp(140px, 22vh, 190px);
+}
+.double__question {
+  padding: 6px 12px;
+}
+.double-choice {
+  padding: 10px 14px;
+}
