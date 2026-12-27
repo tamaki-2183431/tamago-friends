@@ -3159,7 +3159,6 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     };
 
     const petLabel = el('p', { class: 'arcade__stat', id: 'doublePets', text: '1びき' });
-    const scoreLabel = el('p', { class: 'arcade__stat arcade__stat--score', id: 'doubleScore', text: '0てん' });
     const heartLabel = el('p', { class: 'double__hearts', id: 'doubleHearts', text: '' });
     const countLabel = el('p', { class: 'double__count', id: 'doubleCount', text: '' });
     const burst = el('p', { class: 'double__burst', text: '' });
@@ -3186,7 +3185,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
     const help = el('p', { class: 'arcade__help muted small', id: 'doubleHelp', text: '' });
 
     mount(view,
-      el('div', { class: 'arcade__bar' }, [petLabel, scoreLabel, heartLabel]),
+      el('div', { class: 'arcade__bar' }, [petLabel, heartLabel]),
       field,
       timerWrap,
       questionLabel,
@@ -3486,18 +3485,25 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
 
     function renderQuestion() {
       const question = run.question;
-      questionLabel.textContent = `${formatNumber(question.a)} + ${formatNumber(question.b)} = ？`;
+      const questionText = `${formatGameCount(question.a)} + ${formatGameCount(question.b)} = ？`;
+      questionLabel.textContent = questionText;
+      questionLabel.classList.toggle('is-long', questionText.length >= 16);
       run.deadline = Date.now() + config.questionMs;
       questionActive = true;
       timerBar.style.transform = 'scaleX(1)';
       timerWrap.dataset.urgent = '0';
       clear(choiceWrap);
-      choiceNodes = question.choices.map((value) => el('button', {
-        class: 'double-choice',
-        type: 'button',
-        text: formatNumber(value),
-        onclick: guarded(() => choose(value)),
-      }));
+      choiceNodes = question.choices.map((value) => {
+        const label = formatGameCount(value);
+        const node = el('button', {
+          class: 'double-choice',
+          type: 'button',
+          text: label,
+          onclick: guarded(() => choose(value)),
+        });
+        if (label.length >= 8) node.classList.add('is-long');
+        return node;
+      });
       for (const node of choiceNodes) choiceWrap.append(node);
       help.textContent = 'こたえを えらんでね';
       help.dataset.tone = '';
@@ -3541,7 +3547,6 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
         const scoreNow = doubleScore(run);
         petLabel.textContent = `${formatGameCount(pets)}びき`;
         countLabel.textContent = `2の${run.level}じょう`;
-        scoreLabel.textContent = `${formatGameCount(scoreNow)}てん`;
         help.textContent = 'せいかい！ ぺっとが ふえたよ';
         help.dataset.tone = 'ok';
         /** v103: 桁到達演出（100/1000/1万/1億/1兆/1京・ゲームは止めない） */
@@ -3550,7 +3555,7 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
           for (const item of DOUBLE_MILESTONES) {
             if (item.value <= milestone.value && !claimedMilestones.includes(item.value)) claimedMilestones.push(item.value);
           }
-          showMilestonePop(`${formatKanjiNumber(milestone.value)}びき たんじょう！`, milestone.se);
+          showMilestonePop(`${milestone.label ?? formatKanjiNumber(milestone.value)}びき たんじょう！`, milestone.se);
         }
         /** v103: プレイ中のしんきろく演出 */
         if (recordChecked && !recordShown && bestBaseline > 0 && scoreNow > bestBaseline) {
