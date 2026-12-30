@@ -147,15 +147,15 @@ export function milestoneFor(pets, claimed) {
  * - 1兆=おうごん世界 → 1京=てんくう世界 → 1垓=オーロラ世界 → 1極=うちゅう世界
  *   → 1不可思議=いじげん世界 → 1無量大数=そうせ世界
  * - 判定は BigInt（2^level を正確に比べる。2の53じょうを超えても桁がぐずれない）
- * - image は アプリのルートからの 相対パス（ui 側が import.meta.url で解決する）
+ * - 画像は js/game/world-images.js のデータURI（v120: 配信環境によらず必ず届く形）
  */
 export const DOUBLE_WORLDS = [
-  { id: 'golden', name: 'おうごん世界', threshold: 10n ** 12n, image: 'assets/worlds/01_cho_golden.jpg' },
-  { id: 'sky', name: 'てんくう世界', threshold: 10n ** 16n, image: 'assets/worlds/02_kei_sky.jpg' },
-  { id: 'aurora', name: 'オーロラ世界', threshold: 10n ** 20n, image: 'assets/worlds/03_gai_aurora.jpg' },
-  { id: 'cosmos', name: 'うちゅう世界', threshold: 10n ** 48n, image: 'assets/worlds/04_goku_cosmos.jpg' },
-  { id: 'dimension', name: 'いじげん世界', threshold: 10n ** 64n, image: 'assets/worlds/05_fukashigi_dimension.jpg' },
-  { id: 'creation', name: 'そうせ世界', threshold: 10n ** 68n, image: 'assets/worlds/06_muryoutaisuu_creation.jpg' },
+  { id: 'golden', name: 'おうごん世界', threshold: 10n ** 12n, imageKey: 'golden' },
+  { id: 'sky', name: 'てんくう世界', threshold: 10n ** 16n, imageKey: 'sky' },
+  { id: 'aurora', name: 'オーロラ世界', threshold: 10n ** 20n, imageKey: 'aurora' },
+  { id: 'cosmos', name: 'うちゅう世界', threshold: 10n ** 48n, imageKey: 'cosmos' },
+  { id: 'dimension', name: 'いじげん世界', threshold: 10n ** 64n, imageKey: 'dimension' },
+  { id: 'creation', name: 'そうせ世界', threshold: 10n ** 68n, imageKey: 'creation' },
 ];
 
 /** level（ペット=2^level）から いま いる世界の番号。どこにも届いていなければ -1（現行背景のまま） */

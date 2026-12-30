@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { DOUBLE_WORLDS, worldIndexForLevel } from '../js/game/double.js';
+import { WORLD_IMAGES } from '../js/game/world-images.js';
 
 test('v117 世界変化: 6世界が 小さいけた順・名前と画像をもつ', () => {
   assert.equal(DOUBLE_WORLDS.length, 6);
@@ -13,7 +12,9 @@ test('v117 世界変化: 6世界が 小さいけた順・名前と画像をも�
   for (const world of DOUBLE_WORLDS) {
     assert.ok(world.id.length > 0);
     assert.ok(world.name.length > 0);
-    assert.ok(existsSync(fileURLToPath(new URL(`../${world.image}`, import.meta.url))), world.image);
+    /** v120: 画像はJS内蔵のデータURI（配信環境で画像ファイルが届かない問題の対策） */
+    const uri = WORLD_IMAGES[world.imageKey];
+    assert.ok(typeof uri === 'string' && uri.startsWith('data:image/jpeg;base64,'), world.imageKey);
   }
 });
 

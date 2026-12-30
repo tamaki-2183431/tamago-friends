@@ -71,6 +71,7 @@ import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
 import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor, DOUBLE_MILESTONES, DOUBLE_WORLDS, worldIndexForLevel } from '../game/double.js';
+import { WORLD_IMAGES } from '../game/world-images.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 
@@ -3099,9 +3100,6 @@ export async function openMergeGame({ onChanged = null, onClose = null, onQuitAl
  * - ✕で中断しても その時点のスコアを正式に確定する（v89のつみつみと同じ二重確定ガード付き）
  */
 
-/** v117: 世界画像を読み込み済みか（アプリ全体で1回だけ読めばよい） */
-let worldImagesPreloaded = false;
-
 export async function openDoubleGame({ onChanged = null, onClose = null, onQuitAll = null, rng = Math.random, lotteryChance } = {}) {
   const config = GAME_CONFIG.double;
   const view = el('div', { class: 'double' });
@@ -3154,17 +3152,6 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
   let worldFrontNode = worldFront;
   let worldBackNode = worldBack;
   if (worldPanel) worldPanel.prepend(worldBack, worldFront, worldScrim, worldFx);
-
-  const worldImageUrl = (world) => new URL(`../../${world.image}`, import.meta.url).href;
-
-  /* 世界画像の事前読み込み（起動中で1回だけ。大きなけたに届いた瞬間に読み込み待ちを出さない） */
-  if (!worldImagesPreloaded) {
-    worldImagesPreloaded = true;
-    for (const world of DOUBLE_WORLDS) {
-      const image = new Image();
-      image.src = worldImageUrl(world);
-    }
-  }
 
   /** v113: 端末固有のエラーでシートが空のまま固まらないようにする。エラーは保護者に見える形で通知 */
   function play() {
@@ -3241,7 +3228,8 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       worldPanel.classList.add('sheet--world');
       worldPanel.dataset.world = world.id;
       const showing = worldFrontNode;
-      showing.style.backgroundImage = `url("${worldImageUrl(world)}")`;
+      /* v120: 画像はJSに内蔵したデータURI（配信環境で画像ファイルが届かない問題の根本対策） */
+      showing.style.backgroundImage = `url("${WORLD_IMAGES[world.imageKey]}")`;
       showing.classList.add('is-show');
       worldFrontNode = worldBackNode;
       worldBackNode = showing;
