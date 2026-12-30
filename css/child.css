@@ -6768,3 +6768,20 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------ v123: ばいばいクイズ 表示の見切れ対策 */
+/* 匹数が長くなっても ハートと重ならない・見切れない（長い分は 折り返す） */
+#doublePets {
+  max-width: 58vw;
+  font-size: clamp(12px, 3.2vw, 16px);
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* 問題のすうじが長くても 見切れない（折り返しを許す） */
+.double__question {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}

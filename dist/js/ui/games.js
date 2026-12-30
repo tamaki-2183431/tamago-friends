@@ -70,7 +70,7 @@ import { NIGHT_GAME_TEXT, isNightRest } from '../game/night.js';
 import { CROW_ART_GAP_ROWS, FOOD_LABELS, drawCrow, drawFood, drawObstacle } from './food-art.js';
 import { paintFurniture } from './furniture-art.js';
 import { createMergeRun, dropMergeItem, stepMergeRun, useMergePet, sweepTargets , scaledMergeConfig } from '../game/merge.js';
-import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor, DOUBLE_MILESTONES, DOUBLE_WORLDS, worldIndexForLevel } from '../game/double.js';
+import { createDoubleRun, answerDouble, timeoutDouble, doubleScore, formatKanjiNumber, formatGameCount, milestoneFor, DOUBLE_MILESTONES, DOUBLE_WORLDS, worldIndexForLevel, WORLD_IMAGES } from '../game/double.js';
 import { drawPet } from './pet-sprite.js';
 import { SPECIES, findSpecies } from '../../data/pets.js';
 

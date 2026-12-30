@@ -7,9 +7,12 @@
  * - スコア = 最終的なペットの数（2のn乗）。こどもが計算で出した答えが そのまま 得点（v93）
  */
 
+/** v123: 安全上限。level 1023 の問いは 2^1024 = Infinity になるため level は 1022 まで（正解1022回連続で届くが実質到達不可） */
+export const DOUBLE_MAX_LEVEL = 1022;
+
 /** level の問いを作る（選択肢は3つ・シャッフル付き・正解の場所も返す） */
 export function questionFor(level, rng = Math.random) {
-  const safeLevel = Math.max(0, Math.round(Number(level) || 0));
+  const safeLevel = Math.min(DOUBLE_MAX_LEVEL, Math.max(0, Math.round(Number(level) || 0)));
   const operand = 2 ** safeLevel;
   const answer = operand * 2;
   const choices = [answer, operand, operand * 3];
@@ -48,7 +51,7 @@ export function answerDouble(run, choice) {
   if (correct) {
     run.combo += 1;
     run.bestCombo = Math.max(run.bestCombo, run.combo);
-    run.level += 1;
+    if (run.level < DOUBLE_MAX_LEVEL) run.level += 1;
     run.pets = 2 ** run.level;
     /** v93: スコア＝最後に出た答え＝ペットの数（2のn乗） */
     run.score = run.pets;
@@ -84,6 +87,7 @@ export function doubleScore(run) {
 const KANJI_UNITS = ['', '万', '億', '兆', '京', '垓', '秭', '穣', '溝', '澗', '正', '載', '極', '恒河沙', '阿僧祇', '那由他', '不可思議', '無量大数'];
 export function formatKanjiNumber(value) {
   const number = Math.floor(Math.max(0, Number(value) || 0));
+  if (!Number.isFinite(number)) return 'おおすぎて かぞえられない';
   if (number < 10000) return String(number);
   /** v107: BigInt で4けた区切りにする（大きい数も桁ぐずれしない。ゲームのペット数は2の累乗で常に正確） */
   const groups = [];

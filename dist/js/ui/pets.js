@@ -5,20 +5,7 @@
  */
 import * as childStore from '../store/child.js';
 import { openDexSheet } from './dex.js';
-import {
-  CARE_ACTIONS,
-  CARE_ORDER,
-  EXPRESSION_LABELS,
-  GAUGES,
-  GAUGE_LABELS,
-  canCare,
-  cooldownRemainingMs,
-  expression,
-  formatRemaining,
-  nextStageRequirement,
-  stageLabel,
-  tick as tickLogic,
-} from '../game/pet.js';
+import { CARE_ACTIONS, CARE_ORDER, EXPRESSION_LABELS, GAUGES, GAUGE_LABELS, canCare, cooldownRemainingMs, expression, formatRemaining, nextStageRequirement, stageLabel, tick as tickLogic } from '../game/pet.js';
 import { NIGHT_CARE_TEXT, isNightRest } from '../game/night.js';
 import { setNightLocked } from './night.js';
 import { BASIC_FOOD, SPECIAL_FOODS, SPECIAL_FOODS as _specialFoods, findFood, findSpecies } from '../../data/pets.js';

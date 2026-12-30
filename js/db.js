@@ -155,13 +155,42 @@ export function openDb() {
   return openPromise;
 }
 
+/** v123: iOS で発生する「The database connection is closing」への対策。
+ *  接続をキャッシュして使い回し（接続の作りすぎで iOS が接続を閽める問題を回避）、
+ *  それでも閽じられたエラーが出たら 1回だけ 再接続してやり直す。 */
+let cachedOpenPromise = null;
+let dbReopenRequested = false;
+export function requestDbReopen() { dbReopenRequested = true; }
+
+function isDbClosingError(error) {
+  const message = String(error?.message ?? error);
+  return message.includes('connection is closing') || error?.name === 'InvalidStateError';
+}
+
+async function openDbCached() {
+  if (dbReopenRequested) {
+    dbReopenRequested = false;
+    cachedOpenPromise = null;
+  }
+  if (!cachedOpenPromise) cachedOpenPromise = openDb();
+  return cachedOpenPromise;
+}
+
 async function withStore(storeName, mode, run) {
-  const db = await openDb();
-  const transaction = db.transaction(storeName, mode);
-  const store = transaction.objectStore(storeName);
-  const result = await run(store);
-  await transactionDone(transaction);
-  return result;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const db = await openDbCached();
+    try {
+      const transaction = db.transaction(storeName, mode);
+      const store = transaction.objectStore(storeName);
+      const result = await run(store);
+      await transactionDone(transaction);
+      return result;
+    } catch (error) {
+      if (!isDbClosingError(error) || attempt > 0) throw error;
+      requestDbReopen();
+    }
+  }
+  throw new Error('IndexedDB に 保存できませんでした');
 }
 
 export function get(storeName, key) {
