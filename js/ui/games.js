@@ -3228,10 +3228,16 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       worldPanel.dataset.world = world.id;
       const showing = worldFrontNode;
       /* v120: 画像はJSに内蔵したデータURI（配信環境で画像ファイルが届かない問題の根本対策） */
-      showing.style.backgroundImage = `url("${WORLD_IMAGES[world.imageKey]}")`;
+      /* v122: 画像が欠けていても 世界切替自体は止めない */
+      const worldImage = WORLD_IMAGES[world.imageKey];
+      if (worldImage) showing.style.backgroundImage = `url("${worldImage}")`;
       showing.classList.add('is-show');
       worldFrontNode = worldBackNode;
       worldBackNode = showing;
+      /* v122: クロスフェード後、下に隠れた古い層の画像を解放（端末が重くならないように） */
+      later(() => {
+        if (!ended && worldBackNode === showing) showing.style.backgroundImage = '';
+      }, 1600);
       if (!rm) {
         worldFx.className = 'double__world-fx';
         void worldFx.offsetWidth;
@@ -3664,10 +3670,15 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
           }
         }
         /** v117: 世界変化（1兆・1京・1垓・1極・1不可思議・1無量大数で モーダルの世界が入れかわる） */
-        const reached = worldIndexForLevel(run.level);
-        if (reached > worldIndex) {
-          worldIndex = reached;
-          enterWorld(reached);
+        /* v122: 世界変化の描画で例外が起きても あそびを止めない（実機で固まる報告のため） */
+        try {
+          const reached = worldIndexForLevel(run.level);
+          if (reached > worldIndex) {
+            worldIndex = reached;
+            enterWorld(reached);
+          }
+        } catch (worldError) {
+          console.error(worldError);
         }
         /** v103: プレイ中のしんきろく演出 */
         if (recordChecked && !recordShown && bestBaseline > 0 && scoreNow > bestBaseline) {
