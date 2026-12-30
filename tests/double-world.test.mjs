@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DOUBLE_WORLDS, worldIndexForLevel } from '../js/game/double.js';
-import { WORLD_IMAGES } from '../js/game/world-images.js';
+import { WORLD_IMAGES } from '../js/game/double.js';
 
 test('v117 世界変化: 6世界が 小さいけた順・名前と画像をもつ', () => {
   assert.equal(DOUBLE_WORLDS.length, 6);
