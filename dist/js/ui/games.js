@@ -3226,17 +3226,22 @@ export async function openDoubleGame({ onChanged = null, onClose = null, onQuitA
       if (!world || !worldPanel) return;
       worldPanel.classList.add('sheet--world');
       worldPanel.dataset.world = world.id;
-      const showing = worldFrontNode;
       /* v120: 画像はJSに内蔵したデータURI（配信環境で画像ファイルが届かない問題の根本対策） */
-      /* v122: 画像が欠けていても 世界切替自体は止めない */
+      /* v124: 新しい画像は 隠れている層（worldBackNode）へ表示 → 見えている層（worldFrontNode）をフェードアウト。
+         v122の「古い層の解放」は 変数入れ替えの直後の状態で判定するため 常に真になり、
+         古い層ではなく **新しく見せた層** を約1.6秒後に消す逆バグだった（世界背景がすぐ消える不具合の根因）。
+         修正: 入れ替え前に解放対象（いま見えていた層）を確定させておき、クロスフェード後にその層の画像だけ消す */
+      const incoming = worldBackNode;
+      const outgoing = worldFrontNode;
       const worldImage = WORLD_IMAGES[world.imageKey];
-      if (worldImage) showing.style.backgroundImage = `url("${worldImage}")`;
-      showing.classList.add('is-show');
-      worldFrontNode = worldBackNode;
-      worldBackNode = showing;
-      /* v122: クロスフェード後、下に隠れた古い層の画像を解放（端末が重くならないように） */
+      if (worldImage) incoming.style.backgroundImage = `url("${worldImage}")`;
+      incoming.classList.add('is-show');
+      outgoing.classList.remove('is-show');
+      worldFrontNode = incoming;
+      worldBackNode = outgoing;
+      /* v124: クロスフェード（1100ms）完了後に 本物の古い層の画像だけ解放（端末が重くならないように） */
       later(() => {
-        if (!ended && worldBackNode === showing) showing.style.backgroundImage = '';
+        if (!ended && worldBackNode === outgoing) outgoing.style.backgroundImage = '';
       }, 1600);
       if (!rm) {
         worldFx.className = 'double__world-fx';
