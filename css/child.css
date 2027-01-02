@@ -6502,7 +6502,7 @@ body[data-trial='1'] .child-foot__link { display: none !important; }
   z-index: 2;
 }
 .sheet--world .sheet__head {
-  background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+  background: linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.14)); /* v125: タイトル行の白帯をほぼ透過にして世界背景を見せる（文字の読みやすさのため薄い白は残す） */
 }
 .double__world-bg {
   position: absolute;
